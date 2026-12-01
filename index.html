@@ -26,6 +26,7 @@
 :root[data-accent=crimson] #nomoveBtn{--shade:#6b0707}
 /* Red Ops: the menu tools get the same raised look */
 :root[data-accent=crimson] .toolbar button,:root[data-accent=crimson] #startGear{box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -4px 0 rgba(0,0,0,.35),0 .35rem 0 #2a0000!important}
+.flags svg{width:1.4em;height:.95em;vertical-align:-.12em;margin-right:.4em;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 /* Login fields (start screen and Settings → Konto) */
 #gate .card{width:min(26rem,calc(100vw - 2rem));padding:1.4rem 1.4rem 1.2rem;display:flex;flex-direction:column;gap:.35rem;text-align:center}
 #gate h2{margin:0 0 .1rem}
@@ -566,7 +567,7 @@ button,.leaflet-container{touch-action:manipulation}
         <button data-region-btn="asia" data-i18n="rAsia">Asia & Oceania</button>
         <button data-region-btn="africa" data-i18n="rAfrica">Africa</button>
       </div>
-      <div class="chips flags" id="flagSeg"><button type="button" data-flag="de">🇩🇪 Deutsch</button><button type="button" data-flag="en">🇬🇧 English</button></div>
+      <div class="chips flags" id="flagSeg"><button type="button" data-flag="de"><svg viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#D00"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg> Deutsch</button><button type="button" data-flag="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#ukS)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg> English</button></div>
       <div class="err" id="startErr"></div>
       <pre id="diag" class="credit"></pre>
     </aside>
@@ -768,7 +769,7 @@ button,.leaflet-container{touch-action:manipulation}
   <div class="card glass" style="max-width:26rem">
     <h2 data-i18n="gateTitle">Willkommen bei Orbis</h2>
     <p class="credit" data-i18n="gateText">Melde dich an, damit dein Level auf allen Geräten bleibt. Oder spiel als Gast.</p>
-    <div class="chips flags"><button type="button" data-flag="de">🇩🇪 Deutsch</button><button type="button" data-flag="en">🇬🇧 English</button></div>
+    <div class="chips flags"><button type="button" data-flag="de"><svg viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#D00"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg> Deutsch</button><button type="button" data-flag="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#ukS)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg> English</button></div>
     <input id="gMail" type="email" data-i18n-ph="phMail" placeholder="E-Mail" autocomplete="email">
     <input id="gPass" type="password" data-i18n-ph="phPass" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password">
     <div class="row"><button id="gLogin" type="button" data-i18n="acctLogin">Anmelden</button><button id="gSignup" class="ghost" type="button" data-i18n="acctSignup">Registrieren</button></div>
