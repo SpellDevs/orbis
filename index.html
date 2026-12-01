@@ -1677,7 +1677,14 @@ async function loadViewer(spot) {
       await viewer.moveTo(spot.id);
     }
     // every round starts with the camera zoomed out; you can zoom in during the round
-    try { await viewer.setZoom(0); dbg('viewer zoom reset to 0'); } catch (e) { dbg('viewer zoom reset failed: ' + e.message); }
+    try { await viewer.setZoom(0); dbg('street view: zoom reset to 0, now ' + (await viewer.getZoom())); } catch (e) { dbg('street view zoom reset failed: ' + e.message); }
+    // log every street-view zoom step you make with the mouse wheel
+    const mlyEl = document.getElementById('mly');
+    if (mlyEl && !mlyEl.dataset.dbg) {
+      mlyEl.dataset.dbg = '1';
+      let wheelT = 0;
+      mlyEl.addEventListener('wheel', () => { clearTimeout(wheelT); wheelT = setTimeout(async () => { try { dbg('street view: wheel zoom now ' + (await viewer.getZoom()).toFixed(2)); } catch (e) {} }, 300); }, { passive: true });
+    }
 }
 
 function submitGuess(forced) {
