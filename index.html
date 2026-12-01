@@ -1722,9 +1722,15 @@ function startAutoDrive() {
   stopAutoDrive();
   if (!viewer) return;
   const dir = (mapillary.NavigationDirection && mapillary.NavigationDirection.StepForward) || 'StepForward';
-  autoT = setInterval(() => { if (busy || guess !== null) return; Promise.resolve(viewer.moveDir(dir)).catch(() => {}); }, 2500);
-  autoEnd = setTimeout(stopAutoDrive, 25000);
-  dbg('auto drive on');
+  const step = () => {
+    if (busy || guess !== null) return;
+    if (typeof viewer.moveDir !== 'function') { dbg('auto drive: viewer.moveDir is missing'); return; }
+    Promise.resolve(viewer.moveDir(dir)).then(() => dbg('auto drive: step forward'), e => dbg('auto drive step failed: ' + (e && e.message || e)));
+  };
+  autoT = setInterval(step, 2000);
+  autoEnd = setTimeout(stopAutoDrive, 30000);
+  dbg('auto drive on (dir ' + dir + ')');
+  setTimeout(step, 600);     // first step right away, so it does not wait for the first tick
 }
 function setMovement(on) {
   if (!viewer) return;
