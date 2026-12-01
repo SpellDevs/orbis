@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Black+Ops+One&family=Rajdhani:wght@500;600;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+/* Blue glass UI. All sizes in rem: the "UI size" setting only changes the font size of <html>. */
+:root{
+  --bg:#040c1d;--ink:#eaf3ff;--muted:#9db6d8;
+  --glass:rgba(22,52,104,.42);--glass-strong:rgba(12,30,64,.74);--stroke:rgba(140,195,255,.28);--hi:rgba(255,255,255,.22);
+  --acc1:#2f7bff;--acc2:#35d0ff;--bad:#ff7b8a;--ok:#3ee0a0;--field:rgba(4,14,34,.55);
+  --shadow:0 .6rem 2.5rem rgba(0,12,40,.45);
+  --glow:47,140,255;--g1:#0d3a8a;--g2:#0a6fb8;--lg1:#9cc4ff;--lg2:#8fe3ff;--b1:#1e6bff;--b2:#22c6ff;--b3:#5a4dff;
+}
+/* Color themes: accent, glow, background light spots; dark and light variants */
+:root[data-accent=sunset]{--acc1:#ff5e3a;--acc2:#ffb347;--glow:255,110,70;--g1:#7a1f3d;--g2:#a8431a;--lg1:#ffc9b5;--lg2:#ffe3a3;--b1:#ff5a5f;--b2:#ffb347;--b3:#c2185b}
+:root[data-accent=sunset]:not([data-theme=light]){--bg:#160610;--glass:rgba(84,26,34,.42);--glass-strong:rgba(44,13,20,.8);--stroke:rgba(255,170,140,.28);--muted:#dcb0a4;--field:rgba(30,6,12,.55)}
+:root[data-accent=sunset][data-theme=light]{--bg:#fff0e6;--stroke:rgba(255,94,58,.3);--ink:#3a1208;--muted:#9a5a46}
+:root[data-accent=forest]{--acc1:#12a36a;--acc2:#7ddc5a;--glow:40,180,110;--g1:#0b4d3a;--g2:#2b6b1f;--lg1:#b9ecd0;--lg2:#dff5b0;--b1:#12a36a;--b2:#8fd14f;--b3:#0f766e}
+:root[data-accent=forest]:not([data-theme=light]){--bg:#04140d;--glass:rgba(18,64,44,.42);--glass-strong:rgba(9,34,24,.8);--stroke:rgba(150,230,180,.26);--muted:#a3c9b2;--field:rgba(3,18,11,.55)}
+:root[data-accent=forest][data-theme=light]{--bg:#e6f7ec;--stroke:rgba(18,163,106,.3);--ink:#0b2a1c;--muted:#4b7a62}
+:root[data-accent=aurora]{--acc1:#7c5cff;--acc2:#2ee6c5;--glow:120,110,255;--g1:#3b1d8a;--g2:#0d7a6e;--lg1:#d4c8ff;--lg2:#b5fff0;--b1:#7c5cff;--b2:#2ee6c5;--b3:#e04fd0}
+:root[data-accent=aurora]:not([data-theme=light]){--bg:#0a0718;--glass:rgba(44,30,96,.42);--glass-strong:rgba(22,15,50,.8);--stroke:rgba(190,170,255,.28);--muted:#b4a9d9;--field:rgba(8,5,22,.55)}
+:root[data-accent=aurora][data-theme=light]{--bg:#efeaff;--stroke:rgba(124,92,255,.3);--ink:#1d1240;--muted:#64578f}
+:root[data-accent=graphite]{--acc1:#5b6576;--acc2:#a3adbd;--glow:150,160,180;--g1:#222a36;--g2:#3a4250;--lg1:#d9dee7;--lg2:#f1f3f6;--b1:#4b5563;--b2:#9ca3af;--b3:#1f2937}
+:root[data-accent=graphite]:not([data-theme=light]){--bg:#0b0d11;--glass:rgba(44,48,56,.45);--glass-strong:rgba(22,24,29,.82);--stroke:rgba(200,206,218,.22);--muted:#a7aebb;--field:rgba(6,7,9,.6)}
+:root[data-accent=graphite][data-theme=light]{--bg:#eef0f3;--stroke:rgba(91,101,118,.3);--ink:#111827;--muted:#5b6576}
+/* Covert Ops: near-black, dark-green light, neon-green HUD accents with glow, chamfered corners, stencil type, faint scanlines */
+:root[data-accent=ops]{--acc1:#12d65a;--acc2:#4dff7a;--glow:60,255,120;--g1:#0b2a14;--g2:#06200f;--lg1:#bff5cf;--lg2:#d9ffe2;--b1:#0f4a22;--b2:#1d7a38;--b3:#052814;--cut:.7rem}
+:root[data-accent=ops]:not([data-theme=light]){--bg:#020503;--ink:#e2ffe8;--muted:#86b593;--glass:rgba(8,22,12,.6);--glass-strong:rgba(3,10,5,.92);--stroke:rgba(77,255,122,.28);--field:rgba(1,6,3,.7);--ok:#4dff7a;--bad:#ff4d5e}
+:root[data-accent=ops][data-theme=light]{--bg:#e3f5e8;--ink:#082612;--muted:#3f6e4d;--stroke:rgba(10,140,60,.35);--glass:rgba(240,255,244,.6);--glass-strong:rgba(236,252,240,.9);--field:rgba(250,255,251,.75);--acc1:#0a9e40;--acc2:#12c653}
+:root[data-accent=ops] body{font-family:Rajdhani,Sora,system-ui,sans-serif;font-size:17px;font-weight:600;letter-spacing:.01em}
+:root[data-accent=ops] h1,:root[data-accent=ops] h2,:root[data-accent=ops] .mode b,:root[data-accent=ops] .big,:root[data-accent=ops] #timer,:root[data-accent=ops] #banner,:root[data-accent=ops] .verdict,:root[data-accent=ops] .pill b,:root[data-accent=ops] #flash{font-family:'Black Ops One',Rajdhani,sans-serif;font-weight:400;letter-spacing:.03em}
+:root[data-accent=ops] .card h1{background:none;color:var(--acc2);-webkit-text-fill-color:currentColor;text-shadow:0 0 .4rem rgba(var(--glow),.8),0 0 1.6rem rgba(var(--glow),.5)}
+:root[data-accent=ops]:not([data-theme=light]) #timer,:root[data-accent=ops]:not([data-theme=light]) .big,:root[data-accent=ops]:not([data-theme=light]) .pill b,:root[data-accent=ops]:not([data-theme=light]) .verdict{color:var(--acc2);-webkit-text-fill-color:currentColor;text-shadow:0 0 .35rem rgba(var(--glow),.75),0 0 1.2rem rgba(var(--glow),.35)}
+:root[data-accent=ops]:not([data-theme=light]) .card,:root[data-accent=ops]:not([data-theme=light]) #guessBox{box-shadow:inset 0 0 0 1px rgba(var(--glow),.12),0 0 2rem rgba(var(--glow),.08)}
+:root[data-accent=ops] .verdict{background:none;color:var(--acc2);-webkit-text-fill-color:currentColor}
+:root[data-accent=ops] .pill b{background:none;color:var(--acc2);-webkit-text-fill-color:currentColor}
+/* chamfered (cut) corners instead of round ones */
+:root[data-accent=ops] .card,:root[data-accent=ops] button,:root[data-accent=ops] .pill,:root[data-accent=ops] #guessBox,:root[data-accent=ops] #hints,:root[data-accent=ops] .ach,:root[data-accent=ops] .hintOpt,:root[data-accent=ops] .seg,:root[data-accent=ops] select,:root[data-accent=ops] input[type=text],:root[data-accent=ops] #achToast,:root[data-accent=ops] #flash,:root[data-accent=ops] .keys{border-radius:.15rem;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+:root[data-accent=ops] .seg button,:root[data-accent=ops] .presets button{--cut:.4rem}
+:root[data-accent=ops] #guessMap,:root[data-accent=ops] #resMap{border-radius:.15rem}
+:root[data-accent=ops] .card{border:1px solid var(--stroke);box-shadow:inset 0 0 0 1px rgba(var(--glow),.08)}
+:root[data-accent=ops] button:not(.ghost):not(.mode):not(.hintOpt):not(:disabled){color:#021a09;text-transform:uppercase;letter-spacing:.06em}
+:root[data-accent=ops] button.ghost{text-transform:uppercase;letter-spacing:.06em;font-size:.92em}
+:root[data-accent=ops] .seg button:not(.on){color:var(--muted)!important}
+:root[data-accent=ops] .seg button.on{color:#021a09}
+:root[data-accent=ops] .swatches button{color:var(--ink)!important;text-transform:none;letter-spacing:0}
+/* mode cards: dark plates with a coloured edge */
+:root[data-accent=ops] .mode{background:linear-gradient(135deg,#0b1a0f,#030805)!important;color:var(--ink);border:1px solid var(--stroke);border-left:.3rem solid var(--edge,#d9731a);box-shadow:none!important}
+:root[data-accent=ops][data-theme=light] .mode{background:linear-gradient(135deg,#f1fff4,#d6f2de)!important}
+:root[data-accent=ops] .mode small{color:var(--muted);opacity:1}
+:root[data-accent=ops] .mode:hover{border-color:var(--acc2);box-shadow:0 0 1.2rem rgba(var(--glow),.25)!important}
+:root[data-accent=ops] #classicBtn{--edge:#4dff7a}:root[data-accent=ops] #blitzBtn{--edge:#ff5a3c}:root[data-accent=ops] #streakBtn{--edge:#9bd34a}:root[data-accent=ops] #speedBtn{--edge:#c08cff}:root[data-accent=ops] #nomoveBtn{--edge:#3ec7b4}
+/* faint scanlines + vignette over everything */
+:root[data-accent=ops] body::after{content:'';position:fixed;inset:0;z-index:95;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(120% 90% at 50% 50%,transparent 60%,rgba(0,0,0,.45));mix-blend-mode:multiply;opacity:.55}
+:root[data-accent=ops][data-theme=light] body::after{opacity:.25}
+:root[data-accent=ops] #flash.ok{background:linear-gradient(135deg,#5f8a1f,#9bd34a);color:#0c1004}
+:root[data-accent=ops] #flash.bad{background:linear-gradient(135deg,#a8240f,#ff5a3c)}
+/* Crimson: black + red only, flat shapes, wireframe globes on a grainy red disc, blackletter (Fraktur) headings */
+#globe{position:absolute;inset:0;width:100%;height:100%;display:none}
+:root[data-accent=crimson] #globe{display:block}
+:root[data-accent=crimson] #bg i{display:none}
+:root[data-accent=crimson]{--acc1:#d40000;--acc2:#ff2020;--glow:255,25,25;--g1:#000;--g2:#000;--lg1:#d40000;--lg2:#d40000}
+:root[data-accent=crimson]:not([data-theme=light]){--bg:#000;--ink:#ffe3e3;--muted:#c47777;--glass:rgba(16,0,0,.84);--glass-strong:rgba(9,0,0,.95);--stroke:rgba(255,32,32,.38);--field:rgba(42,0,0,.6);--ok:#ffffff;--bad:#ff2020;--hi:rgba(255,60,60,.15)}
+:root[data-accent=crimson][data-theme=light]{--bg:#d40000;--ink:#2a0000;--muted:#3d0000;--glass:rgba(150,0,0,.55);--glass-strong:rgba(184,0,0,.96);--stroke:rgba(60,0,0,.45);--field:rgba(74,0,0,.28);--acc1:#4a0000;--acc2:#2a0000;--ok:#ffffff;--bad:#2a0000;--hi:rgba(255,120,120,.2)}
+:root[data-accent=crimson] #bg{background:var(--bg)!important}
+:root[data-accent=crimson] h1,:root[data-accent=crimson] h2,:root[data-accent=crimson] .mode b,:root[data-accent=crimson] .big,:root[data-accent=crimson] #timer,:root[data-accent=crimson] #banner,:root[data-accent=crimson] .verdict,:root[data-accent=crimson] .pill b,:root[data-accent=crimson] #flash,:root[data-accent=crimson] .tutStep h2{font-family:'UnifrakturMaguntia',serif;font-weight:400;letter-spacing:0}
+:root[data-accent=crimson] .card h1{font-size:3.6rem;background:none;color:var(--acc2);-webkit-text-fill-color:currentColor}
+:root[data-accent=crimson] .verdict,:root[data-accent=crimson] .pill b{background:none;color:var(--acc2);-webkit-text-fill-color:currentColor}
+:root[data-accent=crimson] .big,:root[data-accent=crimson] #timer{font-size:2.8rem}
+:root[data-accent=crimson] #timer{font-size:1.6rem}
+/* flat: no gradients, no glow */
+:root[data-accent=crimson] .glass{box-shadow:none}
+:root[data-accent=crimson] button:not(.ghost):not(.mode):not(.hintOpt):not(:disabled){background:var(--acc1);color:#2a0000;box-shadow:none}
+:root[data-accent=crimson][data-theme=light] button:not(.ghost):not(.mode):not(.hintOpt):not(:disabled){color:#ff3030}
+:root[data-accent=crimson] button:not(:disabled):hover{box-shadow:none;filter:brightness(1.15)}
+:root[data-accent=crimson] button.ghost{background:transparent;border:1.5px solid var(--stroke);color:var(--ink)}
+:root[data-accent=crimson] .seg button.on{background:var(--acc1);color:#2a0000;box-shadow:none}
+:root[data-accent=crimson][data-theme=light] .seg button.on{color:#ff3030}
+:root[data-accent=crimson] .seg button:not(.on){background:transparent!important;color:var(--muted)!important}
+:root[data-accent=crimson] .swatches button{background:var(--field)!important;color:var(--ink)!important}
+:root[data-accent=crimson] .overlay{background:rgba(0,0,0,.62)}
+:root[data-accent=crimson][data-theme=light] .overlay{background:rgba(80,0,0,.45)}
+:root[data-accent=crimson] .bar i{background:var(--acc2);box-shadow:none}
+:root[data-accent=crimson] .badge{background:var(--acc1);box-shadow:none;color:#2a0000}
+:root[data-accent=crimson][data-theme=light] .badge{color:#ff3030}
+/* mode cards: flat red shades, like the avatar picture */
+:root[data-accent=crimson] .mode{box-shadow:none!important;border:1.5px solid var(--stroke)}
+:root[data-accent=crimson]:not([data-theme=light]) #classicBtn{background:#d40000;color:#2a0000}
+:root[data-accent=crimson]:not([data-theme=light]) #blitzBtn{background:#a80000;color:#ffd9d9}
+:root[data-accent=crimson]:not([data-theme=light]) #streakBtn{background:#7a0000;color:#ffd9d9}
+:root[data-accent=crimson]:not([data-theme=light]) #speedBtn{background:#4e0000;color:#ffd9d9}
+:root[data-accent=crimson]:not([data-theme=light]) #nomoveBtn{background:#2a0000;color:#ffd9d9}
+:root[data-accent=crimson][data-theme=light] #classicBtn{background:#4a0000;color:#ff3030}
+:root[data-accent=crimson][data-theme=light] #blitzBtn{background:#600000;color:#ffb3b3}
+:root[data-accent=crimson][data-theme=light] #streakBtn{background:#7a0000;color:#ffc9c9}
+:root[data-accent=crimson][data-theme=light] #speedBtn{background:#930000;color:#ffd9d9}
+:root[data-accent=crimson][data-theme=light] #nomoveBtn{background:#ac0000;color:#ffe3e3}
+:root[data-accent=crimson] .mode small{color:inherit;opacity:.85}
+:root[data-accent=crimson] .pin-guess{background:#ffffff;color:#ffffff}
+:root[data-accent=crimson] #flash.ok{background:#ffffff;color:#2a0000}
+:root[data-accent=crimson] #flash.bad{background:#2a0000;color:#ff3030;border:1.5px solid #ff2020}
+:root[data-accent=crimson] .tutArt svg{filter:none}
+:root[data-accent=crimson] .tutArt .pin{fill:#ffffff;stroke:#2a0000}
+:root[data-theme=light]{
+  --bg:#d7e7ff;--ink:#0a2150;--muted:#46679a;
+  --glass:rgba(255,255,255,.5);--glass-strong:rgba(244,249,255,.82);--stroke:rgba(47,123,255,.28);--hi:rgba(255,255,255,.85);
+  --field:rgba(255,255,255,.7);--bad:#d6334a;--ok:#0f9d6a;
+  --shadow:0 .6rem 2.5rem rgba(30,80,170,.22);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,sans-serif;line-height:1.5;overflow:hidden}
+.hidden{display:none!important}
+
+/* Background (visible until the first image has loaded) */
+#bg{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 20% 10%,var(--g1) 0%,transparent 55%),radial-gradient(90% 80% at 85% 90%,var(--g2) 0%,transparent 55%),var(--bg)}
+:root[data-theme=light] #bg{background:radial-gradient(120% 90% at 20% 10%,var(--lg1) 0%,transparent 55%),radial-gradient(90% 80% at 85% 90%,var(--lg2) 0%,transparent 55%),var(--bg)}
+#bg i{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:float 14s ease-in-out infinite alternate}
+#bg i:nth-child(1){width:38vmax;height:38vmax;left:-8vmax;top:30%;background:var(--b1)}
+#bg i:nth-child(2){width:30vmax;height:30vmax;right:-6vmax;top:-6vmax;background:var(--b2);animation-delay:-5s}
+#bg i:nth-child(3){width:22vmax;height:22vmax;left:45%;bottom:-8vmax;background:var(--b3);animation-delay:-9s}
+@keyframes float{to{transform:translate(4vmax,-3vmax) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#bg i,.spin{animation:none}}
+#mly{position:fixed;inset:0;background:transparent}
+
+/* Glass */
+.glass{background:var(--glass);border:1px solid var(--stroke);box-shadow:var(--shadow),inset 0 1px 0 var(--hi);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6)}
+
+button{font:inherit;font-size:1rem;font-weight:700;cursor:pointer;border:0;border-radius:.9rem;padding:.75rem 1.4rem;min-height:2.75rem;color:#fff;
+  background:linear-gradient(135deg,var(--acc1),var(--acc2));box-shadow:0 .4rem 1.4rem rgba(var(--glow),.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px)}
+button:disabled{background:var(--field);color:var(--muted);box-shadow:none;cursor:not-allowed;filter:none}
+button.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--stroke);box-shadow:inset 0 1px 0 var(--hi)}
+button:focus-visible,input:focus-visible{outline:.18rem solid var(--acc2);outline-offset:.15rem}
+a{color:var(--acc2)}
+:root[data-theme=light] a{color:var(--acc1)}
+
+/* HUD */
+#hud{position:fixed;top:.75rem;left:.75rem;right:.75rem;z-index:20;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;pointer-events:none}
+#hud>*{pointer-events:auto}
+.pill{display:flex;gap:1rem;align-items:center;border-radius:1rem;padding:.5rem 1rem;font-size:.9rem}
+.pill b{font-weight:800;font-size:1.05rem;letter-spacing:-.01em;background:linear-gradient(135deg,var(--acc2),var(--acc1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill span{color:var(--muted)}.pill strong{color:var(--ink);font-variant-numeric:tabular-nums}
+#hud .sp{flex:1}
+#hud button{padding:.45rem .9rem;min-height:2.4rem;font-size:.85rem}
+#gearBtn{width:2.6rem;padding:0!important;font-size:1.1rem!important}
+
+/* Guess map */
+#guessBox{position:fixed;right:.9rem;bottom:.9rem;z-index:20;width:min(19rem,calc(100vw - 1.8rem));border-radius:1.2rem;padding:.45rem;display:flex;flex-direction:column;gap:.45rem;transition:width .2s,opacity .25s}
+#mapWrap{position:relative}
+#guessMap{height:min(12rem,30vh);border-radius:.85rem;transition:height .2s;cursor:crosshair;overflow:hidden}
+/* collapsed: smaller and see-through so it doesn't hide the street; opens on hover (desktop) or tap (phone) */
+#guessBox:not(.big){opacity:.62}
+#guessBox:not(.big).pinned{opacity:.85}
+#guessBox.big{opacity:1;width:min(42rem,calc(100vw - 1.8rem))}
+#guessBox.big #guessMap{height:min(30rem,60vh)}
+#guessBox.big[data-size=s]{width:min(30rem,calc(100vw - 1.8rem))}#guessBox.big[data-size=s] #guessMap{height:min(20rem,45vh)}
+#guessBox.big[data-size=l]{width:min(64rem,calc(100vw - 1.8rem))}#guessBox.big[data-size=l] #guessMap{height:min(44rem,74vh)}
+/* country of your pin: a chip on the map instead of a line that pushes the map around */
+#guessInfo{position:absolute;left:.5rem;bottom:.5rem;z-index:500;max-width:calc(100% - 1rem);font-weight:700;font-size:.9rem;padding:.3rem .7rem;border-radius:2rem;background:var(--glass,rgba(10,20,40,.75));background:rgba(8,16,34,.78);color:#fff;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 .2rem .8rem rgba(0,0,0,.35);animation:chipIn .25s ease both}
+:root[data-theme=light] #guessInfo{background:rgba(255,255,255,.9);color:#16213a}
+@keyframes chipIn{from{opacity:0;transform:translateY(.4rem)}}
+#guessInfo small{color:var(--muted);font-weight:600}
+/* map tools (top right, only while open): smaller / bigger / keep open */
+#mapTools{position:absolute;top:.45rem;right:.45rem;z-index:500;display:flex;gap:.3rem;opacity:0;pointer-events:none;transition:opacity .2s}
+#guessBox.big #mapTools{opacity:1;pointer-events:auto}
+#mapTools button{width:2rem;height:2rem;min-height:0;padding:0;border-radius:.55rem;font-size:1rem;line-height:1;display:grid;place-items:center;background:rgba(8,16,34,.78);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 .2rem .6rem rgba(0,0,0,.3)}
+:root[data-theme=light] #mapTools button{background:rgba(255,255,255,.92);color:#16213a;border-color:rgba(0,0,0,.12)}
+#mapTools button:disabled{opacity:.35}
+@media(hover:hover) and (pointer:fine){#sizeBtn{display:none}}
+#mapTools button.on{background:var(--acc1);color:#fff;border-color:transparent}
+#guessBtn kbd{font-family:inherit;font-size:.68em;font-weight:600;line-height:1;opacity:.7;margin-left:.5em;padding:.15em .4em;border:1px solid currentColor;border-radius:.3em}
+#resCountry{margin:.2rem 0 0;font-weight:600}
+#resCountry b{color:var(--ok)}
+#guessRow{display:flex;gap:.5rem}#guessRow button{flex:1}
+#sizeBtn{flex:0 0 auto!important;padding:.75rem .95rem}
+
+/* Overlays and cards */
+.overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1rem;background:rgba(2,10,28,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+:root[data-theme=light] .overlay{background:rgba(160,195,255,.25)}
+#settings{z-index:60}
+.card{border-radius:1.5rem;padding:1.75rem;width:min(35rem,100%);max-height:calc(100vh - 2rem);overflow:auto;background:var(--glass-strong)}
+.card h1{font-size:2.9rem;line-height:1.05;margin:0 0 .4rem;letter-spacing:-.03em;background:linear-gradient(135deg,var(--ink) 30%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card h2{font-size:1.75rem;line-height:1.1;margin:0 0 .3rem}
+.card p{color:var(--muted);margin:.5rem 0}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.1rem}
+.keys{display:inline-block;padding:.35rem .75rem;border-radius:.7rem;background:var(--field);border:1px solid var(--stroke);color:var(--ink)!important;font-size:.85rem;font-weight:600}
+#banner{position:fixed;left:0;right:0;top:38%;z-index:45;text-align:center;font-size:4rem;font-weight:800;letter-spacing:-.03em;pointer-events:none;color:#fff;text-shadow:0 .4rem 2rem rgba(0,30,90,.6);animation:banner 1.4s cubic-bezier(.2,.9,.25,1) both}
+@keyframes banner{0%{opacity:0;transform:translateY(1.5rem) scale(.9)}18%{opacity:1;transform:none}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-1rem) scale(1.04)}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:56;pointer-events:none}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.7rem;margin-top:1.1rem}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;text-align:left;padding:1rem 1.1rem;min-height:5.2rem;border-radius:1.1rem}
+.mode b{font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+.mode small{font-weight:500;opacity:.9;font-size:.85rem}
+#start .card{width:min(48rem,100%)}
+.regionLbl{display:block;margin-top:1rem;font-weight:600;font-size:.9rem;color:var(--muted)}
+.regions{flex-wrap:wrap;margin-top:.4rem}.regions button{flex:1 1 auto;min-height:2.3rem;font-size:.85rem;padding:.4rem .7rem}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr));gap:.4rem}
+.swatches button{display:flex;align-items:center;gap:.5rem;padding:.5rem .7rem;min-height:2.6rem;font-size:.85rem;background:var(--field);color:var(--ink);border:1px solid var(--stroke);box-shadow:none}
+.swatches i{flex:none;width:1.1rem;height:1.1rem;border-radius:50%;background:linear-gradient(135deg,var(--s1),var(--s2))}
+.swatches button.on{border-color:var(--acc2);box-shadow:inset 0 0 0 2px var(--acc2)}
+#streakBtn{background:linear-gradient(135deg,#0fa968,#7ddc5a);box-shadow:0 .4rem 1.4rem rgba(40,180,110,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+#speedBtn{background:linear-gradient(135deg,#6a5cff,#c06bff);box-shadow:0 .4rem 1.4rem rgba(120,100,255,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+#nomoveBtn{background:linear-gradient(135deg,#0f766e,#22c1b0);box-shadow:0 .4rem 1.4rem rgba(20,170,160,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+#blitzBtn{background:linear-gradient(135deg,#ff7a45,#ff3d71);box-shadow:0 .4rem 1.4rem rgba(255,80,100,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+#blitzBtn:not(:disabled):hover{box-shadow:0 .7rem 1.8rem rgba(255,80,100,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+#timer{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);padding:.35rem 1rem}
+#timer.low{color:#ff5470;animation:tick 1s ease-in-out infinite}
+@keyframes tick{50%{transform:scale(1.08)}}
+#flash{position:fixed;left:50%;top:36%;transform:translateX(-50%);z-index:46;pointer-events:none;padding:.8rem 1.4rem;border-radius:1.2rem;font-size:1.6rem;font-weight:800;color:#fff;text-align:center;box-shadow:0 .6rem 2rem rgba(0,0,0,.35);animation:flash .9s cubic-bezier(.2,.9,.25,1) both}
+#flash small{display:block;font-size:1rem;font-weight:700;opacity:.9}
+#flash.ok{background:linear-gradient(135deg,#1fbf86,#35d0ff)}
+#flash.bad{background:linear-gradient(135deg,#ff5470,#ff8a45)}
+@keyframes flash{0%{opacity:0;transform:translate(-50%,.8rem) scale(.85)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-.6rem)}}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.9rem 0}
+.chips span{padding:.25rem .6rem;border-radius:.7rem;font-size:.85rem;font-weight:600;background:var(--field);border:1px solid var(--stroke)}
+.chips span.ok{border-color:var(--ok);color:var(--ok)}
+.chips span.bad{border-color:var(--bad);color:var(--bad)}
+.saveRow{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+.saveRow input{flex:1;min-width:10rem;font:inherit;font-size:1rem;padding:.65rem .9rem;border-radius:.9rem;border:1px solid var(--stroke);background:var(--field);color:var(--ink)}
+#board{z-index:58}
+#boardSeg{margin:.6rem 0;flex-wrap:wrap}#boardSeg button{flex:1 1 auto;min-height:2.3rem;font-size:.85rem;padding:.4rem .6rem}
+#boardRows small{color:var(--muted);font-weight:500}
+tr.me td{color:var(--acc2);font-weight:800}
+/* Tutorial */
+.tut{width:min(32rem,100%);text-align:center;overflow:hidden}
+.tutTrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tutTrack::-webkit-scrollbar{display:none}
+.tutStep{flex:0 0 100%;min-width:0;scroll-snap-align:center;padding:.2rem .6rem}
+.tutStep p{max-width:24rem;margin:.5rem auto 0;color:var(--muted)}
+.tutArt{height:9.5rem;display:grid;place-items:center;margin-bottom:.4rem}
+.tutArt svg{width:8.5rem;height:8.5rem;overflow:visible;filter:drop-shadow(0 .5rem 1.2rem rgba(var(--glow),.35))}
+.tutArt .a1{fill:rgba(var(--glow),.18);stroke:var(--acc2);stroke-width:3}
+.tutArt .ln{fill:none;stroke:var(--acc2);stroke-width:2.5;opacity:.7}
+.tutArt .ln2{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.tutArt .ring{fill:none;stroke:var(--acc2);stroke-width:3;opacity:.55}
+.tutArt .pin{fill:#ff5470;stroke:#fff;stroke-width:3}
+.tutArt .dot{fill:var(--acc2)}
+.tutStep .tutArt svg{animation:float2 3s ease-in-out infinite alternate}
+@keyframes float2{to{transform:translateY(-6px)}}
+.tutDots{display:flex;justify-content:center;gap:.45rem;margin:1rem 0 .2rem}
+.tutDots i{width:.5rem;height:.5rem;border-radius:.5rem;background:var(--stroke);transition:width .3s,background .3s}
+.tutDots i.on{width:1.5rem;background:var(--acc2)}
+button.danger{color:var(--bad);border-color:var(--bad)}
+.tip{font-size:.85rem;color:var(--muted);margin-top:.6rem;min-height:2.6em}
+.hint{display:block;font-size:.78rem;color:var(--muted);margin-top:.5rem}
+.tutNav{align-items:center}.tutNav .sp{flex:1}
+/* Achievements */
+.achCard{width:min(46rem,100%)}
+.achGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));gap:.55rem;margin-top:1rem}
+.ach{display:flex;gap:.75rem;align-items:center;padding:.7rem .8rem;border-radius:1rem;background:var(--field);border:1px solid var(--stroke)}
+.ach b{display:block;font-size:.95rem}.ach span{display:block;font-size:.8rem;color:var(--muted);line-height:1.35}
+.ach.locked .badge{background:var(--stroke);box-shadow:none;color:var(--muted)}
+.ach.locked b{color:var(--muted)}
+.badge{flex:none;width:2.8rem;height:2.8rem;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--acc1),var(--acc2));box-shadow:0 .3rem 1rem rgba(var(--glow),.45),inset 0 1px 0 rgba(255,255,255,.4)}
+.badge svg{width:1.45rem;height:1.45rem}
+#achToast{width:min(23rem,calc(100vw - 1.6rem));position:fixed;left:50%;top:calc(.8rem + env(safe-area-inset-top));z-index:90;display:flex;gap:.8rem;align-items:center;padding:.7rem 1.2rem .7rem .7rem;border-radius:1.3rem;background:var(--glass-strong);pointer-events:none;max-width:calc(100vw - 1.6rem);animation:achIn 3.6s cubic-bezier(.2,.9,.25,1) both}
+#achToast .badge{width:3.2rem;height:3.2rem;animation:badgePop .6s .15s cubic-bezier(.2,.9,.3,1.6) both}
+#achToast small{display:block;font-size:.75rem;color:var(--acc2);font-weight:700}
+#achToast b{display:block;font-size:1.05rem}
+#achToast span{display:block;font-size:.82rem;color:var(--muted)}
+@keyframes achIn{0%{opacity:0;transform:translate(-50%,-140%)}10%{opacity:1;transform:translate(-50%,0)}88%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-140%)}}
+@keyframes badgePop{0%{transform:scale(.3) rotate(-30deg)}100%{transform:none}}
+/* Bottom-sheet handle for the map (phones) */
+#sheetHandle{display:none}
+*{-webkit-tap-highlight-color:transparent}
+@media(max-width:700px),(pointer:coarse) and (max-height:500px){
+  #sheetHandle{display:block;height:1.1rem;margin:-.2rem 0 -.1rem;touch-action:none;cursor:grab}
+  #sheetHandle::after{content:'';display:block;width:2.6rem;height:.3rem;border-radius:.3rem;background:var(--stroke);margin:.35rem auto 0}
+  .glass{backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4)}
+  .overlay{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(2,8,20,.72);align-items:end}
+  .card{background:var(--glass-strong);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+  :root[data-theme=light] .overlay{background:rgba(110,140,190,.55)}
+  .overlay:not(.hidden) .card{animation:sheet .45s cubic-bezier(.2,.9,.25,1) both}
+  .overlay.closing .card{animation:sheetOut .2s ease-in both!important}
+  #loading{align-items:center}
+  #bg i{animation:none;filter:blur(30px)}
+  .achGrid{grid-template-columns:1fr}
+}
+@keyframes sheet{from{opacity:.4;transform:translateY(100%)}}
+@keyframes sheetOut{to{opacity:0;transform:translateY(40%)}}
+/* Hints panel */
+#hintBtn small{color:#ff8a7a;font-weight:800}
+#hints{position:fixed;left:.75rem;top:4.2rem;z-index:22;width:min(21rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 6rem);overflow:auto;border-radius:1.2rem;padding:.9rem;background:var(--glass-strong);animation:pop .35s cubic-bezier(.18,.9,.25,1.15) both}
+.hHead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-.9rem;margin:-.9rem -.9rem 0;padding:.6rem .9rem;background:var(--bg);z-index:1;border-radius:1.2rem 1.2rem 0 0;box-shadow:0 .4rem .8rem -.4rem rgba(0,0,0,.4)}
+.hHead b{font-size:1.1rem}
+#hintClose{padding:0;width:2.2rem;min-height:2.2rem;font-size:.9rem}
+.hSub{display:block;color:var(--muted);font-size:.8rem;margin:.2rem 0 .7rem}
+.hintOpt{display:flex;width:100%;justify-content:space-between;align-items:center;gap:.6rem;text-align:left;margin-top:.45rem;padding:.65rem .8rem;border-radius:.9rem;background:var(--field);color:var(--ink);border:1px solid var(--stroke);box-shadow:none;font-weight:600;font-size:.92rem}
+.hintOpt .cost{flex:none;color:#ff8a7a;font-weight:800;font-variant-numeric:tabular-nums}
+.hintOpt small{display:block;font-weight:500;color:var(--muted);font-size:.78rem}
+.hintOpt.used{cursor:default;border-color:var(--acc2);background:rgba(var(--glow),.12)}
+.hintOpt.used .ans{display:block;color:var(--ink);font-weight:700;margin-top:.15rem}
+.hintOpt.used:hover{transform:none;box-shadow:none}
+.hTotal{margin-top:.7rem;font-size:.85rem;color:var(--muted);text-align:right}
+.hTotal b{color:#ff8a7a}
+#resHints{margin:.2rem 0 0;color:#ff8a7a;font-weight:700}
+@media(max-width:700px),(pointer:coarse) and (max-height:500px){
+  #hints{left:.4rem;right:.4rem;width:auto;top:3.3rem;max-height:calc(100dvh - 32vh - 4.5rem)}
+  .hHead{position:sticky;top:-.9rem;margin:-.9rem -.9rem 0;padding:.6rem .9rem;background:var(--bg);z-index:1;border-radius:1.2rem 1.2rem 0 0;box-shadow:0 .4rem .8rem -.4rem rgba(0,0,0,.4)}
+  /* compact HUD on phones: icon buttons so everything fits in one row */
+  #skipBtn,#homeBtn{font-size:0!important;width:2.3rem;padding:0!important}
+  #skipBtn::before{content:'↻';font-size:1.2rem}
+  #homeBtn::before{content:'⌂';font-size:1.2rem}
+  #hintBtn{padding:.35rem .6rem!important;display:flex;align-items:center;gap:.3rem;white-space:nowrap}
+  #hintBtn>span{display:none}
+  #hintBtn::before{content:'?';font-size:1.1rem;font-weight:800}
+  #hud{flex-wrap:nowrap}
+  .pill{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden}
+}
+#toast{position:fixed;left:.9rem;bottom:.9rem;z-index:70;max-width:min(30rem,calc(100vw - 1.8rem));border-radius:.9rem;padding:.6rem .9rem;font-size:.8rem;color:var(--bad);white-space:pre-wrap}
+.err{color:var(--bad);min-height:1.5em;font-size:.9rem}
+.credit{font-size:.82rem;color:var(--muted)}
+#diag{white-space:pre-wrap;margin:.9rem 0 0;font-family:inherit}
+
+/* Settings */
+.set{display:grid;gap:.4rem;padding:1rem 0;border-bottom:1px solid var(--stroke)}
+.set:last-of-type{border-bottom:0}
+.set label,.set .lbl{font-weight:600;display:flex;justify-content:space-between;gap:1rem}
+.set small{color:var(--muted);font-size:.82rem}
+select{font:inherit;font-size:1rem;color:var(--ink);background:var(--field);border:1px solid var(--stroke);border-radius:.9rem;padding:.65rem .9rem;min-height:2.75rem;cursor:pointer}
+select option{background:var(--bg);color:var(--ink)}
+select:focus-visible{outline:.18rem solid var(--acc2);outline-offset:.15rem}
+input[type=range]{width:100%;accent-color:var(--acc1);height:2rem}
+.seg{display:flex;gap:.3rem;padding:.3rem;border-radius:1rem;background:var(--field);border:1px solid var(--stroke)}
+.seg button{flex:1;background:transparent;color:var(--muted);box-shadow:none;min-height:2.4rem}
+.seg button.on{background:linear-gradient(135deg,var(--acc1),var(--acc2));color:#fff;box-shadow:0 .3rem 1rem rgba(var(--glow),.4)}
+.check{display:flex!important;justify-content:flex-start!important;gap:.7rem;align-items:center;cursor:pointer}
+.check input{width:1.25rem;height:1.25rem;accent-color:var(--acc1)}
+.presets{display:flex;gap:.4rem;flex-wrap:wrap}.presets button{padding:.35rem .8rem;min-height:2.2rem;font-size:.85rem}
+
+/* Result */
+#result .card{width:min(56rem,100%)}
+#resMap{height:min(26rem,46vh);border-radius:1rem;margin:.9rem 0;overflow:hidden}
+.big{font-size:2.5rem;font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:1.75rem;flex-wrap:wrap;align-items:flex-end}
+.stats small{display:block;color:var(--muted);font-size:.82rem}
+.bar{height:.6rem;border-radius:.4rem;background:var(--field);overflow:hidden;margin-top:.7rem}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc1),var(--acc2));box-shadow:0 0 .8rem var(--acc2)}
+
+table{width:100%;border-collapse:collapse;margin-top:.9rem;font-size:.95rem}
+td,th{padding:.5rem .4rem;border-bottom:1px solid var(--stroke);text-align:left}
+th{color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.spin{width:2.6rem;height:2.6rem;border-radius:50%;border:.25rem solid var(--stroke);border-top-color:var(--acc2);animation:s 1s linear infinite;margin:0 auto .9rem}
+@keyframes s{to{transform:rotate(360deg)}}
+
+/* Motion: soft transitions, springs, feedback */
+.overlay:not(.hidden){animation:fade .28s ease-out both}
+.overlay:not(.hidden) .card{animation:pop .45s cubic-bezier(.18,.9,.25,1.15) both}
+.overlay.closing{animation:fadeOut .2s ease-in both!important}
+.overlay.closing .card{animation:popOut .2s ease-in both!important}
+@keyframes fade{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(1.2rem) scale(.94)}}
+@keyframes popOut{to{opacity:0;transform:translateY(.6rem) scale(.97)}}
+button{transition:transform .2s cubic-bezier(.2,.9,.3,1.4),filter .2s,box-shadow .3s,background .3s,color .3s}
+button:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 .7rem 1.8rem rgba(var(--glow),.55),inset 0 1px 0 rgba(255,255,255,.35)}
+button:not(:disabled):active{transform:translateY(1px) scale(.96);transition-duration:.06s}
+button.ghost:not(:disabled):hover{box-shadow:0 .5rem 1.4rem rgba(0,20,60,.3),inset 0 1px 0 var(--hi)}
+#guessBtn.ready{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 .4rem 2.2rem rgba(53,208,255,.9),inset 0 1px 0 rgba(255,255,255,.35)}}
+#guessBox{transition:width .4s cubic-bezier(.2,.9,.25,1)}
+#guessMap{transition:height .4s cubic-bezier(.2,.9,.25,1)}
+.pin{width:1.4rem;height:1.4rem;margin:-.7rem 0 0 -.7rem;border-radius:50%;border:.2rem solid #fff;box-shadow:0 .25rem .7rem rgba(0,0,0,.45);position:relative;animation:drop .45s cubic-bezier(.2,.9,.3,1.5) both}
+.pin::after{content:'';position:absolute;inset:-.25rem;border-radius:50%;border:.15rem solid currentColor;animation:ring 1.1s ease-out .2s both}
+.pin-guess{background:#ff5470;color:#ff5470}.pin-real{background:var(--acc1);color:var(--acc2)}
+@keyframes drop{from{transform:translateY(-1.4rem) scale(.4);opacity:0}}
+@keyframes ring{to{transform:scale(2.8);opacity:0}}
+.verdict{font-weight:800;font-size:1.45rem;margin:0 0 .7rem;background:linear-gradient(135deg,var(--acc2),var(--acc1));-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .55s .2s cubic-bezier(.18,.9,.25,1.4) both}
+.bar i{width:0;transition:width 1.1s cubic-bezier(.2,.9,.25,1)}
+#hudScore{display:inline-block}
+#hudRound{display:inline-block}
+#hudRound.bump,#hudScore.bump{animation:bump .5s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes bump{40%{transform:scale(1.4);color:var(--acc2)}}
+.mapillary-viewer canvas{transition:opacity .4s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.leaflet-container{background:#a9c6e8;font:.75rem Sora,sans-serif}
+:root[data-theme=dark] .leaflet-container{background:#1b2433}
+.leaflet-control-attribution{background:rgba(255,255,255,.7)!important;font-size:.65rem}
+:root[data-theme=dark] .leaflet-control-attribution{background:rgba(10,20,40,.7)!important;color:#9db6d8}
+#mly{touch-action:none}
+button,.leaflet-container{touch-action:manipulation}
+.overlay{min-height:100dvh}
+.card{max-height:calc(100dvh - 2rem)}
+/* Phones and small screens: compact HUD, map as a bottom sheet, nothing hidden behind the thumb */
+@media(max-width:700px),(pointer:coarse) and (max-height:500px){
+  #hud{top:.4rem;left:.4rem;right:.4rem;gap:.35rem}
+  .pill{gap:.6rem;padding:.35rem .7rem;font-size:.8rem}
+  .pill b{font-size:.9rem}
+  #hud button{padding:.35rem .65rem;min-height:2.2rem;font-size:.78rem}
+  #gearBtn{width:2.2rem}
+  #timer{font-size:1.1rem;padding:.25rem .7rem}
+  #guessBox{left:.4rem;right:.4rem;bottom:calc(.4rem + env(safe-area-inset-bottom));width:auto;padding:.4rem;border-radius:1rem}
+  #guessBox.big{width:auto}
+  #guessMap{height:19vh}
+  #guessBox:not(.big){opacity:.9}
+  #guessBox.big #guessMap,#guessBox.big[data-size] #guessMap{height:58vh}
+  #guessBox.big[data-size]{width:auto}
+  #mapTools .sz{display:none}
+  #guessRow button{min-height:3rem;font-size:1.05rem}
+  .overlay{padding:.6rem}
+  .card{padding:1.2rem;border-radius:1.2rem}
+  .card h1{font-size:2.2rem}
+  .big{font-size:2rem}
+  #resMap{height:34vh}
+  #banner{font-size:2.6rem}
+  #flash{font-size:1.25rem;top:30%}
+  .mode{min-height:4.4rem;padding:.8rem 1rem}
+}
+@media(max-width:420px){.pill b{display:none}#homeBtn{display:none}}
+</style>
+</head>
+<body>
+<div id="bg"><i></i><i></i><i></i><canvas id="globe"></canvas></div>
+<div id="mly"></div>
+<div id="toast" class="glass hidden"></div>
+<div id="banner" class="hidden"></div>
+<canvas id="confetti"></canvas>
+
+<header id="hud">
+  <div class="pill glass"><b class="gameName">Orbis</b><span><span id="hudRoundLbl">Round</span> <strong id="hudRound">–</strong></span><span id="hudPtsWrap"><span data-i18n="points">Points</span> <strong id="hudScore">0</strong></span></div>
+  <div id="timer" class="pill glass hidden">1:00</div>
+  <button id="skipBtn" class="ghost glass" data-i18n="skip" data-i18n-title="skipTip">New location</button>
+  <button id="hintBtn" class="ghost glass hidden"><span data-i18n="hintBtn">Hint</span> <small id="hintCost"></small></button>
+  <button id="homeBtn" class="ghost glass" data-i18n="backStart">Back to start</button>
+  <div class="sp"></div>
+  <button id="gearBtn" class="ghost glass" data-i18n-title="settings">⚙</button>
+</header>
+
+<div id="guessBox" class="glass">
+  <div id="sheetHandle" aria-hidden="true"></div>
+  <div id="mapWrap">
+    <div id="guessMap"></div>
+    <div id="guessInfo" class="hidden"></div>
+    <div id="mapTools">
+      <button class="sz" id="mapSmaller" data-i18n-title="mapSmaller">−</button>
+      <button class="sz" id="mapBigger" data-i18n-title="mapBigger">+</button>
+      <button id="mapLock" data-i18n-title="mapLock">📌</button>
+    </div>
+  </div>
+  <div id="guessRow">
+    <button id="sizeBtn" class="ghost" data-i18n-title="enlargeMap">⤢</button>
+    <button id="guessBtn" disabled>Click the map</button>
+  </div>
+</div>
+
+<div id="start" class="overlay">
+  <div class="card glass">
+    <h1 class="gameName">Orbis</h1>
+    <p class="keys" data-i18n="controls">Drag to look around · scroll to zoom · R back to start · M map · H hint · Space guess</p>
+    <p data-i18n="intro">You land somewhere random in the world. Look around, drop your guess on the map and score up to 5,000 points per round.</p>
+    <div class="err" id="startErr"></div>
+    <span class="lbl regionLbl" data-i18n="region">Region</span>
+    <div class="seg regions" id="regionSeg">
+      <button data-region-btn="world" data-i18n="rWorld">World</button>
+      <button data-region-btn="europe" data-i18n="rEurope">Europe</button>
+      <button data-region-btn="americas" data-i18n="rAmericas">Americas</button>
+      <button data-region-btn="asia" data-i18n="rAsia">Asia & Oceania</button>
+      <button data-region-btn="africa" data-i18n="rAfrica">Africa</button>
+    </div>
+    <div class="modes">
+      <button id="classicBtn" class="mode"><b data-i18n="modeClassic">Classic</b><small data-i18n="modeClassicDesc">5 rounds · pin the exact spot</small></button>
+      <button id="blitzBtn" class="mode"><b data-i18n="modeBlitz">Blitz</b><small data-i18n="modeBlitzDesc">60 seconds · as many countries as you can</small></button>
+      <button id="streakBtn" class="mode"><b data-i18n="modeStreak">Streak</b><small data-i18n="modeStreakDesc">Countries in a row · one mistake ends it</small></button>
+      <button id="speedBtn" class="mode"><b data-i18n="modeSpeed">Speed</b><small data-i18n="modeSpeedDesc">5 rounds · 20 seconds each</small></button>
+      <button id="nomoveBtn" class="mode"><b data-i18n="modeNoMove">No Move</b><small data-i18n="modeNoMoveDesc">5 rounds · look around, no walking</small></button>
+    </div>
+    <div class="row">
+      <button id="tutBtn" class="ghost" data-i18n="howTo">How to play</button>
+      <button id="achBtn" class="ghost" data-i18n="achievements">Achievements</button>
+      <button id="boardBtn" class="ghost" data-i18n="leaderboard">Leaderboard</button>
+      <button id="startGear" class="ghost" data-i18n="settings">Settings</button>
+      <button id="testBtn" class="ghost" data-i18n="testConn">Test connection</button>
+    </div>
+    <pre id="diag" class="credit"></pre>
+  </div>
+</div>
+
+<div id="settings" class="overlay hidden">
+  <div class="card glass" role="dialog" aria-labelledby="setTitle">
+    <h2 id="setTitle" data-i18n="settings">Settings</h2>
+    <div class="set">
+      <label for="langIn" data-i18n="language">Language</label>
+      <select id="langIn"></select>
+    </div>
+    <div class="set">
+      <label for="scaleIn"><span data-i18n="uiSize">UI size</span> <span id="scaleVal">125 %</span></label>
+      <input id="scaleIn" type="range" min="80" max="160" step="10" value="125">
+      <div class="presets">
+        <button class="ghost" data-scale="100" data-i18n="sizeNormal">Normal</button>
+        <button class="ghost" data-scale="125" data-i18n="sizeLarge">Large</button>
+        <button class="ghost" data-scale="150" data-i18n="sizeXL">Extra large</button>
+      </div>
+    </div>
+    <div class="set">
+      <label for="sensIn"><span data-i18n="sens">Mouse sensitivity</span> <span id="sensVal">1.0×</span></label>
+      <input id="sensIn" type="range" min="0.2" max="3" step="0.1" value="1">
+      <label class="check"><input id="invIn" type="checkbox"> <span data-i18n="invertY">Invert vertical look</span></label>
+    </div>
+    <div class="set">
+      <span class="lbl" data-i18n="theme">Theme</span>
+      <div class="seg" id="themeSeg">
+        <button data-theme-btn="dark" data-i18n="dark">Dark</button>
+        <button data-theme-btn="light" data-i18n="light">Light</button>
+      </div>
+      <span class="lbl" data-i18n="accent" style="margin-top:.6rem">Color theme</span>
+      <div class="swatches">
+        <button data-accent-btn="ocean" style="--s1:#2f7bff;--s2:#35d0ff"><i></i><span data-i18n="aOcean">Ocean</span></button>
+        <button data-accent-btn="sunset" style="--s1:#ff5e3a;--s2:#ffb347"><i></i><span data-i18n="aSunset">Sunset</span></button>
+        <button data-accent-btn="forest" style="--s1:#12a36a;--s2:#7ddc5a"><i></i><span data-i18n="aForest">Forest</span></button>
+        <button data-accent-btn="aurora" style="--s1:#7c5cff;--s2:#2ee6c5"><i></i><span data-i18n="aAurora">Aurora</span></button>
+        <button data-accent-btn="graphite" style="--s1:#5b6576;--s2:#a3adbd"><i></i><span data-i18n="aGraphite">Graphite</span></button>
+        <button data-accent-btn="ops" style="--s1:#052814;--s2:#4dff7a"><i></i><span data-i18n="aOps">Covert Ops</span></button>
+        <button data-accent-btn="crimson" style="--s1:#000000;--s2:#ff2020"><i></i><span data-i18n="aCrimson">Crimson</span></button>
+      </div>
+      <small data-i18n="themeHint">Changes menus and map. Street images stay as they are.</small>
+    </div>
+    <div class="set">
+      <label class="check"><input id="panoIn" type="checkbox" checked> <span data-i18n="panoOnly">360° panoramas only (free look)</span></label>
+      <small data-i18n="panoHint">Only panoramas can be turned all the way around. Normal photos show a fixed view. Finding a location takes a little longer. Applies from the next location.</small>
+    </div>
+    <div class="set">
+      <label class="check"><input id="soundIn" type="checkbox" checked> <span data-i18n="sounds">Sounds</span></label>
+      <small data-i18n="soundHint">Soft click and score sounds.</small>
+    </div>
+    <div class="set" id="hapticsSet">
+      <label class="check"><input id="hapticsIn" type="checkbox" checked> <span data-i18n="haptics">Vibration</span></label>
+      <small data-i18n="hapticsHint">Short vibrations on your phone for pins, results and achievements.</small>
+    </div>
+    <div class="set"><button id="tutAgain" class="ghost" data-i18n="showTutorial">Show tutorial</button></div>
+    <div class="set" id="quitSet"><button id="quitBtn" class="ghost danger" data-i18n="quit">Back to menu</button><small data-i18n="quitHint">Ends the current game without saving it.</small></div>
+    <div class="row"><button id="setClose" data-i18n="done">Done</button></div>
+  </div>
+</div>
+
+<div id="loading" class="overlay hidden">
+  <div class="card glass" style="text-align:center;width:18rem"><div class="spin"></div><span data-i18n="searching">Finding a location …</span><p id="loadInfo"></p><p id="loadTip" class="tip"></p></div>
+</div>
+
+<div id="result" class="overlay hidden">
+  <div class="card glass">
+    <div class="verdict" id="resVerdict"></div>
+    <div class="stats">
+      <div><small data-i18n="distance">Distance</small><span class="big" id="resDist">–</span></div>
+      <div><small data-i18n="points">Points</small><span class="big" id="resPts">–</span></div>
+      <div><small data-i18n="total">Total</small><span class="big" id="resTotal" style="font-size:1.5rem">–</span></div>
+    </div>
+    <div class="bar"><i id="resBar"></i></div>
+    <div id="resMap"></div>
+    <p id="resCountry"></p>
+    <p id="resHints" class="hidden"></p>
+    <p class="credit" id="resCredit"></p>
+    <div class="row"><button id="nextBtn">Next round</button></div>
+    <small class="hint" id="nextHint" data-i18n="contHint">or press Space</small>
+  </div>
+</div>
+
+<div id="end" class="overlay hidden">
+  <div class="card glass">
+    <h2 data-i18n="gameOver">Game over</h2>
+    <span class="big" id="endTotal">0</span> <span style="color:var(--muted)" id="endOf">of 25,000 points</span>
+    <div class="bar"><i id="endBar"></i></div>
+    <table><thead><tr><th data-i18n="round">Round</th><th class="n" data-i18n="distance">Distance</th><th class="n" data-i18n="points">Points</th></tr></thead><tbody id="endRows"></tbody></table>
+    <div class="saveRow"><input id="nameIn2" type="text" maxlength="20" autocomplete="off"><button id="endSave" data-i18n="save">Save score</button></div>
+    <div class="row"><button id="againBtn" data-i18n="again">Play again</button><button id="endBoard" class="ghost" data-i18n="leaderboard">Leaderboard</button><button id="endMenu" class="ghost" data-i18n="menu">Menu</button><button id="endGear" class="ghost" data-i18n="settings">Settings</button></div>
+    <p class="credit" data-i18n="credits">Images: Mapillary contributors, CC BY-SA 4.0 · Map: Esri, © OpenStreetMap contributors</p>
+  </div>
+</div>
+
+<div id="blitzEnd" class="overlay hidden">
+  <div class="card glass">
+    <h2 id="beTitle">Time’s up!</h2>
+    <div class="verdict" id="beBest"></div>
+    <span class="big" id="beScore">0</span> <span style="color:var(--muted)" id="beUnit">countries right</span>
+    <div id="beList" class="chips"></div>
+    <div class="saveRow"><input id="nameIn" type="text" maxlength="20" autocomplete="off"><button id="beSave" data-i18n="save">Save score</button></div>
+    <div class="row"><button id="beAgain" data-i18n="again">Play again</button><button id="beBoard" class="ghost" data-i18n="leaderboard">Leaderboard</button><button id="beMenu" class="ghost" data-i18n="menu">Menu</button></div>
+  </div>
+</div>
+
+<div id="board" class="overlay hidden">
+  <div class="card glass">
+    <h2 data-i18n="leaderboard">Leaderboard</h2>
+    <div class="seg" id="boardSeg">
+      <button data-board="classic" data-i18n="modeClassic">Classic</button>
+      <button data-board="blitz" data-i18n="modeBlitz">Blitz</button>
+      <button data-board="streak" data-i18n="modeStreak">Streak</button>
+      <button data-board="speed" data-i18n="modeSpeed">Speed</button>
+      <button data-board="nomove" data-i18n="modeNoMove">No Move</button>
+    </div>
+    <table><thead><tr><th>#</th><th data-i18n="player">Player</th><th class="n" data-i18n="score">Score</th><th class="n" data-i18n="date">Date</th></tr></thead><tbody id="boardRows"></tbody></table>
+    <p class="credit" data-i18n="boardHint">Saved on this computer. The Steam version will use global Steam leaderboards.</p>
+    <div class="row"><button id="boardClose" data-i18n="back">Back</button></div>
+  </div>
+</div>
+<div id="flash" class="hidden"></div>
+<div id="hints" class="glass hidden" role="dialog" aria-labelledby="hintsTitle">
+  <div class="hHead"><b id="hintsTitle" data-i18n="hints">Hints</b><button id="hintClose" class="ghost" aria-label="Close">✕</button></div>
+  <small class="hSub" data-i18n="hintsSub">Each hint costs points this round. Your round score can’t go below 0.</small>
+  <div id="hintList"></div>
+</div>
+
+<div id="tutorial" class="overlay hidden">
+  <div class="card glass tut" role="dialog" aria-label="Tutorial">
+    <div class="tutTrack" id="tutTrack">
+      <section class="tutStep"><div class="tutArt"><svg viewBox="0 0 120 120"><circle cx="60" cy="64" r="40" class="a1"/><path d="M20 64h80M60 24c16 18 16 62 0 80M60 24c-16 18-16 62 0 80" class="ln"/><path d="M60 52s-14-12-14-22a14 14 0 0 1 28 0c0 10-14 22-14 22z" class="pin"/><circle cx="60" cy="30" r="5" class="dot"/></svg></div><h2 data-i18n="tut1t">Welcome to Orbis</h2><p data-i18n="tut1b">You land somewhere in the world. Your job: figure out where.</p></section>
+      <section class="tutStep"><div class="tutArt"><svg viewBox="0 0 120 120"><rect x="30" y="22" width="60" height="76" rx="12" class="a1"/><path d="M42 60h36M50 52l-8 8 8 8M70 52l8 8-8 8" class="ln2"/><circle cx="60" cy="88" r="3" class="dot"/></svg></div><h2 data-i18n="tut2t">Look around</h2><p id="tut2b" data-i18n="tut2b">Drag to turn, scroll to zoom. Use the arrows in the picture to walk down the street.</p></section>
+      <section class="tutStep"><div class="tutArt"><svg viewBox="0 0 120 120"><path d="M38 100V40" class="ln2"/><rect x="18" y="24" width="56" height="26" rx="6" class="a1"/><path d="M28 37h24" class="ln2"/><circle cx="88" cy="34" r="10" class="dot"/><path d="M58 100h46M66 86h30a6 6 0 0 1 6 6v8H60v-8a6 6 0 0 1 6-6z" class="ln"/></svg></div><h2 data-i18n="tut3t">Hunt for clues</h2><p data-i18n="tut3b">Signs and languages, which side cars drive on, license plates, plants, road markings – everything helps.</p></section>
+      <section class="tutStep"><div class="tutArt"><svg viewBox="0 0 120 120"><circle cx="60" cy="70" r="34" class="ring"/><circle cx="60" cy="70" r="20" class="ring"/><circle cx="60" cy="70" r="6" class="dot"/><path d="M60 62s-16-14-16-26a16 16 0 0 1 32 0c0 12-16 26-16 26z" class="pin"/></svg></div><h2 data-i18n="tut4t">Drop your pin</h2><p data-i18n="tut4b">Open the map, place your pin and press Guess. The closer you are, the more points – up to 5,000.</p></section>
+      <section class="tutStep"><div class="tutArt"><svg viewBox="0 0 120 120"><rect x="14" y="28" width="28" height="28" rx="8" fill="#2f7bff"/><rect x="46" y="28" width="28" height="28" rx="8" fill="#ff4f6a"/><rect x="78" y="28" width="28" height="28" rx="8" fill="#22b573"/><rect x="30" y="62" width="28" height="28" rx="8" fill="#8a63ff"/><rect x="62" y="62" width="28" height="28" rx="8" fill="#16a89a"/></svg></div><h2 data-i18n="tut5t">Pick a mode</h2><p data-i18n="tut5b">Classic for precision, Blitz and Streak for countries, Speed against the clock, No Move for pros.</p></section>
+    </div>
+    <div class="tutDots" id="tutDots"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="row tutNav"><button id="tutSkip" class="ghost" data-i18n="tutSkip">Skip</button><span class="sp"></span><button id="tutPrev" class="ghost" data-i18n="tutBack">Back</button><button id="tutNext" data-i18n="tutNext">Next</button></div>
+  </div>
+</div>
+
+<div id="achv" class="overlay hidden">
+  <div class="card glass achCard">
+    <h2 data-i18n="achievements">Achievements</h2>
+    <p class="credit" id="achCount"></p>
+    <div class="bar"><i id="achBar"></i></div>
+    <div class="achGrid" id="achGrid"></div>
+    <div class="row"><button id="achClose" data-i18n="back">Back</button></div>
+  </div>
+</div>
+<div id="achToast" class="glass hidden"><div class="badge" id="achToastIcon"></div><div class="achTxt"><small data-i18n="achUnlocked">Achievement unlocked</small><b id="achToastName"></b><span id="achToastDesc"></span></div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script>
+{
+const ROUNDS = 5;
+const TOKEN = 'MLY|40636312406013098|f6d800cd6feb94a86c54e8cd054e2d95';
+// Seed points with good Mapillary coverage; locations are scattered randomly around them
+const SEEDS = [[52.52,13.40],[48.14,11.58],[53.55,9.99],[50.94,6.96],[51.05,13.74],[49.45,11.08],[48.21,16.37],[47.37,8.54],[48.86,2.35],[45.76,4.84],[43.30,5.37],[47.22,-1.55],[51.51,-0.13],[53.48,-2.24],[55.95,-3.19],[53.35,-6.26],[40.42,-3.70],[41.39,2.17],[37.39,-5.98],[38.72,-9.14],[41.15,-8.61],[41.90,12.50],[45.46,9.19],[40.85,14.27],[52.37,4.90],[50.85,4.35],[55.68,12.57],[59.33,18.07],[59.91,10.75],[60.17,24.94],[52.23,21.01],[50.06,19.94],[50.08,14.44],[47.50,19.04],[44.43,26.10],[42.70,23.32],[37.98,23.73],[41.01,28.98],[39.93,32.86],[56.95,24.11],[54.69,25.28],[59.44,24.75],[50.45,30.52],[45.81,15.98],[44.79,20.45],[40.71,-74.01],[34.05,-118.24],[41.88,-87.63],[29.76,-95.37],[47.61,-122.33],[39.74,-104.99],[33.75,-84.39],[25.76,-80.19],[45.50,-73.57],[43.65,-79.38],[49.28,-123.12],[19.43,-99.13],[20.67,-103.35],[4.71,-74.07],[-12.05,-77.04],[-33.45,-70.67],[-34.60,-58.38],[-23.55,-46.63],[-22.91,-43.17],[-15.79,-47.88],[-34.90,-56.16],[35.68,139.69],[34.69,135.50],[43.06,141.35],[37.57,126.98],[35.18,129.08],[25.03,121.57],[13.76,100.50],[3.14,101.69],[1.35,103.82],[-6.21,106.85],[14.60,120.98],[21.03,105.85],[28.61,77.21],[19.08,72.88],[12.97,77.59],[-33.87,151.21],[-37.81,144.96],[-27.47,153.03],[-31.95,115.86],[-36.85,174.76],[-43.53,172.64],[-33.92,18.42],[-26.20,28.05],[-1.29,36.82],[6.52,3.38],[5.60,-0.19],[14.69,-17.44],[33.57,-7.59],[36.81,10.18],[30.04,31.24],[32.08,34.78],[25.20,55.27],[64.15,-21.94],[69.65,18.96],[61.22,-149.90],[21.31,-157.86]];
+
+// Regions: every seed point (and every pool location) belongs to one
+function regionOf(lat, lng) {
+  if (lng < -30) return 'americas';
+  if (lat >= 35 && lng < 45) return 'europe';
+  if (lat < 35 && lng < 52 && !(lng > 34 && lat > 12)) return 'africa';
+  return 'asia';
+}
+const inRegion = (lat, lng) => settings.region === 'world' || regionOf(lat, lng) === settings.region;
+const seedList = () => { const l = SEEDS.filter(s => inRegion(s[0], s[1])); return l.length ? l : SEEDS; };
+const $ = id => document.getElementById(id);
+// Fade overlays in and out smoothly
+const hideTimers = {};
+const show = id => { clearTimeout(hideTimers[id]); $(id).classList.remove('closing', 'hidden'); };
+const hide = id => {
+  const el = $(id);
+  if (el.classList.contains('hidden') || el.classList.contains('closing')) return;
+  el.classList.add('closing');
+  hideTimers[id] = setTimeout(() => el.classList.add('hidden'), 190);
+  setTimeout(() => el.classList.remove('closing'), 200);
+};
+const isOpen = id => { const c = $(id).classList; return !c.contains('hidden') && !c.contains('closing'); };   // a closing overlay counts as closed
+
+let roundStartAt = 0, skippedThisGame = false, hintsUsedGame = false;
+const hintState = { used: {}, cost: 0, circle: null };   // hints of the current round
+let mode = 'classic';                                  // classic, speed, nomove (5 rounds) · blitz, streak (countries)
+const isCountryMode = () => mode === 'blitz' || mode === 'streak';
+const rc = { left: 0, last: 0, raf: 0, lastBeep: null };   // per-round clock (Speed mode)
+const blitz = { left: 0, last: 0, raf: 0, score: 0, log: [], lastBeep: null };
+let token = TOKEN, viewer = null, round = 0, total = 0, cur = null, guess = null, guessMarker = null, results = [], busy = false, lastErr = '';
+
+// ---------- Languages ----------
+// Auto-detects the system language. In the Steam build, replace detectLang() with the Steam client
+// language (steamworks: getCurrentGameLanguage() -> "german", "french", ...) mapped via STEAM_LANG.
+const STEAM_LANG = { english: 'en', german: 'de', french: 'fr', spanish: 'es', latam: 'es' };
+const I18N = {
+  en: { _name: 'English',
+    round: 'Round', points: 'Points', total: 'Total', distance: 'Distance',
+    skip: 'New location', skipTip: 'Bad image? Load a new location without using up the round',
+    settings: 'Settings', enlargeMap: 'Enlarge map', mapSmaller: 'Smaller map', mapBigger: 'Bigger map', mapLock: 'Keep map open', clickMap: 'Click the map', guess: 'Guess',
+    intro: 'You land somewhere random in the world. Look around, drop your guess on the map and score up to 5,000 points per round.',
+    play: 'Play', testConn: 'Test connection',
+    language: 'Language', langAuto: 'Automatic',
+    uiSize: 'UI size', sizeNormal: 'Normal', sizeLarge: 'Large', sizeXL: 'Extra large',
+    theme: 'Theme', dark: 'Dark', light: 'Light', themeHint: 'Changes menus and map. Street images stay as they are.',
+    panoOnly: '360° panoramas only (free look)', panoHint: 'Only panoramas can be turned all the way around. Normal photos show a fixed view. Finding a location takes a little longer. Applies from the next location.',
+    sounds: 'Sounds', soundHint: 'Soft click and score sounds.', done: 'Done',
+    searching: 'Finding a location …', searchingPano: 'Looking for a 360° panorama …', attempt: 'Attempt {n}',
+    next: 'Next round', seeResults: 'See results', gameOver: 'Game over', of: 'of {n} points', again: 'Play again',
+    v5: 'Bullseye!', v4: 'So close!', v3: 'Good guess', v2: 'Not bad', v1: 'Way off',
+    yourGuess: 'Your guess', hereItWas: 'It was here',
+    photo: 'Photo', unknown: 'unknown', viewOnMapillary: 'view on Mapillary',
+    credits: 'Images: Mapillary contributors, CC BY-SA 4.0 · Map: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors',
+    controls: 'Drag to look around · scroll to zoom · R back to start · M map · H hint · Space guess', backStart: 'Back to start',
+    sens: 'Mouse sensitivity', invertY: 'Invert vertical look', 
+    
+    water: 'Open water', yourCountry: 'Your guess', actualCountry: 'Actual', rightCountry: 'Right country!', 
+    
+    modeClassic: 'Classic', modeClassicDesc: '5 rounds · pin the exact spot', modeBlitz: 'Blitz', modeBlitzDesc: '60 seconds · as many countries as you can', leaderboard: 'Leaderboard', correct: 'Correct', timeUp: 'Time’s up!', countriesRight: 'countries right', save: 'Save score', saved: 'Saved!', menu: 'Menu', player: 'Player', score: 'Score', date: 'Date', boardHint: 'Saved on this computer. The Steam version will use global Steam leaderboards.', noScores: 'No scores yet – be the first!', back: 'Back', newBest: 'New personal best!', itWas: 'It was {c}', blitzNeedsData: 'Country borders could not be loaded – Blitz needs them. Check your connection.', yourNamePh: 'Your name',
+    controlsTouch: 'Drag to look around · pinch to zoom · tap the map, then Guess',
+    tapMap: 'Tap the map',
+    modeStreak: 'Streak', modeStreakDesc: 'Countries in a row · one mistake ends it', modeSpeed: 'Speed', modeSpeedDesc: '5 rounds · 20 seconds each', modeNoMove: 'No Move', modeNoMoveDesc: '5 rounds · look around, no walking', region: 'Region', rWorld: 'World', rEurope: 'Europe', rAmericas: 'Americas', rAsia: 'Asia & Oceania', rAfrica: 'Africa', streakOver: 'Streak over!', inARow: 'in a row', noGuess: 'Time’s up – no guess', accent: 'Color theme', aOcean: 'Ocean', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aOps: 'Covert Ops', aCrimson: 'Crimson',
+    tut1t: 'Welcome to Orbis', tut1b: 'You land somewhere in the world. Your job: figure out where.', tut2t: 'Look around', tut2b: 'Drag to turn, scroll to zoom. Use the arrows in the picture to walk down the street.', tut2bTouch: 'Swipe to turn, pinch to zoom. Tap the arrows in the picture to walk down the street.', tut3t: 'Hunt for clues', tut3b: 'Signs and languages, which side cars drive on, license plates, plants, road markings – everything helps.', tut4t: 'Drop your pin', tut4b: 'Open the map, place your pin and press Guess. The closer you are, the more points – up to 5,000.', tut5t: 'Pick a mode', tut5b: 'Classic for precision, Blitz and Streak for countries, Speed against the clock, No Move for pros.', tutSkip: 'Skip', tutBack: 'Back', tutNext: 'Next', tutGo: 'Let’s go!', howTo: 'How to play', showTutorial: 'Show tutorial again', achievements: 'Achievements', achUnlocked: 'Achievement unlocked', achOf: '{n} of {m} unlocked', haptics: 'Vibration', hapticsHint: 'Short vibrations on your phone for pins, results and achievements.', a_first_game: 'First steps', d_first_game: 'Finish your first game', a_regular: 'Regular', d_regular: 'Finish 10 games', a_explorer: 'Explorer', d_explorer: 'Play a game in every region', a_collector: 'Collector', d_collector: 'Guess 25 different countries right', a_pinpoint: 'Pinpoint', d_pinpoint: 'Guess within 1 km', a_bullseye: 'Bullseye', d_bullseye: 'Score 4,900+ points in one round', a_close_call: 'Close call', d_close_call: 'Guess within 100 km', a_right_country: 'Right country', d_right_country: 'Pin the right country in a 5-round game', a_globetrotter: 'Globetrotter', d_globetrotter: 'Score 20,000+ in a 5-round game', a_world_expert: 'World expert', d_world_expert: 'Score 24,000+ in a 5-round game', a_statue: 'Statue', d_statue: 'Score 15,000+ in No Move', a_quick_draw: 'Quick draw', d_quick_draw: 'Guess all 5 Speed rounds in time', a_lightning: 'Lightning', d_lightning: '10 countries in one Blitz', a_thunder: 'Thunderstorm', d_thunder: '20 countries in one Blitz', a_on_a_roll: 'On a roll', d_on_a_roll: 'Reach a streak of 5', a_unstoppable: 'Unstoppable', d_unstoppable: 'Reach a streak of 10',
+    quit: 'Back to menu', quitHint: 'Ends the current game without saving it.', contHint: 'or press Space', tip1: 'Cars on the left? Think UK, Ireland, Japan, Australia, South Africa, India …', tip2: 'Check the sun: south of the equator it shines from the north.', tip3: 'Bollards, road lines and sign colors differ from country to country.', tip4: 'Unknown script? Cyrillic, Greek, Thai or Hebrew narrow it down fast.', tip5: 'Look at the domain on shop signs: .de, .fr, .br … it’s a free hint.',
+    secretAch: 'Secret achievement', secretHint: 'Keep playing to find out', a_steady_hand: 'Steady hand', d_steady_hand: '3,000+ points in every round of a 5-round game', a_flawless: 'Flawless', d_flawless: '4,500+ points in every round of a 5-round game', a_snap: 'Snap judgment', d_snap: 'Guess within 5 seconds and still score 2,500+', a_no_regrets: 'No regrets', d_no_regrets: 'Finish a 5-round game without skipping a location', a_local_hero: 'Local hero', d_local_hero: 'Score 20,000+ in a regional game', a_world_tour: 'World tour', d_world_tour: 'Guess a country right in Europe, the Americas, Asia & Oceania and Africa', a_hurricane: 'Hurricane', d_hurricane: '30 countries in one Blitz', a_legend: 'Legend', d_legend: 'Reach a streak of 25', a_clean_sweep: 'Clean sweep', d_clean_sweep: '10+ countries in a Blitz without a single mistake', a_buzzer_beater: 'Buzzer beater', d_buzzer_beater: 'Get a country right in Blitz with 1 second left', a_atlas: 'Atlas', d_atlas: 'Guess 50 different countries right', a_cartographer: 'Cartographer', d_cartographer: 'Guess 100 different countries right', a_veteran: 'Veteran', d_veteran: 'Finish 50 games', a_all_rounder: 'All-rounder', d_all_rounder: 'Finish a game in every mode', a_on_the_board: 'On the board', d_on_the_board: 'Save a score to the leaderboard', a_stylist: 'Stylist', d_stylist: 'Try another color theme', a_antipode: 'Wrong side of the world', d_antipode: 'Guess more than 15,000 km away', a_lost: 'Totally lost', d_lost: 'Score fewer than 10 points in a round', a_night_owl: 'Night owl', d_night_owl: 'Finish a game between midnight and 5 am',
+    hintBtn: 'Hint', hints: 'Hints', hintsSub: 'Each hint costs points this round. Your round score can’t go below 0.', hHemi: 'Hemisphere', hDrive: 'Driving side', hCont: 'Continent', hScan: 'Scan the surroundings', hScanSub: 'Looks for traffic signs near this spot – might find nothing', hArea: 'Search area on the map', hAreaSub: 'Draws a circle that contains the spot', hCountry: 'Reveal the country', north: 'Northern hemisphere', south: 'Southern hemisphere', driveLeft: 'Cars drive on the left', driveRight: 'Cars drive on the right', scanNone: 'No signs detected nearby.', scanSpeed: 'Speed limits: {v}', scanStop: 'stop signs', scanYield: 'give-way signs', scanKeepL: 'keep-left signs', scanKeepR: 'keep-right signs', scanCross: 'pedestrian crossings', scanNoEntry: 'no-entry signs', scanRound: 'roundabout signs', scanFound: 'Found: {v}', areaShown: 'Circle shown on the map', hintTotal: 'This round: {n}', hintPenalty: 'Hints: −{n} points', a_pure_skill: 'No help needed', d_pure_skill: 'Score 20,000+ in a 5-round game without hints', a_desperate: 'Desperate measures', d_desperate: 'Use every hint in one round',
+    errToken: 'Mapillary rejected the access token.', errNoImage: 'No image found.', errLoad: 'The image could not be loaded. Please try again.',
+    lastAnswer: 'Last response', emptyResults: 'empty results (no suitable images in the search areas)',
+    timeout: 'Timeout (Mapillary did not answer within 20 s)', testing: 'Testing …', reqFailed: 'Request failed' },
+  de: { _name: 'Deutsch',
+    round: 'Runde', points: 'Punkte', total: 'Gesamt', distance: 'Entfernung',
+    skip: 'Neuer Ort', skipTip: 'Schlechtes Bild? Neuen Ort laden, ohne dass die Runde zählt',
+    settings: 'Einstellungen', enlargeMap: 'Karte vergrößern', mapSmaller: 'Karte kleiner', mapBigger: 'Karte größer', mapLock: 'Karte offen halten', clickMap: 'Klick auf die Karte', guess: 'Raten',
+    intro: 'Du landest an einem zufälligen Ort der Welt. Schau dich um, setz deinen Tipp auf der Karte und hol dir bis zu 5.000 Punkte pro Runde.',
+    play: 'Spielen', testConn: 'Verbindung testen',
+    language: 'Sprache', langAuto: 'Automatisch',
+    uiSize: 'UI-Größe', sizeNormal: 'Normal', sizeLarge: 'Groß', sizeXL: 'Sehr groß',
+    theme: 'Theme', dark: 'Dunkel', light: 'Hell', themeHint: 'Ändert Menüs und Karte. Die Straßenbilder bleiben, wie sie sind.',
+    panoOnly: 'Nur 360°-Panoramen (frei drehbar)', panoHint: 'Nur Panoramen lassen sich rundum drehen. Normale Fotos zeigen einen festen Ausschnitt. Die Suche dauert damit etwas länger. Gilt ab dem nächsten Ort.',
+    sounds: 'Sounds', soundHint: 'Leise Klick- und Punkte-Töne.', done: 'Fertig',
+    searching: 'Suche einen Ort …', searchingPano: 'Suche ein 360°-Panorama …', attempt: 'Versuch {n}',
+    next: 'Nächste Runde', seeResults: 'Ergebnis ansehen', gameOver: 'Spiel vorbei', of: 'von {n} Punkten', again: 'Nochmal spielen',
+    v5: 'Volltreffer!', v4: 'Sehr nah dran!', v3: 'Gut geschätzt', v2: 'Nicht schlecht', v1: 'Weit daneben',
+    yourGuess: 'Dein Tipp', hereItWas: 'Hier war es',
+    photo: 'Foto', unknown: 'unbekannt', viewOnMapillary: 'auf Mapillary ansehen',
+    credits: 'Bilder: Mapillary-Mitwirkende, CC BY-SA 4.0 · Karte: OpenFreeMap, © OpenMapTiles, © OpenStreetMap-Mitwirkende',
+    controls: 'Ziehen zum Umschauen · Mausrad zum Zoomen · R zurück zum Start · M Karte · H Hinweis · Leertaste raten', backStart: 'Zurück zum Start',
+    sens: 'Mausempfindlichkeit', invertY: 'Vertikale Mausachse umkehren', 
+    
+    water: 'Offenes Wasser', yourCountry: 'Dein Tipp', actualCountry: 'Richtig', rightCountry: 'Richtiges Land!', 
+    
+    modeClassic: 'Classic', modeClassicDesc: '5 Runden · den genauen Ort treffen', modeBlitz: 'Blitz', modeBlitzDesc: '60 Sekunden · so viele Länder wie möglich', leaderboard: 'Bestenliste', correct: 'Richtig', timeUp: 'Zeit ist um!', countriesRight: 'Länder richtig', save: 'Score speichern', saved: 'Gespeichert!', menu: 'Menü', player: 'Spieler', score: 'Punkte', date: 'Datum', boardHint: 'Auf diesem Computer gespeichert. Die Steam-Version nutzt die weltweiten Steam-Bestenlisten.', noScores: 'Noch keine Einträge – sei der Erste!', back: 'Zurück', newBest: 'Neuer persönlicher Rekord!', itWas: 'Es war {c}', blitzNeedsData: 'Die Ländergrenzen konnten nicht geladen werden – Blitz braucht sie. Prüfe deine Verbindung.', yourNamePh: 'Dein Name',
+    controlsTouch: 'Ziehen zum Umschauen · zwei Finger zum Zoomen · Karte antippen, dann Raten',
+    tapMap: 'Tippe auf die Karte',
+    modeStreak: 'Streak', modeStreakDesc: 'Länder am Stück · ein Fehler beendet die Serie', modeSpeed: 'Speed', modeSpeedDesc: '5 Runden · je 20 Sekunden', modeNoMove: 'No Move', modeNoMoveDesc: '5 Runden · umschauen, aber nicht laufen', region: 'Region', rWorld: 'Welt', rEurope: 'Europa', rAmericas: 'Amerika', rAsia: 'Asien & Ozeanien', rAfrica: 'Afrika', streakOver: 'Serie vorbei!', inARow: 'am Stück', noGuess: 'Zeit ist um – kein Tipp', accent: 'Farbthema', aOcean: 'Ocean', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aOps: 'Covert Ops', aCrimson: 'Crimson',
+    tut1t: 'Willkommen bei Orbis', tut1b: 'Du landest irgendwo auf der Welt. Deine Aufgabe: herausfinden, wo.', tut2t: 'Schau dich um', tut2b: 'Ziehen zum Drehen, Mausrad zum Zoomen. Mit den Pfeilen im Bild läufst du die Straße entlang.', tut2bTouch: 'Wischen zum Drehen, zwei Finger zum Zoomen. Tippe auf die Pfeile im Bild, um die Straße entlangzulaufen.', tut3t: 'Such nach Hinweisen', tut3b: 'Schilder und Sprachen, auf welcher Seite Autos fahren, Kennzeichen, Pflanzen, Straßenmarkierungen – alles hilft.', tut4t: 'Setz deinen Pin', tut4b: 'Öffne die Karte, setz deinen Pin und drück Raten. Je näher, desto mehr Punkte – bis zu 5.000.', tut5t: 'Wähl einen Modus', tut5b: 'Classic für Präzision, Blitz und Streak für Länder, Speed gegen die Uhr, No Move für Profis.', tutSkip: 'Überspringen', tutBack: 'Zurück', tutNext: 'Weiter', tutGo: 'Los geht’s!', howTo: 'So geht’s', showTutorial: 'Tutorial nochmal zeigen', achievements: 'Erfolge', achUnlocked: 'Erfolg freigeschaltet', achOf: '{n} von {m} freigeschaltet', haptics: 'Vibration', hapticsHint: 'Kurze Vibrationen am Handy bei Pin, Ergebnis und Erfolgen.', a_first_game: 'Erste Schritte', d_first_game: 'Beende dein erstes Spiel', a_regular: 'Stammgast', d_regular: 'Beende 10 Spiele', a_explorer: 'Entdecker', d_explorer: 'Spiel in jeder Region', a_collector: 'Sammler', d_collector: 'Errate 25 verschiedene Länder richtig', a_pinpoint: 'Punktlandung', d_pinpoint: 'Tippe auf unter 1 km genau', a_bullseye: 'Volltreffer', d_bullseye: '4.900+ Punkte in einer Runde', a_close_call: 'Knapp dran', d_close_call: 'Tippe auf unter 100 km genau', a_right_country: 'Richtiges Land', d_right_country: 'Triff in einem 5-Runden-Spiel das richtige Land', a_globetrotter: 'Weltenbummler', d_globetrotter: '20.000+ Punkte in einem 5-Runden-Spiel', a_world_expert: 'Weltexperte', d_world_expert: '24.000+ Punkte in einem 5-Runden-Spiel', a_statue: 'Statue', d_statue: '15.000+ Punkte in No Move', a_quick_draw: 'Schnellschuss', d_quick_draw: 'Alle 5 Speed-Runden rechtzeitig geraten', a_lightning: 'Blitzschnell', d_lightning: '10 Länder in einem Blitz', a_thunder: 'Gewitter', d_thunder: '20 Länder in einem Blitz', a_on_a_roll: 'Läuft bei dir', d_on_a_roll: 'Erreiche eine 5er-Serie', a_unstoppable: 'Unaufhaltsam', d_unstoppable: 'Erreiche eine 10er-Serie',
+    quit: 'Zurück zum Menü', quitHint: 'Beendet das laufende Spiel, ohne es zu speichern.', contHint: 'oder Leertaste drücken', tip1: 'Linksverkehr? Denk an Großbritannien, Irland, Japan, Australien, Südafrika, Indien …', tip2: 'Schau auf die Sonne: Südlich des Äquators steht sie im Norden.', tip3: 'Poller, Straßenlinien und Schilderfarben unterscheiden sich von Land zu Land.', tip4: 'Unbekannte Schrift? Kyrillisch, Griechisch, Thai oder Hebräisch grenzen es schnell ein.', tip5: 'Achte auf Webadressen an Läden: .de, .fr, .br … ein Gratis-Hinweis.',
+    secretAch: 'Geheimer Erfolg', secretHint: 'Spiel weiter, um ihn zu entdecken', a_steady_hand: 'Ruhige Hand', d_steady_hand: '3.000+ Punkte in jeder Runde eines 5-Runden-Spiels', a_flawless: 'Makellos', d_flawless: '4.500+ Punkte in jeder Runde eines 5-Runden-Spiels', a_snap: 'Bauchgefühl', d_snap: 'In unter 5 Sekunden raten und trotzdem 2.500+ Punkte', a_no_regrets: 'Kein Zurück', d_no_regrets: 'Ein 5-Runden-Spiel ohne „Neuer Ort“ beenden', a_local_hero: 'Lokalheld', d_local_hero: '20.000+ Punkte in einem Regional-Spiel', a_world_tour: 'Weltreise', d_world_tour: 'Je ein Land richtig in Europa, Amerika, Asien & Ozeanien und Afrika', a_hurricane: 'Orkan', d_hurricane: '30 Länder in einem Blitz', a_legend: 'Legende', d_legend: 'Erreiche eine 25er-Serie', a_clean_sweep: 'Weiße Weste', d_clean_sweep: '10+ Länder in einem Blitz ohne einen Fehler', a_buzzer_beater: 'Mit der Schlusssirene', d_buzzer_beater: 'Im Blitz ein Land richtig, wenn nur noch 1 Sekunde übrig ist', a_atlas: 'Atlas', d_atlas: 'Errate 50 verschiedene Länder richtig', a_cartographer: 'Kartograf', d_cartographer: 'Errate 100 verschiedene Länder richtig', a_veteran: 'Veteran', d_veteran: 'Beende 50 Spiele', a_all_rounder: 'Allrounder', d_all_rounder: 'Beende ein Spiel in jedem Modus', a_on_the_board: 'Verewigt', d_on_the_board: 'Speichere einen Score in der Bestenliste', a_stylist: 'Stilbewusst', d_stylist: 'Probiere ein anderes Farbthema aus', a_antipode: 'Falsche Seite der Welt', d_antipode: 'Liege mehr als 15.000 km daneben', a_lost: 'Völlig verloren', d_lost: 'Weniger als 10 Punkte in einer Runde', a_night_owl: 'Nachteule', d_night_owl: 'Beende ein Spiel zwischen Mitternacht und 5 Uhr',
+    hintBtn: 'Hinweis', hints: 'Hinweise', hintsSub: 'Jeder Hinweis kostet in dieser Runde Punkte. Unter 0 fällt die Runde nicht.', hHemi: 'Hemisphäre', hDrive: 'Fahrseite', hCont: 'Kontinent', hScan: 'Umgebung scannen', hScanSub: 'Sucht nach Verkehrsschildern rund um den Ort – findet evtl. nichts', hArea: 'Suchgebiet auf der Karte', hAreaSub: 'Zeichnet einen Kreis, in dem der Ort liegt', hCountry: 'Land verraten', north: 'Nordhalbkugel', south: 'Südhalbkugel', driveLeft: 'Linksverkehr', driveRight: 'Rechtsverkehr', scanNone: 'Keine Schilder in der Nähe erkannt.', scanSpeed: 'Tempolimits: {v}', scanStop: 'Stoppschilder', scanYield: 'Vorfahrt-gewähren-Schilder', scanKeepL: 'Links-vorbei-Schilder', scanKeepR: 'Rechts-vorbei-Schilder', scanCross: 'Zebrastreifen', scanNoEntry: 'Einfahrt-verboten-Schilder', scanRound: 'Kreisverkehr-Schilder', scanFound: 'Gefunden: {v}', areaShown: 'Kreis auf der Karte eingezeichnet', hintTotal: 'Diese Runde: {n}', hintPenalty: 'Hinweise: −{n} Punkte', a_pure_skill: 'Ganz ohne Hilfe', d_pure_skill: '20.000+ Punkte in einem 5-Runden-Spiel ohne Hinweise', a_desperate: 'Verzweiflungstat', d_desperate: 'Alle Hinweise in einer Runde nutzen',
+    errToken: 'Mapillary lehnt den Zugangstoken ab.', errNoImage: 'Kein Bild gefunden.', errLoad: 'Das Bild ließ sich nicht laden. Bitte nochmal versuchen.',
+    lastAnswer: 'Letzte Antwort', emptyResults: 'leere Ergebnisse (keine passenden Bilder in den Suchgebieten)',
+    timeout: 'Zeitüberschreitung (Mapillary hat nach 20 s nicht geantwortet)', testing: 'Teste …', reqFailed: 'Anfrage fehlgeschlagen' },
+  fr: { _name: 'Français',
+    round: 'Manche', points: 'Points', total: 'Total', distance: 'Distance',
+    skip: 'Nouveau lieu', skipTip: 'Mauvaise image ? Charger un nouveau lieu sans perdre la manche',
+    settings: 'Paramètres', enlargeMap: 'Agrandir la carte', mapSmaller: 'Carte plus petite', mapBigger: 'Carte plus grande', mapLock: 'Garder la carte ouverte', clickMap: 'Cliquez sur la carte', guess: 'Deviner',
+    intro: 'Vous atterrissez quelque part dans le monde. Regardez autour de vous, placez votre estimation sur la carte et gagnez jusqu’à 5 000 points par manche.',
+    play: 'Jouer', testConn: 'Tester la connexion',
+    language: 'Langue', langAuto: 'Automatique',
+    uiSize: 'Taille de l’interface', sizeNormal: 'Normale', sizeLarge: 'Grande', sizeXL: 'Très grande',
+    theme: 'Thème', dark: 'Sombre', light: 'Clair', themeHint: 'Modifie les menus et la carte. Les images de rue restent inchangées.',
+    panoOnly: 'Panoramas 360° uniquement (vue libre)', panoHint: 'Seuls les panoramas peuvent pivoter à 360°. Les photos normales montrent une vue fixe. La recherche prend un peu plus de temps. S’applique au prochain lieu.',
+    sounds: 'Sons', soundHint: 'Sons discrets de clic et de score.', done: 'Terminé',
+    searching: 'Recherche d’un lieu …', searchingPano: 'Recherche d’un panorama 360° …', attempt: 'Essai {n}',
+    next: 'Manche suivante', seeResults: 'Voir les résultats', gameOver: 'Partie terminée', of: 'sur {n} points', again: 'Rejouer',
+    v5: 'En plein dans le mille !', v4: 'Tout près !', v3: 'Bien estimé', v2: 'Pas mal', v1: 'Loin du compte',
+    yourGuess: 'Votre estimation', hereItWas: 'C’était ici',
+    photo: 'Photo', unknown: 'inconnu', viewOnMapillary: 'voir sur Mapillary',
+    credits: 'Images : contributeurs Mapillary, CC BY-SA 4.0 · Carte : OpenFreeMap, © OpenMapTiles, © contributeurs OpenStreetMap',
+    controls: 'Glisser pour regarder · molette pour zoomer · R retour au départ · M carte · H indice · Espace deviner', backStart: 'Retour au départ',
+    sens: 'Sensibilité de la souris', invertY: 'Inverser l’axe vertical', 
+    
+    water: 'En pleine mer', yourCountry: 'Votre choix', actualCountry: 'Réponse', rightCountry: 'Bon pays !', 
+    
+    modeClassic: 'Classique', modeClassicDesc: '5 manches · trouvez l’endroit exact', modeBlitz: 'Blitz', modeBlitzDesc: '60 secondes · un maximum de pays', leaderboard: 'Classement', correct: 'Correct', timeUp: 'Temps écoulé !', countriesRight: 'pays trouvés', save: 'Enregistrer le score', saved: 'Enregistré !', menu: 'Menu', player: 'Joueur', score: 'Score', date: 'Date', boardHint: 'Enregistré sur cet ordinateur. La version Steam utilisera les classements mondiaux Steam.', noScores: 'Aucun score pour l’instant – soyez le premier !', back: 'Retour', newBest: 'Nouveau record personnel !', itWas: 'C’était {c}', blitzNeedsData: 'Impossible de charger les frontières – le mode Blitz en a besoin. Vérifiez votre connexion.', yourNamePh: 'Votre nom',
+    controlsTouch: 'Glisser pour regarder · pincer pour zoomer · touchez la carte, puis Deviner',
+    tapMap: 'Touchez la carte',
+    modeStreak: 'Série', modeStreakDesc: 'Des pays d’affilée · une erreur et c’est fini', modeSpeed: 'Speed', modeSpeedDesc: '5 manches · 20 secondes chacune', modeNoMove: 'Sans bouger', modeNoMoveDesc: '5 manches · regarder autour, sans marcher', region: 'Région', rWorld: 'Monde', rEurope: 'Europe', rAmericas: 'Amériques', rAsia: 'Asie & Océanie', rAfrica: 'Afrique', streakOver: 'Série terminée !', inARow: 'd’affilée', noGuess: 'Temps écoulé – pas de choix', accent: 'Thème de couleur', aOcean: 'Océan', aSunset: 'Coucher de soleil', aForest: 'Forêt', aAurora: 'Aurore', aGraphite: 'Graphite', aOps: 'Covert Ops', aCrimson: 'Crimson',
+    tut1t: 'Bienvenue dans Orbis', tut1b: 'Vous atterrissez quelque part dans le monde. Votre mission : trouver où.', tut2t: 'Regardez autour', tut2b: 'Glissez pour tourner, molette pour zoomer. Les flèches dans l’image permettent d’avancer dans la rue.', tut2bTouch: 'Balayez pour tourner, pincez pour zoomer. Touchez les flèches dans l’image pour avancer dans la rue.', tut3t: 'Cherchez des indices', tut3b: 'Panneaux et langues, côté de conduite, plaques, plantes, marquages au sol – tout aide.', tut4t: 'Placez votre épingle', tut4b: 'Ouvrez la carte, placez votre épingle et appuyez sur Deviner. Plus vous êtes près, plus vous marquez – jusqu’à 5 000.', tut5t: 'Choisissez un mode', tut5b: 'Classique pour la précision, Blitz et Série pour les pays, Speed contre la montre, Sans bouger pour les pros.', tutSkip: 'Passer', tutBack: 'Retour', tutNext: 'Suivant', tutGo: 'C’est parti !', howTo: 'Comment jouer', showTutorial: 'Revoir le tutoriel', achievements: 'Succès', achUnlocked: 'Succès débloqué', achOf: '{n} sur {m} débloqués', haptics: 'Vibration', hapticsHint: 'Courtes vibrations sur téléphone pour les épingles, résultats et succès.', a_first_game: 'Premiers pas', d_first_game: 'Terminez votre première partie', a_regular: 'Habitué', d_regular: 'Terminez 10 parties', a_explorer: 'Explorateur', d_explorer: 'Jouez dans chaque région', a_collector: 'Collectionneur', d_collector: 'Trouvez 25 pays différents', a_pinpoint: 'En plein dans le mille', d_pinpoint: 'À moins de 1 km', a_bullseye: 'Mouche', d_bullseye: '4 900+ points en une manche', a_close_call: 'De justesse', d_close_call: 'À moins de 100 km', a_right_country: 'Bon pays', d_right_country: 'Trouvez le bon pays dans une partie en 5 manches', a_globetrotter: 'Globe-trotteur', d_globetrotter: '20 000+ points en 5 manches', a_world_expert: 'Expert du monde', d_world_expert: '24 000+ points en 5 manches', a_statue: 'Statue', d_statue: '15 000+ points en Sans bouger', a_quick_draw: 'Dégaine rapide', d_quick_draw: 'Les 5 manches Speed à temps', a_lightning: 'Éclair', d_lightning: '10 pays en un Blitz', a_thunder: 'Orage', d_thunder: '20 pays en un Blitz', a_on_a_roll: 'Sur une lancée', d_on_a_roll: 'Une série de 5', a_unstoppable: 'Inarrêtable', d_unstoppable: 'Une série de 10',
+    quit: 'Retour au menu', quitHint: 'Termine la partie en cours sans l’enregistrer.', contHint: 'ou appuyez sur Espace', tip1: 'Conduite à gauche ? Pensez au Royaume-Uni, à l’Irlande, au Japon, à l’Australie, à l’Afrique du Sud, à l’Inde …', tip2: 'Regardez le soleil : au sud de l’équateur, il est au nord.', tip3: 'Bornes, lignes et couleurs des panneaux varient selon les pays.', tip4: 'Alphabet inconnu ? Cyrillique, grec, thaï ou hébreu réduisent vite les options.', tip5: 'Regardez les sites web sur les enseignes : .de, .fr, .br … un indice gratuit.',
+    secretAch: 'Succès secret', secretHint: 'Continuez à jouer pour le découvrir', a_steady_hand: 'Main sûre', d_steady_hand: '3 000+ points à chaque manche d’une partie en 5 manches', a_flawless: 'Sans faute', d_flawless: '4 500+ points à chaque manche d’une partie en 5 manches', a_snap: 'Instinct', d_snap: 'Deviner en moins de 5 secondes et marquer 2 500+', a_no_regrets: 'Aucun regret', d_no_regrets: 'Terminer 5 manches sans passer de lieu', a_local_hero: 'Héros local', d_local_hero: '20 000+ points dans une partie régionale', a_world_tour: 'Tour du monde', d_world_tour: 'Un bon pays en Europe, aux Amériques, en Asie & Océanie et en Afrique', a_hurricane: 'Ouragan', d_hurricane: '30 pays en un Blitz', a_legend: 'Légende', d_legend: 'Une série de 25', a_clean_sweep: 'Carton plein', d_clean_sweep: '10+ pays en Blitz sans aucune erreur', a_buzzer_beater: 'Sur le fil', d_buzzer_beater: 'Un bon pays en Blitz à 1 seconde de la fin', a_atlas: 'Atlas', d_atlas: 'Trouvez 50 pays différents', a_cartographer: 'Cartographe', d_cartographer: 'Trouvez 100 pays différents', a_veteran: 'Vétéran', d_veteran: 'Terminez 50 parties', a_all_rounder: 'Polyvalent', d_all_rounder: 'Terminez une partie dans chaque mode', a_on_the_board: 'Au tableau', d_on_the_board: 'Enregistrez un score au classement', a_stylist: 'Styliste', d_stylist: 'Essayez un autre thème de couleur', a_antipode: 'De l’autre côté du monde', d_antipode: 'À plus de 15 000 km', a_lost: 'Complètement perdu', d_lost: 'Moins de 10 points en une manche', a_night_owl: 'Oiseau de nuit', d_night_owl: 'Terminez une partie entre minuit et 5 h',
+    hintBtn: 'Indice', hints: 'Indices', hintsSub: 'Chaque indice coûte des points cette manche. Le score ne descend pas sous 0.', hHemi: 'Hémisphère', hDrive: 'Côté de conduite', hCont: 'Continent', hScan: 'Scanner les environs', hScanSub: 'Cherche des panneaux près du lieu – peut ne rien trouver', hArea: 'Zone de recherche sur la carte', hAreaSub: 'Dessine un cercle qui contient le lieu', hCountry: 'Révéler le pays', north: 'Hémisphère nord', south: 'Hémisphère sud', driveLeft: 'Conduite à gauche', driveRight: 'Conduite à droite', scanNone: 'Aucun panneau détecté à proximité.', scanSpeed: 'Limitations : {v}', scanStop: 'panneaux stop', scanYield: 'cédez-le-passage', scanKeepL: 'contournement par la gauche', scanKeepR: 'contournement par la droite', scanCross: 'passages piétons', scanNoEntry: 'sens interdits', scanRound: 'ronds-points', scanFound: 'Trouvé : {v}', areaShown: 'Cercle affiché sur la carte', hintTotal: 'Cette manche : {n}', hintPenalty: 'Indices : −{n} points', a_pure_skill: 'Sans aide', d_pure_skill: '20 000+ en 5 manches sans indice', a_desperate: 'Mesures désespérées', d_desperate: 'Utiliser tous les indices en une manche',
+    errToken: 'Mapillary a refusé le jeton d’accès.', errNoImage: 'Aucune image trouvée.', errLoad: 'Impossible de charger l’image. Veuillez réessayer.',
+    lastAnswer: 'Dernière réponse', emptyResults: 'résultats vides (aucune image adaptée dans les zones de recherche)',
+    timeout: 'Délai dépassé (Mapillary n’a pas répondu en 20 s)', testing: 'Test …', reqFailed: 'Échec de la requête' },
+  es: { _name: 'Español',
+    round: 'Ronda', points: 'Puntos', total: 'Total', distance: 'Distancia',
+    skip: 'Nuevo lugar', skipTip: '¿Imagen mala? Carga un lugar nuevo sin gastar la ronda',
+    settings: 'Ajustes', enlargeMap: 'Ampliar mapa', mapSmaller: 'Mapa más pequeño', mapBigger: 'Mapa más grande', mapLock: 'Mantener el mapa abierto', clickMap: 'Haz clic en el mapa', guess: 'Adivinar',
+    intro: 'Apareces en un lugar aleatorio del mundo. Mira a tu alrededor, marca tu respuesta en el mapa y consigue hasta 5000 puntos por ronda.',
+    play: 'Jugar', testConn: 'Probar conexión',
+    language: 'Idioma', langAuto: 'Automático',
+    uiSize: 'Tamaño de la interfaz', sizeNormal: 'Normal', sizeLarge: 'Grande', sizeXL: 'Muy grande',
+    theme: 'Tema', dark: 'Oscuro', light: 'Claro', themeHint: 'Cambia los menús y el mapa. Las imágenes de calle no cambian.',
+    panoOnly: 'Solo panoramas 360° (vista libre)', panoHint: 'Solo los panoramas se pueden girar por completo. Las fotos normales muestran una vista fija. La búsqueda tarda un poco más. Se aplica desde el siguiente lugar.',
+    sounds: 'Sonidos', soundHint: 'Sonidos suaves de clic y puntuación.', done: 'Listo',
+    searching: 'Buscando un lugar …', searchingPano: 'Buscando un panorama 360° …', attempt: 'Intento {n}',
+    next: 'Siguiente ronda', seeResults: 'Ver resultados', gameOver: 'Fin de la partida', of: 'de {n} puntos', again: 'Jugar de nuevo',
+    v5: '¡En el blanco!', v4: '¡Muy cerca!', v3: 'Buena estimación', v2: 'No está mal', v1: 'Muy lejos',
+    yourGuess: 'Tu respuesta', hereItWas: 'Era aquí',
+    photo: 'Foto', unknown: 'desconocido', viewOnMapillary: 'ver en Mapillary',
+    credits: 'Imágenes: colaboradores de Mapillary, CC BY-SA 4.0 · Mapa: OpenFreeMap, © OpenMapTiles, © colaboradores de OpenStreetMap',
+    controls: 'Arrastra para mirar · rueda para zoom · R volver al inicio · M mapa · H pista · Espacio adivinar', backStart: 'Volver al inicio',
+    sens: 'Sensibilidad del ratón', invertY: 'Invertir eje vertical', 
+    
+    water: 'Mar abierto', yourCountry: 'Tu respuesta', actualCountry: 'Correcto', rightCountry: '¡País correcto!', 
+    
+    modeClassic: 'Clásico', modeClassicDesc: '5 rondas · acierta el lugar exacto', modeBlitz: 'Blitz', modeBlitzDesc: '60 segundos · todos los países que puedas', leaderboard: 'Clasificación', correct: 'Aciertos', timeUp: '¡Se acabó el tiempo!', countriesRight: 'países acertados', save: 'Guardar puntuación', saved: '¡Guardado!', menu: 'Menú', player: 'Jugador', score: 'Puntos', date: 'Fecha', boardHint: 'Guardado en este ordenador. La versión de Steam usará las clasificaciones mundiales de Steam.', noScores: 'Aún no hay puntuaciones: ¡sé el primero!', back: 'Volver', newBest: '¡Nuevo récord personal!', itWas: 'Era {c}', blitzNeedsData: 'No se pudieron cargar las fronteras; el modo Blitz las necesita. Revisa tu conexión.', yourNamePh: 'Tu nombre',
+    controlsTouch: 'Arrastra para mirar · pellizca para zoom · toca el mapa y luego Adivinar',
+    tapMap: 'Toca el mapa',
+    modeStreak: 'Racha', modeStreakDesc: 'Países seguidos · un error y se acaba', modeSpeed: 'Speed', modeSpeedDesc: '5 rondas · 20 segundos cada una', modeNoMove: 'Sin moverse', modeNoMoveDesc: '5 rondas · mira alrededor, sin caminar', region: 'Región', rWorld: 'Mundo', rEurope: 'Europa', rAmericas: 'América', rAsia: 'Asia y Oceanía', rAfrica: 'África', streakOver: '¡Racha terminada!', inARow: 'seguidos', noGuess: 'Se acabó el tiempo: sin respuesta', accent: 'Tema de color', aOcean: 'Océano', aSunset: 'Atardecer', aForest: 'Bosque', aAurora: 'Aurora', aGraphite: 'Grafito', aOps: 'Covert Ops', aCrimson: 'Crimson',
+    tut1t: 'Bienvenido a Orbis', tut1b: 'Apareces en algún lugar del mundo. Tu misión: averiguar dónde.', tut2t: 'Mira alrededor', tut2b: 'Arrastra para girar, rueda para zoom. Usa las flechas de la imagen para avanzar por la calle.', tut2bTouch: 'Desliza para girar, pellizca para zoom. Toca las flechas de la imagen para avanzar por la calle.', tut3t: 'Busca pistas', tut3b: 'Carteles e idiomas, por qué lado se conduce, matrículas, plantas, marcas viales: todo ayuda.', tut4t: 'Pon tu chincheta', tut4b: 'Abre el mapa, pon tu chincheta y pulsa Adivinar. Cuanto más cerca, más puntos: hasta 5000.', tut5t: 'Elige un modo', tut5b: 'Clásico para precisión, Blitz y Racha para países, Speed contra el reloj, Sin moverse para expertos.', tutSkip: 'Saltar', tutBack: 'Atrás', tutNext: 'Siguiente', tutGo: '¡Vamos!', howTo: 'Cómo jugar', showTutorial: 'Ver el tutorial otra vez', achievements: 'Logros', achUnlocked: 'Logro desbloqueado', achOf: '{n} de {m} desbloqueados', haptics: 'Vibración', hapticsHint: 'Vibraciones cortas en el móvil para chinchetas, resultados y logros.', a_first_game: 'Primeros pasos', d_first_game: 'Termina tu primera partida', a_regular: 'Habitual', d_regular: 'Termina 10 partidas', a_explorer: 'Explorador', d_explorer: 'Juega en todas las regiones', a_collector: 'Coleccionista', d_collector: 'Acierta 25 países distintos', a_pinpoint: 'Exactitud', d_pinpoint: 'A menos de 1 km', a_bullseye: 'Diana', d_bullseye: '4900+ puntos en una ronda', a_close_call: 'Por poco', d_close_call: 'A menos de 100 km', a_right_country: 'País correcto', d_right_country: 'Acierta el país en una partida de 5 rondas', a_globetrotter: 'Trotamundos', d_globetrotter: '20 000+ en una partida de 5 rondas', a_world_expert: 'Experto mundial', d_world_expert: '24 000+ en una partida de 5 rondas', a_statue: 'Estatua', d_statue: '15 000+ en Sin moverse', a_quick_draw: 'Desenfunde rápido', d_quick_draw: 'Las 5 rondas de Speed a tiempo', a_lightning: 'Relámpago', d_lightning: '10 países en un Blitz', a_thunder: 'Tormenta', d_thunder: '20 países en un Blitz', a_on_a_roll: 'En racha', d_on_a_roll: 'Una racha de 5', a_unstoppable: 'Imparable', d_unstoppable: 'Una racha de 10',
+    quit: 'Volver al menú', quitHint: 'Termina la partida actual sin guardarla.', contHint: 'o pulsa Espacio', tip1: '¿Se conduce por la izquierda? Piensa en Reino Unido, Irlanda, Japón, Australia, Sudáfrica, India …', tip2: 'Mira el sol: al sur del ecuador está al norte.', tip3: 'Bolardos, líneas viales y colores de señales cambian según el país.', tip4: '¿Alfabeto desconocido? Cirílico, griego, tailandés o hebreo lo acotan rápido.', tip5: 'Fíjate en las webs de los carteles: .de, .fr, .br … una pista gratis.',
+    secretAch: 'Logro secreto', secretHint: 'Sigue jugando para descubrirlo', a_steady_hand: 'Pulso firme', d_steady_hand: '3000+ puntos en cada ronda de una partida de 5 rondas', a_flawless: 'Impecable', d_flawless: '4500+ puntos en cada ronda de una partida de 5 rondas', a_snap: 'Corazonada', d_snap: 'Adivina en menos de 5 segundos y saca 2500+', a_no_regrets: 'Sin arrepentimientos', d_no_regrets: 'Termina 5 rondas sin saltar ningún lugar', a_local_hero: 'Héroe local', d_local_hero: '20 000+ en una partida regional', a_world_tour: 'Vuelta al mundo', d_world_tour: 'Acierta un país en Europa, América, Asia y Oceanía y África', a_hurricane: 'Huracán', d_hurricane: '30 países en un Blitz', a_legend: 'Leyenda', d_legend: 'Una racha de 25', a_clean_sweep: 'Pleno', d_clean_sweep: '10+ países en Blitz sin ningún error', a_buzzer_beater: 'Al límite', d_buzzer_beater: 'Acierta un país en Blitz con 1 segundo restante', a_atlas: 'Atlas', d_atlas: 'Acierta 50 países distintos', a_cartographer: 'Cartógrafo', d_cartographer: 'Acierta 100 países distintos', a_veteran: 'Veterano', d_veteran: 'Termina 50 partidas', a_all_rounder: 'Todoterreno', d_all_rounder: 'Termina una partida en cada modo', a_on_the_board: 'En la tabla', d_on_the_board: 'Guarda una puntuación en la clasificación', a_stylist: 'Estilista', d_stylist: 'Prueba otro tema de color', a_antipode: 'Al otro lado del mundo', d_antipode: 'Fallar por más de 15 000 km', a_lost: 'Totalmente perdido', d_lost: 'Menos de 10 puntos en una ronda', a_night_owl: 'Búho nocturno', d_night_owl: 'Termina una partida entre medianoche y las 5',
+    hintBtn: 'Pista', hints: 'Pistas', hintsSub: 'Cada pista cuesta puntos en esta ronda. La ronda no baja de 0.', hHemi: 'Hemisferio', hDrive: 'Lado de conducción', hCont: 'Continente', hScan: 'Escanear el entorno', hScanSub: 'Busca señales de tráfico cerca del lugar; puede no encontrar nada', hArea: 'Zona de búsqueda en el mapa', hAreaSub: 'Dibuja un círculo que contiene el lugar', hCountry: 'Revelar el país', north: 'Hemisferio norte', south: 'Hemisferio sur', driveLeft: 'Se conduce por la izquierda', driveRight: 'Se conduce por la derecha', scanNone: 'No se detectaron señales cerca.', scanSpeed: 'Límites de velocidad: {v}', scanStop: 'señales de stop', scanYield: 'ceda el paso', scanKeepL: 'paso por la izquierda', scanKeepR: 'paso por la derecha', scanCross: 'pasos de peatones', scanNoEntry: 'prohibido el paso', scanRound: 'rotondas', scanFound: 'Encontrado: {v}', areaShown: 'Círculo dibujado en el mapa', hintTotal: 'Esta ronda: {n}', hintPenalty: 'Pistas: −{n} puntos', a_pure_skill: 'Sin ayuda', d_pure_skill: '20 000+ en 5 rondas sin pistas', a_desperate: 'Medidas desesperadas', d_desperate: 'Usar todas las pistas en una ronda',
+    errToken: 'Mapillary rechazó el token de acceso.', errNoImage: 'No se encontró ninguna imagen.', errLoad: 'No se pudo cargar la imagen. Inténtalo de nuevo.',
+    lastAnswer: 'Última respuesta', emptyResults: 'resultados vacíos (no hay imágenes adecuadas en las zonas de búsqueda)',
+    timeout: 'Tiempo agotado (Mapillary no respondió en 20 s)', testing: 'Probando …', reqFailed: 'La solicitud falló' }
+};
+function detectLang() {
+  for (const l of (navigator.languages || [navigator.language || 'en'])) {
+    const c = String(l).slice(0, 2).toLowerCase();
+    if (I18N[c]) return c;
+  }
+  return 'en';
+}
+let lang = 'en';
+const t = (k, vars) => {
+  let s = (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+  if (vars) for (const v in vars) s = s.replace('{' + v + '}', vars[v]);
+  return s;
+};
+// Miles only for US English, kilometres everywhere else
+const mapHint = () => t(matchMedia('(pointer: coarse)').matches ? 'tapMap' : 'clickMap');
+const useMiles = () => lang === 'en' && /^en-(US|LR)$/i.test(navigator.language || '');
+
+const fmtDist = d => {
+  if (useMiles()) { const mi = d * 0.621371; return mi < 0.5 ? Math.round(mi * 5280).toLocaleString(lang) + ' ft' : Math.round(mi).toLocaleString(lang) + ' mi'; }
+  return d < 1 ? Math.round(d * 1000) + ' m' : Math.round(d).toLocaleString(lang) + ' km';
+};
+const fmtNum = n => n.toLocaleString(lang);
+
+function applyLang() {
+  lang = settings.lang === 'auto' ? detectLang() : settings.lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); el.setAttribute('aria-label', el.title); });
+  $('endOf').textContent = t('of', { n: fmtNum(ROUNDS * 5000) });
+  if (matchMedia('(pointer: coarse)').matches) { document.querySelectorAll('[data-i18n="controls"]').forEach(el => el.textContent = t('controlsTouch')); $('tut2b').textContent = t('tut2bTouch'); }
+  $('nameIn').placeholder = $('nameIn2').placeholder = t('yourNamePh');
+  if (typeof hud === 'function') try { hud(); } catch (e) {}
+  if ($('guessBtn').disabled) $('guessBtn').textContent = mapHint(); else if (typeof setGuessLabel === 'function') setGuessLabel();
+  $('nextBtn').textContent = t(round < ROUNDS ? 'next' : 'seeResults');
+  const sel = $('langIn');
+  sel.textContent = '';
+  const opts = [['auto', t('langAuto') + ' (' + I18N[detectLang()]._name + ')']].concat(Object.keys(I18N).map(k => [k, I18N[k]._name]));
+  opts.forEach(([v, label]) => { const o = document.createElement('option'); o.value = v; o.textContent = label; sel.appendChild(o); });
+  sel.value = settings.lang;
+}
+$('langIn').onchange = e => { settings.lang = e.target.value; applySettings(); hud(); };
+
+// ---------- Settings ----------
+const smallScreen = Math.min(innerWidth, innerHeight) < 560;
+const settings = { scale: smallScreen ? 100 : 125, theme: 'dark', pano: true, sound: true, lang: 'auto', sens: 1, invertY: false, playerName: '', accent: 'ocean', region: 'world', haptics: true, mapSize: 'm', mapLock: false, v: 3 };
+try {
+  const saved = JSON.parse(localStorage.getItem('pinfall_settings') || localStorage.getItem('irgendwo_settings') || '{}');   // old name from the prototype is taken over
+  if (!saved.v || saved.v < 2) delete saved.scale;          // old saves get the new, larger default size
+  if (!saved.v || saved.v < 3) delete saved.depth;          // real depth is off by default now
+  saved.v = 3;
+  Object.assign(settings, saved);
+} catch (e) {}
+
+// ---------- Sounds (synthesized, no files needed) ----------
+let actx = null;
+function tone(freqs, dur, type, vol, gap) {
+  if (!settings.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = actx.currentTime;
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t = t0 + i * gap;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+    });
+  } catch (e) {}
+}
+const sfx = {
+  click: () => tone([700], 0.06, 'triangle', 0.035, 0),
+  place: () => tone([520, 780], 0.1, 'sine', 0.05, 0.05),
+  score: p => tone([523, 659, 784, 1047].slice(0, p >= 4500 ? 4 : p >= 3000 ? 3 : p >= 1000 ? 2 : 1), 0.25, 'sine', 0.06, 0.09)
+};
+document.addEventListener('click', e => { if (e.target.closest('button') && e.target.id !== 'guessBtn') sfx.click(); });
+
+// A random guessing tip on the loading screen
+const TIPS = ['tip1', 'tip2', 'tip3', 'tip4', 'tip5', 'tut3b'];
+function showTip() { const el = $('loadTip'); if (el) el.textContent = t(TIPS[Math.floor(Math.random() * TIPS.length)]); }
+// Short vibrations on phones (Android; iPhones ignore it)
+function buzz(pattern) { if (settings.haptics && navigator.vibrate) try { navigator.vibrate(pattern); } catch (e) {} }
+// Count a number up smoothly
+function countUp(el, from, to, ms) {
+  const t0 = performance.now();
+  const step = t => {
+    const k = Math.min(1, (t - t0) / ms), ease = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmtNum(Math.round(from + (to - from) * ease));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+// Fill a bar with animation after it appears
+function fillBar(el, pct) {
+  el.style.transition = 'none'; el.style.width = '0';
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = ''; el.style.width = pct + '%'; }));
+}
+const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--acc2').trim() || '#35d0ff';
+const pin = cls => L.divIcon({ className: '', html: '<div class="pin ' + cls + '"></div>', iconSize: null });
+
+// Maps: OpenFreeMap vector styles (free, no key, no limits). Esri raster tiles are the fallback.
+const OFM = 'https://tiles.openfreemap.org/styles/';
+const OFM_ATTR = '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const ESRI_TILES = {
+  light: [ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
+  dark: [ESRI + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', ESRI + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}']
+};
+const ESRI_ATTR = '&copy; Esri &amp; partners, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+let ofmDark;   // undefined = not checked yet, string = style URL, null = not available
+async function ofmStyle(theme) {
+  if (theme === 'light') return OFM + 'liberty';
+  if (ofmDark === undefined) {
+    try { const r = await fetch(OFM + 'dark'); ofmDark = r.ok ? OFM + 'dark' : null; } catch (e) { ofmDark = null; }
+  }
+  return ofmDark;
+}
+// ---------- Maps ----------
+const gmap = L.map('guessMap', { worldCopyJump: true, minZoom: 1 }).setView([25, 0], 1);
+const rmap = L.map('resMap', { worldCopyJump: true }).setView([25, 0], 1);
+const gTiles = L.layerGroup().addTo(gmap), rTiles = L.layerGroup().addTo(rmap);
+const rLayer = L.layerGroup().addTo(rmap);
+// Map labels in English only: use OSM's English name, then the international/latin name, then the local one
+const EN_NAME = ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name_int'], ['get', 'name:latin'], ['get', 'name']];
+// Style the vector map like other guessing games: English names, bold country labels, strong country
+// borders, weaker state borders, and no clutter (shops, bus stops, house numbers).
+function englishLabels(m) {
+  const dark = settings.theme === 'dark';
+  const ink = dark ? '#eef4ff' : '#14213d', halo = dark ? '#0a1426' : '#ffffff';
+  const border = dark ? '#c3d3f0' : '#3d4b63', state = dark ? 'rgba(195,211,240,.45)' : 'rgba(61,75,99,.45)';
+  const Z = (a, b, c) => ['interpolate', ['linear'], ['zoom'], 1, a, 4, b, 8, c];
+  const set = (fn, ...args) => { try { m[fn](...args); } catch (e) {} };
+  try {
+    (m.getStyle().layers || []).forEach(l => {
+      const id = l.id.toLowerCase(), src = (l['source-layer'] || '').toLowerCase(), f = JSON.stringify(l.filter || '');
+      if (l.type === 'symbol') {
+        const tf = l.layout && l.layout['text-field'];
+        if (tf && JSON.stringify(tf).includes('name')) set('setLayoutProperty', l.id, 'text-field', EN_NAME);
+        if (/poi|transit|airport|housenum|aerodrome|shield|oneway|road_label|highway/.test(id) || /poi|housenumber|transportation_name|aerodrome_label|mountain_peak/.test(src)) {
+          set('setLayoutProperty', l.id, 'visibility', 'none');
+        } else if (/country/.test(id)) {
+          set('setLayoutProperty', l.id, 'text-size', Z(11, 15, 20));
+          set('setPaintProperty', l.id, 'text-color', ink);
+          set('setPaintProperty', l.id, 'text-halo-color', halo);
+          set('setPaintProperty', l.id, 'text-halo-width', 2);
+        } else if (/state|province/.test(id)) {
+          set('setPaintProperty', l.id, 'text-halo-color', halo);
+          set('setPaintProperty', l.id, 'text-halo-width', 1.5);
+        } else if (/city|town|place|capital/.test(id)) {
+          set('setPaintProperty', l.id, 'text-halo-color', halo);
+          set('setPaintProperty', l.id, 'text-halo-width', 1.6);
+        }
+      } else if (l.type === 'line' && (src === 'boundary' || /boundary|admin/.test(id))) {
+        const country = /admin_level"?,\s*2\b|"admin_level",2|_2\b|country/.test(f + id) && !/disputed/.test(id);
+        set('setPaintProperty', l.id, 'line-color', country ? border : state);
+        set('setPaintProperty', l.id, 'line-width', country ? Z(1, 1.6, 2.4) : Z(0.4, 0.7, 1));
+        set('setPaintProperty', l.id, 'line-opacity', 1);
+        if (country) set('setPaintProperty', l.id, 'line-dasharray', [1, 0]);
+      }
+    });
+  } catch (e) {}
+}
+// Our own crisp country borders on top of any map (same data as the country check), plus a highlight
+// of the country you clicked.
+let borderLayers = [], pickLayer = null;
+function borderStyle() { const dark = settings.theme === 'dark'; return { color: dark ? '#dbe7ff' : '#26324a', weight: 1.1, opacity: dark ? 0.55 : 0.6, fill: false, interactive: false }; }
+function addBorders() {
+  if (!countries || borderLayers.length || typeof L.geoJSON !== 'function') return;
+  const fc = { type: 'FeatureCollection', features: countries.map(c => ({ type: 'Feature', properties: {}, geometry: c.geom })) };
+  for (const m of [gmap, rmap]) {
+    try { borderLayers.push(L.geoJSON(fc, { style: borderStyle, renderer: L.canvas({ padding: 0.5 }), interactive: false }).addTo(m)); } catch (e) {}
+  }
+}
+function restyleBorders() { borderLayers.forEach(l => { try { l.setStyle(borderStyle()); } catch (e) {} }); }
+function highlightCountry(name) {
+  if (pickLayer) { try { gmap.removeLayer(pickLayer); } catch (e) {} pickLayer = null; }
+  const c = name && countries && countries.find(x => x.name === name);
+  if (!c || typeof L.geoJSON !== 'function') return;
+  try {
+    pickLayer = L.geoJSON({ type: 'Feature', properties: {}, geometry: c.geom }, { interactive: false, style: { color: accent(), weight: 2, opacity: 0.95, fillColor: accent(), fillOpacity: 0.16 } }).addTo(gmap);
+  } catch (e) {}
+}
+let tileTheme = '';
+async function setTiles() {
+  if (tileTheme === settings.theme) return;
+  const theme = tileTheme = settings.theme;
+  const vectorOk = window.maplibregl && L.maplibreGL;
+  const style = vectorOk ? await ofmStyle(theme) : null;
+  if (theme !== tileTheme) return;               // theme changed again while we were checking
+  for (const g of [gTiles, rTiles]) {
+    g.clearLayers();
+    if (style) {
+      const lyr = L.maplibreGL({ style, attribution: OFM_ATTR }).addTo(g);
+      const m = lyr.getMaplibreMap && lyr.getMaplibreMap();
+      if (m) { if (m.isStyleLoaded && m.isStyleLoaded()) englishLabels(m); else m.once('load', () => englishLabels(m)); }
+    }
+    else ESRI_TILES[theme].forEach(u => L.tileLayer(u, { attribution: ESRI_ATTR, maxNativeZoom: 16, maxZoom: 18 }).addTo(g));
+  }
+}
+
+// ---------- Crimson theme: rotating wireframe globes on a grainy red disc ----------
+// Orthographic projection of the country borders (same data as the country check) plus a graticule.
+const globeCv = document.getElementById('globe');
+let globeRings = null, globeRaf = 0, globeRot = 0, globeLast = 0, grain = null;
+function globeData() {
+  if (globeRings || !countries) return globeRings;
+  globeRings = [];
+  countries.forEach(c => {
+    const polys = c.geom.type === 'Polygon' ? [c.geom.coordinates] : c.geom.coordinates;
+    polys.forEach(p => { const r = p[0]; if (r.length < 6) return; const out = []; for (let i = 0; i < r.length; i += 3) out.push(r[i]); out.push(r[0]); globeRings.push(out); });
+  });
+  return globeRings;
+}
+function grainPattern(g, light) {
+  const n = document.createElement('canvas'); n.width = n.height = 140;
+  const x = n.getContext('2d'), img = x.createImageData(140, 140);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.random();
+    if (light) { img.data[i] = 70 + v * 60; img.data[i + 1] = 0; img.data[i + 2] = 0; img.data[i + 3] = v > 0.55 ? 70 : 0; }
+    else { img.data[i] = 120 + v * 135; img.data[i + 1] = 0; img.data[i + 2] = 0; img.data[i + 3] = v > 0.5 ? 55 : 0; }
+  }
+  x.putImageData(img, 0, 0);
+  return g.createPattern(n, 'repeat');
+}
+function drawGlobe(g, cx, cy, r, rot, tilt, lw) {
+  const D = Math.PI / 180, ct = Math.cos(tilt), st = Math.sin(tilt);
+  const P = (lon, lat) => {
+    const l = (lon + rot) * D, p = lat * D, x = Math.cos(p) * Math.sin(l), y = Math.sin(p), z = Math.cos(p) * Math.cos(l);
+    return [cx + r * x, cy - r * (y * ct - z * st), y * st + z * ct];
+  };
+  const line = pts => {
+    let pen = false;
+    for (const q of pts) { if (q[2] > 0) { pen ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); pen = true; } else pen = false; }
+  };
+  g.lineWidth = lw * 1.5; g.beginPath(); g.arc(cx, cy, r, 0, 2 * Math.PI); g.stroke();
+  g.lineWidth = lw * 0.8; g.beginPath();
+  for (let lon = -180; lon < 180; lon += 20) { const pts = []; for (let lat = -90; lat <= 90; lat += 6) pts.push(P(lon, lat)); line(pts); }
+  for (let lat = -80; lat <= 80; lat += 20) { const pts = []; for (let lon = -180; lon <= 180; lon += 6) pts.push(P(lon, lat)); line(pts); }
+  g.stroke();
+  const rings = globeData();
+  if (rings) { g.lineWidth = lw; g.beginPath(); rings.forEach(rg => line(rg.map(([lo, la]) => P(lo, la)))); g.stroke(); }
+}
+function renderGlobes(t) {
+  globeRaf = 0;
+  if (settings.accent !== 'crimson') return;
+  const visible = !(viewer && round && !isOpen('start'));   // pause while the street view covers the background
+  const w = globeCv.clientWidth, h = globeCv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  if (globeCv.width !== Math.round(w * dpr)) { globeCv.width = Math.round(w * dpr); globeCv.height = Math.round(h * dpr); grain = null; }
+  const g = globeCv.getContext('2d'), light = settings.theme === 'light';
+  if (visible) {
+    const dt = globeLast ? Math.min(0.1, (t - globeLast) / 1000) : 0; globeLast = t;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) globeRot += dt * 6;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const m = Math.min(w, h), cx = w / 2, cy = h / 2, R = m * 0.47;
+    if (!grain) grain = grainPattern(g, light);
+    g.save();
+    g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI);
+    g.fillStyle = light ? '#b80000' : '#1e0000'; g.fill();
+    g.fillStyle = grain; g.fill();
+    g.clip();
+    g.strokeStyle = light ? '#4a0000' : '#ff1a1a';
+    drawGlobe(g, cx, cy - m * 0.1, m * 0.17, globeRot, 0.45, Math.max(1, m / 500));
+    drawGlobe(g, cx, cy + m * 0.62, m * 0.42, globeRot * 0.6 + 140, -0.35, Math.max(1.3, m / 360));
+    g.restore();
+  }
+  globeRaf = setTimeout(() => requestAnimationFrame(renderGlobes), visible ? 40 : 500);   // ~25 fps, slower when hidden
+}
+function startGlobes() { if (!globeRaf && settings.accent === 'crimson') { globeLast = 0; globeRaf = requestAnimationFrame(renderGlobes); } }
+function applySettings() {
+  document.documentElement.style.fontSize = (16 * settings.scale / 100) + 'px';
+  document.documentElement.dataset.theme = settings.theme;
+  document.documentElement.dataset.accent = settings.accent;
+  grain = null; if (typeof startGlobes === 'function') startGlobes();
+  document.querySelectorAll('[data-accent-btn]').forEach(b => b.classList.toggle('on', b.dataset.accentBtn === settings.accent));
+  document.querySelectorAll('[data-region-btn]').forEach(b => b.classList.toggle('on', b.dataset.regionBtn === settings.region));
+  $('scaleIn').value = settings.scale;
+  $('scaleVal').textContent = settings.scale + ' %';
+  applyLang();
+  $('panoIn').checked = settings.pano;
+  $('soundIn').checked = settings.sound;
+  $('hapticsIn').checked = settings.haptics;
+  $('hapticsSet').classList.toggle('hidden', !('vibrate' in navigator));
+  $('sensIn').value = settings.sens; $('sensVal').textContent = Number(settings.sens).toFixed(1) + '×';
+  $('invIn').checked = settings.invertY;
+  document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('on', b.dataset.themeBtn === settings.theme));
+  setTiles();
+  if (typeof restyleBorders === 'function') restyleBorders();
+  try { localStorage.setItem('pinfall_settings', JSON.stringify(settings)); } catch (e) {}
+  requestAnimationFrame(() => { gmap.invalidateSize(); rmap.invalidateSize(); });
+}
+$('scaleIn').oninput = e => { settings.scale = +e.target.value; applySettings(); };
+document.querySelectorAll('[data-scale]').forEach(b => b.onclick = () => { settings.scale = +b.dataset.scale; applySettings(); });
+document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => { settings.theme = b.dataset.themeBtn; applySettings(); });
+document.querySelectorAll('[data-accent-btn]').forEach(b => b.onclick = () => { settings.accent = b.dataset.accentBtn; applySettings(); if (settings.accent !== 'ocean') Ach.unlock('stylist'); });
+document.querySelectorAll('[data-region-btn]').forEach(b => b.onclick = () => { if (settings.region !== b.dataset.regionBtn) { settings.region = b.dataset.regionBtn; pending = null; applySettings(); resetGuessMapView(); prefetch(); } });
+$('panoIn').onchange = e => { settings.pano = e.target.checked; pending = null; applySettings(); };
+$('sensIn').oninput = e => { settings.sens = +e.target.value; applySettings(); };
+$('invIn').onchange = e => { settings.invertY = e.target.checked; applySettings(); };
+$('hapticsIn').onchange = e => { settings.haptics = e.target.checked; applySettings(); buzz(15); };
+$('soundIn').onchange = e => { settings.sound = e.target.checked; applySettings(); sfx.click(); };
+const openSettings = () => { $('quitSet').classList.toggle('hidden', !(round && !isOpen('start'))); show('settings'); };
+$('gearBtn').onclick = openSettings; $('startGear').onclick = openSettings; $('endGear').onclick = openSettings;
+$('setClose').onclick = () => hide('settings');
+['nameIn', 'nameIn2'].forEach((id, k) => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $(k ? 'endSave' : 'beSave').click(); }));
+if (matchMedia('(pointer: coarse)').matches) $('nextHint').classList.add('hidden');
+$('quitBtn').onclick = () => { hide('settings'); backToStart(''); };
+$('settings').onclick = e => { if (e.target.id === 'settings') hide('settings'); };
+applySettings();
+
+// ---------- Countries ----------
+// Country borders (Natural Earth via world-atlas, English names) are loaded once; a click on the map shows the country.
+let countries = null, countriesLoading = null;
+function ringBox(geom) {
+  let a = 180, b = 90, c = -180, d = -90;
+  const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
+  polys.forEach(p => p[0].forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }));
+  return [a, b, c, d];
+}
+function loadCountries() {
+  if (countriesLoading) return countriesLoading;
+  countriesLoading = (async () => {
+    if (typeof topojson === 'undefined') throw new Error('topojson missing');
+    const topo = await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json')).json();
+    countries = topojson.feature(topo, topo.objects.countries).features
+      .filter(f => f.geometry)
+      .map(f => ({ name: f.properties.name, geom: f.geometry, box: ringBox(f.geometry) }));
+    addBorders();
+    globeRings = null;
+  })().catch(() => { countriesLoading = null; });
+  return countriesLoading;
+}
+function inRing(x, y, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function countryAt(lat, lng) {
+  if (!countries) return null;
+  const x = ((lng + 180) % 360 + 360) % 360 - 180, y = lat;
+  for (const c of countries) {
+    const [a, b, cc, d] = c.box;
+    if (x < a || x > cc || y < b || y > d) continue;
+    const polys = c.geom.type === 'Polygon' ? [c.geom.coordinates] : c.geom.coordinates;
+    for (const p of polys) if (inRing(x, y, p[0]) && !p.slice(1).some(h => inRing(x, y, h))) return c.name;
+  }
+  return '';
+}
+async function showGuessCountry(ll) {
+  await loadCountries();
+  if (!guess || guess !== ll) return;            // a newer click happened meanwhile
+  const name = countryAt(ll.lat, ll.lng);
+  if (name === null) return;
+  const el = $('guessInfo');
+  el.textContent = name || t('water');
+  el.classList.remove('hidden');
+  highlightCountry(name);
+}
+loadCountries();
+
+// ---------- Guess ----------
+gmap.on('click', e => {
+  if (busy) return;
+  if (!finePointer && !$('guessBox').classList.contains('big')) { setMapOpen(true); buzz(6); return; }
+  guess = e.latlng;
+  if (guessMarker) gmap.removeLayer(guessMarker);   // re-create so the marker "drops" every time
+  guessMarker = L.marker(e.latlng, { icon: pin('pin-guess'), interactive: false }).addTo(gmap);
+  sfx.place();
+  buzz(8);
+  showGuessCountry(guess);
+  $('guessBtn').disabled = false;
+  $('guessBtn').classList.add('ready');
+  setGuessLabel();
+  $('guessBox').classList.add('pinned');
+});
+function setGuessLabel() {
+  const b = $('guessBtn'); b.textContent = t('guess');
+  if (finePointer) { const k = document.createElement('kbd'); k.textContent = 'Space'; b.appendChild(k); }
+}
+const gro = new ResizeObserver(() => gmap.invalidateSize());
+gro.observe($('guessMap'));
+$('sizeBtn').onclick = () => $('guessBox').classList.toggle('big');
+
+// ---------- Guess map open/close (GeoGuessr/WorldGuessr style) ----------
+// Desktop: opens on hover, closes a moment after the mouse leaves (unless kept open with the pin button).
+// Three sizes with − / +, remembered. Phone: the first tap on the small map opens it instead of dropping a pin.
+const MAP_SIZES = ['s', 'm', 'l'];
+const saveSettings = () => { try { localStorage.setItem('pinfall_settings', JSON.stringify(settings)); } catch (e) {} };
+const finePointer = matchMedia('(hover:hover) and (pointer:fine)').matches;
+let mapCloseT = 0;
+function setMapOpen(on) {
+  clearTimeout(mapCloseT);
+  $('guessBox').classList.toggle('big', on);
+}
+function renderMapTools() {
+  const box = $('guessBox'), i = MAP_SIZES.indexOf(settings.mapSize);
+  box.dataset.size = settings.mapSize;
+  $('mapSmaller').disabled = i <= 0;
+  $('mapBigger').disabled = i >= MAP_SIZES.length - 1;
+  $('mapLock').classList.toggle('on', !!settings.mapLock);
+}
+function stepMapSize(d) {
+  const i = Math.min(MAP_SIZES.length - 1, Math.max(0, MAP_SIZES.indexOf(settings.mapSize) + d));
+  settings.mapSize = MAP_SIZES[i]; saveSettings(); renderMapTools(); sfx.click();
+}
+$('mapSmaller').onclick = e => { e.stopPropagation(); stepMapSize(-1); };
+$('mapBigger').onclick = e => { e.stopPropagation(); stepMapSize(1); };
+$('mapLock').onclick = e => { e.stopPropagation(); settings.mapLock = !settings.mapLock; saveSettings(); renderMapTools(); setMapOpen(true); };
+['mapSmaller', 'mapBigger', 'mapLock'].forEach(id => L.DomEvent.disableClickPropagation($(id)));
+if (finePointer) {
+  $('guessBox').addEventListener('mouseenter', () => setMapOpen(true));
+  $('guessBox').addEventListener('mouseleave', () => {
+    if (settings.mapLock) return;
+    clearTimeout(mapCloseT);
+    mapCloseT = setTimeout(() => $('guessBox').classList.remove('big'), 450);
+  });
+}
+renderMapTools();
+
+function dist(a, b) {
+  const R = 6371, r = x => x * Math.PI / 180;
+  const dLa = r(b.lat - a.lat), dLo = r(b.lng - a.lng);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+const scoreFor = d => d < 0.05 ? 5000 : Math.round(5000 * Math.exp(-d / 2000));
+function hud() {
+  const b = isCountryMode();
+  $('hudRoundLbl').textContent = t(mode === 'streak' ? 'modeStreak' : b ? 'correct' : 'round');
+  $('hudRound').textContent = b ? String(blitz.score) : (round ? round + '/' + ROUNDS : '–');
+  $('hudPtsWrap').classList.toggle('hidden', b);
+  $('hudScore').textContent = fmtNum(total);
+}
+
+// ---------- Mapillary ----------
+// Asks Mapillary for images in a box; on problems, stores the exact response in lastErr
+async function api(params) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const q = new URLSearchParams(Object.assign({
+      access_token: token,
+      fields: 'id,computed_geometry,geometry,captured_at,creator,is_pano,camera_type,quality_score,width,computed_rotation',
+      limit: '50'
+    }, params));
+    const r = await fetch('https://graph.mapillary.com/images?' + q, { signal: ctrl.signal });
+    const txt = await r.text();
+    if (!r.ok) {
+      lastErr = 'HTTP ' + r.status + ': ' + txt.slice(0, 300);
+      if (r.status === 401 || r.status === 403 || /OAuth|token/i.test(txt)) throw new Error('TOKEN');
+      return [];
+    }
+    const j = JSON.parse(txt);
+    return j.data || [];
+  } catch (e) {
+    if (e.message === 'TOKEN') throw e;
+    lastErr = e.name === 'AbortError' ? t('timeout') : (e.name + ': ' + e.message);
+    return [];
+  } finally { clearTimeout(t); }
+}
+
+// ---------- Location pool ----------
+// Every search keeps ALL good hits, not just one. Rounds draw from this pool instantly.
+// The pool is saved in the browser, so later sessions start almost immediately.
+const POOL_KEY = 'pinfall_pool_v3', POOL_MAX = 600;   // v3: only level, high-resolution images
+let pool = [];
+try { pool = JSON.parse(localStorage.getItem(POOL_KEY) || '[]').filter(x => x && x.id); } catch (e) {}
+const savePool = () => { try { localStorage.setItem(POOL_KEY, JSON.stringify(pool.slice(-POOL_MAX))); } catch (e) {} };
+function addToPool(items) {
+  const have = new Set(pool.map(x => x.id));
+  // keep at most 4 per search box, spread out, so the pool doesn't fill up with one street
+  const picks = items.sort(() => Math.random() - 0.5).slice(0, 4);
+  for (const x of picks) {
+    const id = String(x.id);
+    if (have.has(id)) continue;
+    const g = (x.computed_geometry || x.geometry).coordinates;
+    pool.push({ id, lat: g[1], lng: g[0], pano: !!x.is_pano, user: (x.creator && x.creator.username) || '', captured: x.captured_at || 0 });
+    have.add(id);
+  }
+  if (pool.length > POOL_MAX) pool = pool.slice(-POOL_MAX);
+  savePool();
+}
+function takeFromPool() {
+  const idx = [];
+  pool.forEach((x, i) => { if ((!settings.pano || x.pano) && inRegion(x.lat, x.lng)) idx.push(i); });
+  if (!idx.length) return null;
+  const i = idx[Math.floor(Math.random() * idx.length)];
+  const spot = pool.splice(i, 1)[0];     // remove it so it doesn't repeat
+  savePool();
+  return spot;
+}
+const poolCount = () => pool.filter(x => (!settings.pano || x.pano) && inRegion(x.lat, x.lng)).length;
+
+// ---------- Level check ----------
+// Mapillary's computed_rotation (angle-axis, world -> camera, camera axes: x right, y down, z forward)
+// tells us how the camera was held. Tilted panoramas make the horizon roll while you turn,
+// and photos pointing at the ground are useless, so both are filtered out.
+let levelCheckOff = false;          // safety switch if the data turns out not to fit this convention
+const levelStats = { n: 0, bad: 0 };
+function camInfo(r) {
+  if (!Array.isArray(r) || r.length !== 3) return null;
+  const th = Math.hypot(r[0], r[1], r[2]);
+  if (!th) return { tilt: 90, pitch: 0 };     // identity rotation = camera looking straight up; treat as unknown/bad
+  const [kx, ky, kz] = [r[0] / th, r[1] / th, r[2] / th], c = Math.cos(th), sn = Math.sin(th), C = 1 - c;
+  const R1 = [ky * kx * C + kz * sn, c + ky * ky * C, ky * kz * C - kx * sn];   // row 1 (camera y axis)
+  const R2 = [kz * kx * C - ky * sn, kz * ky * C + kx * sn, c + kz * kz * C];   // row 2 (camera z axis)
+  const upZ = -R1[2];                       // world z of camera "up"
+  const fwdZ = R2[2];                       // world z of camera "forward"
+  return { tilt: Math.acos(Math.max(-1, Math.min(1, upZ))) * 180 / Math.PI, pitch: Math.asin(Math.max(-1, Math.min(1, fwdZ))) * 180 / Math.PI };
+}
+function isLevel(x) {
+  if (levelCheckOff) return true;
+  const ci = camInfo(x.computed_rotation);
+  if (!ci) return false;                    // no orientation data: skip it
+  levelStats.n++;
+  const ok = x.is_pano ? ci.tilt <= 6 : (ci.tilt <= 12 && ci.pitch > -25);
+  if (ci.tilt > 60) levelStats.bad++;
+  // if almost everything looks extremely tilted, our axis assumption is wrong: turn the check off
+  if (levelStats.n >= 40 && levelStats.bad / levelStats.n > 0.8) levelCheckOff = true;
+  return ok;
+}
+
+// One search in a random small box. Adds the hits to the pool; returns true if it found something usable.
+async function searchOnce(i, allowPhoto, minPano = 4000) {
+  const seeds = seedList(), s = seeds[Math.floor(Math.random() * seeds.length)];
+  const spread = i % 3 === 2 ? 0.2 : 0.02;        // mostly near the (dense) centre, sometimes further out
+  const lat = s[0] + (Math.random() * 2 - 1) * spread;
+  const lon = s[1] + (Math.random() * 2 - 1) * spread * 1.5;
+  const h = settings.pano ? 0.02 : 0.01;
+  const p = { bbox: [lon - h, lat - h, lon + h, lat + h].map(v => v.toFixed(5)).join(',') };
+  if (settings.pano && !allowPhoto) p.is_pano = 'true';   // ask Mapillary for panoramas directly
+  const d = (await api(p)).filter(x => x.computed_geometry || x.geometry);
+  // Quality filter: 360° images or large photos, nothing rated poorly (removes most phone-pointed-at-the-floor shots)
+  // sharp images only: panoramas at least 4000 px wide (3000 when the search is slow), photos at least Full HD
+  let good = d.filter(x => ((x.is_pano ? (x.width || 0) >= minPano : (x.width || 0) >= 1900)) && (x.quality_score == null || x.quality_score >= 0.7) && isLevel(x));
+  const panos = good.filter(x => x.is_pano);
+  if (panos.length) addToPool(panos);
+  if (!settings.pano && good.length) addToPool(good.filter(x => !x.is_pano));
+  if (settings.pano && !panos.length && allowPhoto && good.length) { addToPool(good); return 'photo'; }
+  return panos.length || (!settings.pano && good.length) ? 'ok' : null;
+}
+
+// Searches in parallel batches of 8 until the pool has a usable location.
+// With "panoramas only": after 2 batches without a panorama, a good normal photo is accepted.
+const BATCH = 8;
+let photoFallback = null;
+async function findSpot() {
+  const t0 = performance.now();
+  lastErr = '';
+  const fromPool = takeFromPool();
+  if (fromPool) return fromPool;
+  const batches = 4;
+  let tokenErr = false;
+  for (let bIdx = 0; bIdx < batches; bIdx++) {
+    const allowPhoto = settings.pano && bIdx >= 2;
+    // loading slowly? from the 2nd search round or after 4 s, panoramas from 3000 px are fine too
+    const minPano = bIdx >= 1 || performance.now() - t0 > 4000 ? 3000 : 4000;
+    if (isOpen('loading')) $('loadInfo').textContent = (settings.pano && !allowPhoto ? t('searchingPano') + ' ' : '') + t('attempt', { n: (bIdx + 1) * BATCH });
+    const jobs = [];
+    for (let k = 0; k < BATCH; k++) jobs.push(searchOnce(bIdx * BATCH + k, allowPhoto, minPano).catch(e => { if (e.message === 'TOKEN') tokenErr = true; return null; }));
+    // continue as soon as ONE request succeeded (the rest keep filling the pool in the background)
+    const hit = await new Promise(resolve => {
+      let left = jobs.length;
+      jobs.forEach(j => j.then(v => { if (v) resolve(v); if (--left === 0) resolve(null); }));
+    });
+    if (tokenErr) throw new Error('TOKEN');
+    if (hit === 'photo') {
+      // photo fallback: take one that is not a panorama, just this once
+      const i = pool.findIndex(x => !x.pano && inRegion(x.lat, x.lng));
+      if (i >= 0) { const sp = pool.splice(i, 1)[0]; savePool(); return sp; }
+    }
+    const sp = takeFromPool();
+    if (sp) return sp;
+  }
+  return null;
+}
+
+// The next location is prepared in the background while you play; the pool is topped up when it runs low
+let pending = null;
+function prefetch() {
+  if (!pending) { pending = findSpot(); pending.catch(() => {}); }
+  if (poolCount() < 15) for (let k = 0; k < 4; k++) searchOnce(k, false).catch(() => {});
+}
+function takeSpot() { const p = pending || findSpot(); pending = null; return p; }
+
+// ---------- Hints (single-player 5-round modes) ----------
+// Every hint costs points this round. "Scan" asks Mapillary for traffic signs it detected around the spot.
+const HINTS = [
+  { id: 'hemi', cost: 500, label: 'hHemi' },
+  { id: 'drive', cost: 750, label: 'hDrive' },
+  { id: 'cont', cost: 1000, label: 'hCont' },
+  { id: 'scan', cost: 1000, label: 'hScan', sub: 'hScanSub' },
+  { id: 'area', cost: 2000, label: 'hArea', sub: 'hAreaSub' },
+  { id: 'country', cost: 3500, label: 'hCountry' }
+];
+// Countries that drive on the left (Natural Earth names as used by the country borders)
+const LEFT_DRIVE = new Set(['United Kingdom', 'Ireland', 'Japan', 'Australia', 'New Zealand', 'South Africa', 'India', 'Indonesia', 'Thailand', 'Malaysia', 'Singapore', 'Hong Kong', 'Macao', 'Pakistan', 'Bangladesh', 'Sri Lanka', 'Nepal', 'Bhutan', 'Kenya', 'Uganda', 'Tanzania', 'Zambia', 'Zimbabwe', 'Botswana', 'Namibia', 'Mozambique', 'Malawi', 'Lesotho', 'eSwatini', 'Swaziland', 'Mauritius', 'Cyprus', 'Malta', 'Jamaica', 'Trinidad and Tobago', 'Bahamas', 'Barbados', 'Guyana', 'Suriname', 'Brunei', 'Timor-Leste', 'Papua New Guinea', 'Fiji', 'Solomon Is.', 'Samoa', 'Tonga', 'Seychelles', 'Isle of Man', 'Jersey', 'Guernsey', 'Falkland Is.', 'Saint Lucia', 'Grenada', 'Dominica', 'St. Vin. and Gren.', 'Antigua and Barb.', 'St. Kitts and Nevis', 'Maldives', 'Kiribati', 'Tuvalu', 'Nauru', 'Cook Is.', 'N. Cyprus']);
+const hintsAllowed = () => ['classic', 'speed', 'nomove'].includes(mode);
+function resetHints() {
+  hintState.used = {}; hintState.cost = 0;
+  if (hintState.circle) { try { gmap.removeLayer(hintState.circle); } catch (e) {} hintState.circle = null; }
+  $('hints').classList.add('hidden');
+  $('hintBtn').classList.toggle('hidden', !hintsAllowed());
+  updateHintBtn();
+}
+function updateHintBtn() { $('hintCost').textContent = hintState.cost ? '−' + fmtNum(hintState.cost) : ''; }
+async function scanSurroundings(lat, lng) {
+  const d = 0.004, q = new URLSearchParams({ access_token: token, fields: 'object_value', limit: '200', bbox: [lng - d, lat - d, lng + d, lat + d].map(v => v.toFixed(5)).join(',') });
+  const r = await fetch('https://graph.mapillary.com/map_features?' + q);
+  const j = await r.json(), vals = (j.data || []).map(x => String(x.object_value || ''));
+  const speeds = [...new Set(vals.map(v => (v.match(/maximum-speed-limit-(\d+)/) || [])[1]).filter(Boolean))].sort((a, b) => a - b);
+  const found = [];
+  const has = re => vals.some(v => re.test(v));
+  if (has(/regulatory--stop--/)) found.push(t('scanStop'));
+  if (has(/yield|give-way/)) found.push(t('scanYield'));
+  if (has(/keep-left/)) found.push(t('scanKeepL'));
+  if (has(/keep-right/)) found.push(t('scanKeepR'));
+  if (has(/pedestrians-crossing|crosswalk/)) found.push(t('scanCross'));
+  if (has(/no-entry/)) found.push(t('scanNoEntry'));
+  if (has(/roundabout/)) found.push(t('scanRound'));
+  const parts = [];
+  if (speeds.length) parts.push(t('scanSpeed', { v: speeds.slice(0, 5).join(' · ') }));
+  if (found.length) parts.push(t('scanFound', { v: found.join(', ') }));
+  return parts.length ? parts.join(' — ') : t('scanNone');
+}
+async function useHint(id) {
+  if (!cur || busy || hintState.used[id] !== undefined || !hintsAllowed()) return;
+  const h = HINTS.find(x => x.id === id);
+  hintState.used[id] = '…'; hintState.cost += h.cost; hintsUsedGame = true;
+  updateHintBtn(); renderHints();
+  tone([520, 390], 0.12, 'triangle', 0.035, 0.06); buzz(20);
+  const country = countryAt(cur.lat, cur.lng);
+  let ans = '';
+  try {
+    if (id === 'hemi') ans = t(cur.lat >= 0 ? 'north' : 'south');
+    else if (id === 'drive') ans = country ? t(LEFT_DRIVE.has(country) ? 'driveLeft' : 'driveRight') : '?';
+    else if (id === 'cont') ans = t({ europe: 'rEurope', americas: 'rAmericas', asia: 'rAsia', africa: 'rAfrica' }[regionOf(cur.lat, cur.lng)]);
+    else if (id === 'country') ans = country || '?';
+    else if (id === 'scan') ans = await scanSurroundings(cur.lat, cur.lng);
+    else if (id === 'area') {
+      // circle of 900 km around a point up to 600 km away from the real spot (so the spot is inside, but not in the middle)
+      const ang = Math.random() * 2 * Math.PI, off = Math.random() * 600, dLat = off / 111 * Math.cos(ang), dLng = off / (111 * Math.max(0.2, Math.cos(cur.lat * Math.PI / 180))) * Math.sin(ang);
+      const c = L.latLng(cur.lat + dLat, cur.lng + dLng);
+      if (typeof L.circle === 'function') {
+        hintState.circle = L.circle(c, { radius: 900000, color: accent(), weight: 2, fillColor: accent(), fillOpacity: 0.12, interactive: false }).addTo(gmap);
+        try { gmap.fitBounds(hintState.circle.getBounds(), { padding: [10, 10] }); } catch (e) {}
+      }
+      ans = t('areaShown');
+    }
+  } catch (e) { ans = id === 'scan' ? t('scanNone') : '?'; }
+  if (hintState.used[id] === undefined) return;   // round changed meanwhile
+  hintState.used[id] = ans;
+  if (HINTS.every(x => hintState.used[x.id] !== undefined)) Ach.unlock('desperate');
+  renderHints();
+}
+function renderHints() {
+  const list = $('hintList'); list.textContent = '';
+  HINTS.forEach(h => {
+    const b = document.createElement('button'), used = hintState.used[h.id] !== undefined;
+    b.className = 'hintOpt' + (used ? ' used' : '');
+    const left = document.createElement('span'); left.textContent = t(h.label);
+    if (used) { const a = document.createElement('span'); a.className = 'ans'; a.textContent = hintState.used[h.id]; left.appendChild(a); }
+    else if (h.sub) { const sm = document.createElement('small'); sm.textContent = t(h.sub); left.appendChild(sm); }
+    const cost = document.createElement('span'); cost.className = 'cost'; cost.textContent = '−' + fmtNum(h.cost);
+    b.append(left, cost);
+    if (!used) b.onclick = () => useHint(h.id); else b.disabled = false;
+    list.appendChild(b);
+  });
+  const tot = document.createElement('div'); tot.className = 'hTotal';
+  tot.textContent = t('hintTotal', { n: '' });
+  const bb = document.createElement('b'); bb.textContent = hintState.cost ? '−' + fmtNum(hintState.cost) : '0'; tot.appendChild(bb);
+  list.appendChild(tot);
+}
+function toggleHints(force) {
+  if (!hintsAllowed() || !round) return;
+  const el = $('hints'), open = force !== undefined ? force : el.classList.contains('hidden');
+  if (open) { renderHints(); el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+  else el.classList.add('hidden');
+}
+$('hintBtn').onclick = () => toggleHints();
+$('hintClose').onclick = () => toggleHints(false);
+
+// ---------- Game flow ----------
+function resetGuess() {
+  resetHints();
+  guess = null;
+  highlightCountry(null);
+  if (guessMarker) { gmap.removeLayer(guessMarker); guessMarker = null; }
+  $('guessBtn').disabled = true;
+  $('guessBtn').classList.remove('ready');
+  $('guessBtn').textContent = mapHint();
+  $('guessInfo').classList.add('hidden');
+  $('guessBox').classList.remove('pinned');
+  if (!settings.mapLock) $('guessBox').classList.remove('big');
+  resetGuessMapView();
+}
+// Regional modes: the guess map only shows that part of the world (zoomed in, panning limited, rest dimmed)
+const REGION_BOUNDS = {
+  europe:   [[34, -25], [71.5, 45]],
+  americas: [[-56, -170], [72, -30]],
+  africa:   [[-36, -20], [38, 52]],
+  asia:     [[-48, 25], [60, 180]],
+};
+let regionMask = null;
+function applyRegionMap() {
+  const b = REGION_BOUNDS[settings.region];
+  if (regionMask) { gmap.removeLayer(regionMask); regionMask = null; }
+  if (!b) { gmap.setMaxBounds(null); gmap.setMinZoom(1); return null; }
+  const [[s, w], [n, e]] = b;
+  const dark = settings.theme === 'dark';
+  regionMask = L.polygon([[[-89, -540], [89, -540], [89, 540], [-89, 540]], [[s, w], [n, w], [n, e], [s, e]]],
+    { stroke: false, fillColor: dark ? '#050a14' : '#ffffff', fillOpacity: dark ? 0.72 : 0.75, interactive: false }).addTo(gmap);
+  return L.latLngBounds(b);
+}
+function resetGuessMapView() {
+  const b = applyRegionMap();
+  const fit = () => {
+    gmap.invalidateSize({ animate: false });
+    if (!b) { gmap.setView([25, 0], 1, { animate: false }); return; }
+    gmap.setMinZoom(1); gmap.setMaxBounds(null);
+    gmap.fitBounds(b, { animate: false, padding: [4, 4] });
+    gmap.setMinZoom(Math.max(1, Math.floor(gmap.getZoom())));
+    gmap.setMaxBounds(b.pad(0.15));
+  };
+  const safeFit = () => { try { fit(); } catch (e) {} };
+  try { gmap.stop(); } catch (e) {}
+  safeFit();
+  // the box may still be resizing (CSS transition) – settle once more afterwards
+  setTimeout(safeFit, 350);
+}
+function backToStart(msg) {
+  $('hints').classList.add('hidden'); $('hintBtn').classList.add('hidden');
+  stopBlitzClock(); stopRoundClock(); setMovement(true); mode = 'classic'; $('timer').classList.add('hidden'); $('skipBtn').classList.remove('hidden');
+  hide('loading'); hide('result'); hide('end'); hide('blitzEnd'); hide('board');
+  $('startErr').textContent = msg || '';
+  round = 0; busy = false; hud(); show('start');
+}
+
+async function nextRound(retry = 0) {
+  round++;
+  busy = true;
+  resetGuess();
+  hud(); hide('result'); showTip(); show('loading');
+
+  let spot;
+  try { spot = await takeSpot(); if (!spot) spot = await findSpot(); }
+  catch (e) { backToStart(t('errToken')); $('diag').textContent = lastErr; return; }
+  if (!spot) { backToStart(t('errNoImage')); $('diag').textContent = t('lastAnswer') + ': ' + (lastErr || t('emptyResults')); return; }
+  cur = spot;
+
+  try {
+    await loadViewer(spot);
+  } catch (e) {
+    round--;
+    if (retry < 3) return nextRound(retry + 1);
+    backToStart(t('errLoad'));
+    return;
+  }
+  hide('loading');
+  resetGuessMapView();
+  setMovement(mode !== 'nomove');
+  busy = false;
+  roundStartAt = performance.now();
+  roundBanner();
+  if (mode === 'speed') startRoundClock();
+  prefetch();
+}
+
+// No Move: turn off everything that walks to another image (arrows, sequence, keyboard)
+function setMovement(on) {
+  if (!viewer) return;
+  ['sequence', 'direction', 'keyboard'].forEach(c => { try { on ? viewer.activateComponent(c) : viewer.deactivateComponent(c); } catch (e) {} });
+  $('homeBtn').classList.toggle('hidden', !on);
+}
+// Speed: a clock per round; when it runs out, your pin is submitted (or the round scores 0)
+const ROUND_MS = 20000;
+function stopRoundClock() { cancelAnimationFrame(rc.raf); rc.raf = 0; }
+function startRoundClock() {
+  Object.assign(rc, { left: ROUND_MS, last: performance.now(), lastBeep: null });
+  const tm = $('timer'); tm.classList.remove('hidden', 'low');
+  stopRoundClock(); rc.raf = requestAnimationFrame(roundTick);
+}
+function roundTick() {
+  const now = performance.now();
+  if (!busy && !menuOpen()) rc.left -= now - rc.last;
+  rc.last = now;
+  const sec = Math.max(0, Math.ceil(rc.left / 1000)), el = $('timer');
+  el.textContent = '0:' + String(sec).padStart(2, '0');
+  el.classList.toggle('low', sec <= 5);
+  if (sec <= 5 && sec > 0 && sec !== rc.lastBeep) { rc.lastBeep = sec; tone([880], 0.05, 'square', 0.018, 0); }
+  if (rc.left <= 0) { rc.raf = 0; submitGuess(true); return; }
+  rc.raf = requestAnimationFrame(roundTick);
+}
+// Shows a location in the Mapillary viewer (creates the viewer the first time)
+async function loadViewer(spot) {
+    if (!viewer) {
+      viewer = new mapillary.Viewer({
+        accessToken: token, container: 'mly', imageId: spot.id,
+        imageTiling: true,                                   // load full-resolution image tiles, not just the preview
+        cameraControls: mapillary.CameraControls ? mapillary.CameraControls.Street : 0,
+        component: { cover: false, attribution: false, mouse: true, keyboard: true }   // credit is shown after the guess so it does not give the location away
+      });
+      viewer.on('image', ev => { const ct = ev && ev.image && ev.image.cameraType; curIsPano = !ct || ct === 'spherical' || ct === 'equirectangular'; });
+      // explicitly enable drag to rotate and scroll to zoom
+      try {
+        const m = viewer.getComponent('mouse');
+        m.dragPan.disable(); m.scrollZoom.enable(); m.touchZoom.enable();   // dragging is handled by our own code (sensitivity setting)
+      } catch (e) {}
+      await new Promise((res, rej) => {
+        const ok = () => { viewer.off('image', ok); res(); };
+        viewer.on('image', ok);
+        setTimeout(() => rej(new Error('timeout')), 15000);
+      });
+    } else {
+      await viewer.moveTo(spot.id);
+    }
+}
+
+function submitGuess(forced) {
+  if (isCountryMode()) return blitzGuess();
+  if (!cur || busy || (!guess && forced !== true)) return;
+  stopRoundClock();
+  busy = true;
+  const d = guess ? dist(guess, cur) : null, raw = guess ? scoreFor(d) : 0, hintCost = hintState.cost, p = Math.max(0, raw - hintCost);
+  $('hints').classList.add('hidden');
+  { const rh = $('resHints'); rh.classList.toggle('hidden', !hintCost); rh.textContent = t('hintPenalty', { n: fmtNum(hintCost) }); }
+  total += p;
+  results.push({ d, p });
+
+  const a = L.latLng(cur.lat, cur.lng);
+  const g = guess || cur;
+  let bl = g.lng;                           // move the guess onto the nearest world copy (date line)
+  while (bl - a.lng > 180) bl -= 360;
+  while (a.lng - bl > 180) bl += 360;
+  const b = L.latLng(g.lat, bl);
+
+  $('guessBtn').classList.remove('ready');
+  rLayer.clearLayers();
+  if (guess) L.marker(b, { icon: pin('pin-guess') }).addTo(rLayer).bindTooltip(t('yourGuess'), { direction: 'top', offset: [0, -12] });
+
+  $('resVerdict').textContent = !guess ? t('noGuess') : t(p >= 4900 ? 'v5' : p >= 4000 ? 'v4' : p >= 2500 ? 'v3' : p >= 1000 ? 'v2' : 'v1');
+  {
+    const gc = guess ? countryAt(guess.lat, guess.lng) : null, ac = countryAt(cur.lat, cur.lng), rcEl = $('resCountry');
+    rcEl.textContent = '';
+    if (!guess && ac) rcEl.textContent = t('actualCountry') + ': ' + ac;
+    if (gc !== null && ac !== null) {
+      if (ac && gc === ac) { const b = document.createElement('b'); b.textContent = t('rightCountry') + ' '; rcEl.appendChild(b); rcEl.appendChild(document.createTextNode(ac)); }
+      else rcEl.textContent = t('yourCountry') + ': ' + (gc || t('water')) + ' · ' + t('actualCountry') + ': ' + (ac || t('water'));
+    }
+  }
+  if (guess) {
+    if (d < 1) Ach.unlock('pinpoint');
+    if (p >= 4900) Ach.unlock('bullseye');
+    if (d < 100) Ach.unlock('close_call');
+    const gc2 = countryAt(guess.lat, guess.lng), ac2 = countryAt(cur.lat, cur.lng);
+    if (ac2 && gc2 === ac2) { Ach.unlock('right_country'); Ach.addCountry(ac2, cur.lat, cur.lng); }
+    if (d > 15000) Ach.unlock('antipode');
+    if (p < 10) Ach.unlock('lost');
+    if (performance.now() - roundStartAt < 5000 && p >= 2500) Ach.unlock('snap');
+    buzz(p >= 2500 ? [15, 40, 25] : 30);
+  }
+  $('resDist').textContent = d === null ? '—' : fmtDist(d);
+  $('resPts').textContent = '0';
+  $('resTotal').textContent = fmtNum(total);
+  countUp($('resPts'), 0, p, 1100);
+  fillBar($('resBar'), p / 50);
+  countUp($('hudScore'), total - p, total, 1100);
+  const hs = $('hudScore'); hs.classList.remove('bump'); void hs.offsetWidth; hs.classList.add('bump');
+  sfx.score(p);
+  if (p >= 4500) setTimeout(() => confetti(p >= 4900 ? 160 : 90), 350);
+
+  // the line draws from the guess to the real spot, then the real marker drops
+  const line = L.polyline([b, b], { color: accent(), weight: 3.5, dashArray: '6 8' }).addTo(rLayer);
+  if (!guess) setTimeout(() => L.marker(a, { icon: pin('pin-real') }).addTo(rLayer).bindTooltip(t('hereItWas'), { permanent: true, direction: 'top', offset: [0, -12] }), 300);
+  else setTimeout(() => {
+    const t0 = performance.now(), ms = 750;
+    const step = t => {
+      const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      line.setLatLngs([b, L.latLng(b.lat + (a.lat - b.lat) * e, b.lng + (a.lng - b.lng) * e)]);
+      if (k < 1) requestAnimationFrame(step);
+      else L.marker(a, { icon: pin('pin-real') }).addTo(rLayer).bindTooltip(t('hereItWas'), { permanent: true, direction: 'top', offset: [0, -12] });
+    };
+    requestAnimationFrame(step);
+  }, 450);
+
+  const c = $('resCredit');
+  const date = cur.captured ? new Date(cur.captured).toLocaleDateString(lang) : '';
+  c.textContent = t('photo') + ': ' + (cur.user || t('unknown')) + (date ? ', ' + date : '') + ' · ';
+  const link = document.createElement('a');
+  link.href = 'https://www.mapillary.com/app/?pKey=' + encodeURIComponent(cur.id);
+  link.target = '_blank'; link.rel = 'noopener';
+  link.textContent = t('viewOnMapillary');
+  c.appendChild(link);
+  c.appendChild(document.createTextNode(' · CC BY-SA 4.0'));
+
+  $('nextBtn').textContent = t(round < ROUNDS ? 'next' : 'seeResults');
+  hud(); show('result');
+  setTimeout(() => {
+    rmap.invalidateSize();
+    if (guess) rmap.fitBounds(L.latLngBounds([a, b]).pad(0.35), { maxZoom: 14, animate: false });
+    else rmap.setView(a, 5, { animate: false });
+  }, 60);
+}
+
+function showEnd() {
+  hide('result');
+  stopRoundClock(); $('timer').classList.add('hidden');
+  Ach.gameDone();
+  if (total >= 20000) Ach.unlock('globetrotter');
+  if (total >= 24000) Ach.unlock('world_expert');
+  if (mode === 'nomove' && total >= 15000) Ach.unlock('statue');
+  if (mode === 'speed' && results.length === ROUNDS && results.every(r => r.d !== null)) Ach.unlock('quick_draw');
+  if (results.length === ROUNDS && results.every(r => r.p >= 3000)) Ach.unlock('steady_hand');
+  if (results.length === ROUNDS && results.every(r => r.p >= 4500)) Ach.unlock('flawless');
+  if (results.length === ROUNDS && !skippedThisGame) Ach.unlock('no_regrets');
+  if (results.length === ROUNDS && !hintsUsedGame && total >= 20000) Ach.unlock('pure_skill');
+  if (settings.region !== 'world' && total >= 20000) Ach.unlock('local_hero');
+  $('endTotal').textContent = '0';
+  countUp($('endTotal'), 0, total, 1400);
+  fillBar($('endBar'), total / (ROUNDS * 50));
+  sfx.score(total / ROUNDS);
+  $('nameIn2').value = settings.playerName || '';
+  const body = $('endRows');
+  body.textContent = '';
+  results.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    [String(i + 1), r.d === null ? '—' : fmtDist(r.d), fmtNum(r.p)].forEach((v, k) => {
+      const td = document.createElement('td');
+      td.textContent = v; if (k) td.className = 'n';
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  show('end');
+}
+
+function newGame(m) {
+  stopBlitzClock(); stopRoundClock(); mode = ['speed', 'nomove'].includes(m) ? m : 'classic'; $('timer').classList.add('hidden');
+  $('skipBtn').classList.remove('hidden');
+  total = 0; round = 0; results = []; skippedThisGame = false; hintsUsedGame = false;
+  hide('end'); hide('start'); hide('blitzEnd'); hide('board');
+  $('endSave').disabled = false; $('endSave').textContent = t('save');
+  nextRound();
+}
+
+// ---------- Leaderboard ----------
+// Local for now (this computer). In the Steam build, submit() and top() call the Steam leaderboards instead.
+const Board = {
+  key: 'pinfall_scores',
+  load() { try { return JSON.parse(localStorage.getItem(this.key) || '{}'); } catch (e) { return {}; } },
+  top(m) { return this.load()[m] || []; },
+  best(m) { const l = this.top(m); return l.length ? l[0].score : 0; },
+  submit(m, name, score) {
+    const d = this.load(), entry = { name, score, date: Date.now(), region: settings.region };
+    const l = (d[m] || []).concat([entry]).sort((a, b) => b.score - a.score || a.date - b.date).slice(0, 10);
+    d[m] = l;
+    try { localStorage.setItem(this.key, JSON.stringify(d)); } catch (e) {}
+    return l.indexOf(entry);
+  }
+};
+let boardMode = 'classic';
+function renderBoard(m, highlight) {
+  boardMode = m;
+  document.querySelectorAll('[data-board]').forEach(b => b.classList.toggle('on', b.dataset.board === m));
+  const body = $('boardRows'), list = Board.top(m);
+  body.textContent = '';
+  if (!list.length) {
+    const tr = document.createElement('tr'), td = document.createElement('td');
+    td.colSpan = 4; td.textContent = t('noScores'); td.style.color = 'var(--muted)';
+    tr.appendChild(td); body.appendChild(tr); return;
+  }
+  list.forEach((e, i) => {
+    const tr = document.createElement('tr');
+    if (i === highlight) tr.className = 'me';
+    [String(i + 1), e.name, fmtNum(e.score), new Date(e.date).toLocaleDateString(lang)].forEach((v, k) => {
+      const td = document.createElement('td'); td.textContent = v; if (k >= 2) td.className = 'n';
+      if (k === 1 && e.region && e.region !== 'world') { const sm = document.createElement('small'); sm.textContent = ' · ' + t({ europe: 'rEurope', americas: 'rAmericas', asia: 'rAsia', africa: 'rAfrica' }[e.region] || 'rWorld'); td.appendChild(sm); }
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+function openBoard(m, highlight) { renderBoard(m, highlight); show('board'); }
+document.querySelectorAll('[data-board]').forEach(b => b.onclick = () => renderBoard(b.dataset.board));
+$('boardClose').onclick = () => hide('board');
+$('board').onclick = e => { if (e.target.id === 'board') hide('board'); };
+function playerName(input) {
+  const n = (input.value || '').trim().slice(0, 20) || t('player');
+  settings.playerName = n; applySettings();
+  return n;
+}
+function saveScore(m, score, input, btn) {
+  Ach.unlock('on_the_board');
+  const idx = Board.submit(m, playerName(input), score);
+  btn.disabled = true; btn.textContent = t('saved');
+  openBoard(m, idx);
+}
+
+// ---------- Blitz ----------
+// 60 seconds, only the country counts. Right: +1 and +2 s. Skipping costs 3 s.
+// The clock only runs while you can actually play (not while a location is loading).
+const menuOpen = () => ['settings', 'achv', 'tutorial', 'board'].some(isOpen);   // the clock waits while a menu is open
+const BLITZ_MS = 60000, BLITZ_BONUS = 2000, BLITZ_SKIP = 3000;
+function stopBlitzClock() { cancelAnimationFrame(blitz.raf); blitz.raf = 0; }
+function blitzTick() {
+  const now = performance.now();
+  if (!busy && !menuOpen()) blitz.left -= now - blitz.last;
+  blitz.last = now;
+  const sec = Math.max(0, Math.ceil(blitz.left / 1000)), el = $('timer');
+  el.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  el.classList.toggle('low', sec <= 10);
+  if (sec <= 10 && sec > 0 && sec !== blitz.lastBeep) { blitz.lastBeep = sec; tone([880], 0.05, 'square', 0.018, 0); }
+  if (blitz.left <= 0) { blitzEnd(); return; }
+  blitz.raf = requestAnimationFrame(blitzTick);
+}
+function flash(ok, text, extra) {
+  const f = $('flash');
+  f.className = ok ? 'ok' : 'bad';
+  f.textContent = text;
+  if (extra) { const sm = document.createElement('small'); sm.textContent = extra; f.appendChild(sm); }
+  f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+  clearTimeout(f._t); f._t = setTimeout(() => f.classList.add('hidden'), 950);
+}
+async function startBlitz(m) {
+  m = m === 'streak' ? 'streak' : 'blitz';
+  stopRoundClock();
+  $('startErr').textContent = ''; $('diag').textContent = '';
+  await loadCountries();
+  if (!countries) { $('startErr').textContent = t('blitzNeedsData'); return; }
+  mode = m; total = 0; round = 1; results = [];
+  setMovement(true);
+  $('skipBtn').classList.toggle('hidden', m === 'streak');   // no skipping in a streak
+  Object.assign(blitz, { left: BLITZ_MS, score: 0, log: [], lastBeep: null });
+  hide('start'); hide('end'); hide('blitzEnd'); hide('board');
+  $('beSave').disabled = false; $('beSave').textContent = t('save');
+  const tm = $('timer'); tm.textContent = '1:00'; tm.classList.remove('low'); tm.classList.toggle('hidden', m !== 'blitz');
+  hud();
+  await blitzNext();
+  if (mode !== m) return;
+  roundBanner(t(m === 'streak' ? 'modeStreak' : 'modeBlitz') + '!');
+  if (m === 'blitz') { blitz.last = performance.now(); stopBlitzClock(); blitz.raf = requestAnimationFrame(blitzTick); }
+}
+async function blitzNext(retry = 0) {
+  busy = true;
+  resetGuess();
+  const slow = setTimeout(() => { if (isCountryMode()) { showTip(); show('loading'); } }, 350);   // only show the spinner if it takes a moment
+  let spot = null, country = '';
+  try {
+    for (let k = 0; k < 6 && !country; k++) {
+      spot = await takeSpot(); if (!spot) spot = await findSpot();
+      if (!spot) break;
+      country = countryAt(spot.lat, spot.lng) || '';               // locations outside any country (coast, sea) are skipped
+      prefetch();
+    }
+  } catch (e) { clearTimeout(slow); backToStart(t('errToken')); $('diag').textContent = lastErr; return; }
+  if (!isCountryMode()) { clearTimeout(slow); return; }
+  if (!spot || !country) { clearTimeout(slow); backToStart(t('errNoImage')); return; }
+  cur = spot; cur.country = country;
+  try { await loadViewer(spot); }
+  catch (e) { clearTimeout(slow); if (retry < 3) return blitzNext(retry + 1); backToStart(t('errLoad')); return; }
+  clearTimeout(slow);
+  hide('loading'); resetGuessMapView();
+  if (!isCountryMode()) return;
+  busy = false;
+  prefetch();
+}
+function blitzGuess() {
+  if (!guess || !cur || busy) return;
+  const gc = countryAt(guess.lat, guess.lng) || '', ok = !!gc && gc === cur.country;
+  blitz.log.push({ country: cur.country, ok });
+  if (ok) {
+    if (mode === 'blitz' && blitz.left <= 1000) Ach.unlock('buzzer_beater');
+    blitz.score++;
+    Ach.addCountry(cur.country, cur.lat, cur.lng);
+    if (mode === 'streak' && blitz.score >= 25) Ach.unlock('legend');
+    buzz([15, 40, 25]);
+    if (mode === 'streak' && blitz.score >= 5) Ach.unlock('on_a_roll');
+    if (mode === 'streak' && blitz.score >= 10) Ach.unlock('unstoppable');
+    if (mode === 'blitz') blitz.left += BLITZ_BONUS;
+    flash(true, cur.country, mode === 'blitz' ? '+' + BLITZ_BONUS / 1000 + ' s' : blitz.score + ' ' + t('inARow'));
+    sfx.score(4600);
+  } else {
+    flash(false, t('itWas', { c: cur.country }), gc ? '✗ ' + gc : '');
+    tone([220, 160], 0.14, 'sawtooth', 0.025, 0.07);
+    buzz(70);
+  }
+  total = blitz.score;
+  hud();
+  const hs = $('hudRound'); hs.classList.remove('bump'); void hs.offsetWidth; if (ok) hs.classList.add('bump');
+  if (mode === 'streak' && !ok) { busy = true; setTimeout(blitzEnd, 950); return; }   // one mistake ends the streak
+  blitzNext();
+}
+function blitzSkip() {
+  if (busy || mode !== 'blitz' || !cur) return;
+  blitz.left -= BLITZ_SKIP;
+  blitz.log.push({ country: cur.country, ok: false });
+  flash(false, t('itWas', { c: cur.country }), '−' + BLITZ_SKIP / 1000 + ' s');
+  blitzNext();
+}
+function blitzEnd() {
+  stopBlitzClock();
+  busy = true;
+  $('timer').classList.add('hidden');
+  hide('loading');
+  const best = Board.best(mode), score = blitz.score, isBest = score > 0 && score > best;
+  Ach.gameDone();
+  if (mode === 'blitz' && score >= 10) Ach.unlock('lightning');
+  if (mode === 'blitz' && score >= 20) Ach.unlock('thunder');
+  if (mode === 'blitz' && score >= 30) Ach.unlock('hurricane');
+  if (mode === 'blitz' && score >= 10 && blitz.log.every(e => e.ok)) Ach.unlock('clean_sweep');
+  $('beTitle').textContent = t(mode === 'streak' ? 'streakOver' : 'timeUp');
+  $('beUnit').textContent = t(mode === 'streak' ? 'inARow' : 'countriesRight');
+  $('beBest').textContent = isBest ? t('newBest') : '';
+  $('beScore').textContent = '0';
+  countUp($('beScore'), 0, score, 900);
+  const list = $('beList'); list.textContent = '';
+  blitz.log.forEach(e => { const sp = document.createElement('span'); sp.className = e.ok ? 'ok' : 'bad'; sp.textContent = e.country; list.appendChild(sp); });
+  $('nameIn').value = settings.playerName || '';
+  tone([523, 392, 262], 0.22, 'triangle', 0.04, 0.12);
+  show('blitzEnd');
+  if (isBest) setTimeout(() => confetti(150), 300);
+}
+const startMode = m => { $('startErr').textContent = ''; $('diag').textContent = ''; ['blitz', 'streak'].includes(m) ? startBlitz(m) : newGame(m); };
+$('classicBtn').onclick = () => startMode('classic');
+$('blitzBtn').onclick = () => startMode('blitz');
+$('streakBtn').onclick = () => startMode('streak');
+$('speedBtn').onclick = () => startMode('speed');
+$('nomoveBtn').onclick = () => startMode('nomove');
+$('boardBtn').onclick = () => openBoard(boardMode);
+$('beAgain').onclick = () => startBlitz(mode);
+$('beBoard').onclick = () => openBoard(mode);
+$('beMenu').onclick = () => backToStart('');
+$('beSave').onclick = () => saveScore(mode, blitz.score, $('nameIn'), $('beSave'));
+$('endSave').onclick = () => saveScore(mode, total, $('nameIn2'), $('endSave'));
+$('endBoard').onclick = () => openBoard(mode);
+$('endMenu').onclick = () => backToStart('');
+
+// A single test request (central Berlin, where there are definitely images) showing the raw response
+$('testBtn').onclick = async () => {
+  const out = $('diag');
+  out.textContent = t('testing');
+  const lines = ['Opened via: ' + location.protocol, 'mapillary-js loaded: ' + (typeof mapillary !== 'undefined'), 'Leaflet loaded: ' + (typeof L !== 'undefined')];
+  try {
+    const q = new URLSearchParams({ access_token: token, fields: 'id,is_pano', bbox: '13.400,52.515,13.410,52.522', limit: '5' });
+    const r = await fetch('https://graph.mapillary.com/images?' + q);
+    const txt = await r.text();
+    lines.push('Mapillary HTTP ' + r.status, txt.slice(0, 400));
+    const q2 = new URLSearchParams({ access_token: token, fields: 'id,is_pano', bbox: '13.38,52.50,13.42,52.53', is_pano: 'true', limit: '5' });
+    const t0 = performance.now();
+    const r2 = await fetch('https://graph.mapillary.com/images?' + q2);
+    const txt2 = await r2.text();
+    lines.push('', 'Panorama query: HTTP ' + r2.status + ' in ' + Math.round(performance.now() - t0) + ' ms', txt2.slice(0, 300));
+    try { const j2 = JSON.parse(txt2); } catch (e) {}
+    lines.push('', 'Level check: ' + (levelCheckOff ? 'off (data did not fit)' : 'on') + ', checked ' + levelStats.n);
+    lines.push('', 'Locations in pool: ' + pool.length + ' (panoramas: ' + pool.filter(x => x.pano).length + ')');
+  } catch (e) {
+    lines.push(t('reqFailed') + ': ' + e.name + ': ' + e.message);
+  }
+  out.textContent = lines.join('\n');
+};
+$('guessBtn').onclick = submitGuess;
+$('skipBtn').onclick = () => { if (isCountryMode()) return blitzSkip(); if (busy || !round) return; skippedThisGame = true; stopRoundClock(); round--; nextRound(); };
+$('nextBtn').onclick = () => { if (round < ROUNDS) nextRound(); else showEnd(); };
+$('againBtn').onclick = () => newGame(mode);
+// Show unexpected errors in a small box instead of failing silently (helps with testing)
+let toastTimer;
+function showError(msg) {
+  const el = $('toast');
+  el.textContent = 'Error: ' + String(msg).slice(0, 300);
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 8000);
+}
+window.addEventListener('error', e => showError(e.message || e.error));
+window.addEventListener('unhandledrejection', e => { const m = e.reason && (e.reason.message || e.reason); if (!/cancel|abort/i.test(String(m))) showError(m); });
+
+// ---------- Drag to look (own handler so the sensitivity setting works) ----------
+let drag = null;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+$('mly').addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !viewer || !e.isPrimary) return;
+  const d = drag = { x: e.clientX, y: e.clientY, moved: false, c: null };
+  viewer.getCenter().then(c => { if (drag === d) d.c = c; }).catch(() => { drag = null; });
+}, true);
+window.addEventListener('pointermove', e => {
+  if (!drag || !drag.c || !e.isPrimary) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 3) return;   // tiny moves stay clicks (e.g. on Mapillary's arrows)
+  drag.moved = true;
+  const r = $('mly').getBoundingClientRect(), k = 0.3 * settings.sens;
+  let x = drag.c[0] - dx / r.width * k;
+  const y = clamp(drag.c[1] - (settings.invertY ? -1 : 1) * dy / r.height * k, 0.05, 0.95);
+  x = curIsPano ? ((x % 1) + 1) % 1 : clamp(x, 0, 1);
+  try { viewer.setCenter([x, y]); } catch (err) {}
+});
+window.addEventListener('pointerup', e => { if (e.isPrimary) drag = null; });
+window.addEventListener('pointercancel', () => { drag = null; });
+
+// ---------- Feel: round banner, confetti ----------
+function roundBanner(text) {
+  const b = $('banner');
+  b.textContent = text || (t('round') + ' ' + round);
+  b.classList.remove('hidden'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+  clearTimeout(b._t); b._t = setTimeout(() => b.classList.add('hidden'), 1450);
+  tone([392, 523], 0.12, 'triangle', 0.035, 0.08);
+}
+function confetti(amount) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('confetti'), g = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const css = getComputedStyle(document.documentElement), cols = [css.getPropertyValue('--acc1').trim() || '#2f7bff', accent(), '#ffffff', '#ffd23f', '#ff5470'];
+  const ps = Array.from({ length: amount }, () => ({
+    x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.38,
+    vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 13 - 4, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4,
+    s: 5 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)]
+  }));
+  const t0 = performance.now();
+  const step = t => {
+    const k = (t - t0) / 1800;
+    g.clearRect(0, 0, cv.width, cv.height);
+    if (k >= 1) return;
+    ps.forEach(p => {
+      p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      g.save(); g.globalAlpha = 1 - k; g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore();
+    });
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// ---------- Achievements ----------
+// Stored on this computer. In the Steam build, unlock() also calls Steam (same ids as the Steam achievement API names).
+const SV = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+const ICON = {
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
+  pin: '<path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  flame: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-3-1-6-4-9 0 4-4 7-4 12 0 5 3 8 7 8z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 21h6M10 17h4"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  crown: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  palette: '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/><path d="M12 21a3 3 0 0 1 0-6h2"/>',
+  question: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'
+};
+const ACH_DEFS = [
+  ['first_game', 'check'], ['regular', 'star'], ['explorer', 'compass'], ['collector', 'flag'],
+  ['pinpoint', 'target'], ['bullseye', 'crown'], ['close_call', 'pin'], ['right_country', 'globe'],
+  ['globetrotter', 'trophy'], ['world_expert', 'crown'], ['statue', 'eye'], ['quick_draw', 'clock'],
+  ['lightning', 'bolt'], ['thunder', 'bolt'], ['on_a_roll', 'flame'], ['unstoppable', 'flame'],
+  ['steady_hand', 'check'], ['flawless', 'crown'], ['snap', 'bolt'], ['no_regrets', 'flag'], ['local_hero', 'pin'],
+  ['world_tour', 'globe'], ['hurricane', 'bolt'], ['legend', 'flame'], ['clean_sweep', 'star'], ['buzzer_beater', 'clock'],
+  ['atlas', 'flag'], ['cartographer', 'compass'], ['veteran', 'trophy'], ['all_rounder', 'star'], ['on_the_board', 'trophy'],
+  ['stylist', 'palette'], ['pure_skill', 'star'], ['desperate', 'question', 1], ['antipode', 'globe', 1], ['lost', 'compass', 1], ['night_owl', 'moon', 1]
+].map(([id, icon, secret]) => ({ id, icon, secret: !!secret }));
+const svgIcon = name => '<svg viewBox="0 0 24 24" ' + SV + '>' + (ICON[name] || ICON.star) + '</svg>';
+const Ach = {
+  key: 'pinfall_ach',
+  data: { unlocked: {}, games: 0, countries: [], regions: [], modes: [], countryRegions: [] },
+  load() { try { Object.assign(this.data, JSON.parse(localStorage.getItem(this.key) || '{}')); } catch (e) {} },
+  save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {} },
+  has(id) { return !!this.data.unlocked[id]; },
+  unlock(id) {
+    if (this.has(id) || !ACH_DEFS.some(a => a.id === id)) return;
+    this.data.unlocked[id] = Date.now(); this.save();
+    achQueue.push(id); if (!achBusy) nextAchToast();
+  },
+  addCountry(c, lat, lng) {
+    if (!c) return;
+    const reg = lat != null ? regionOf(lat, lng) : null;
+    if (reg && !this.data.countryRegions.includes(reg)) { this.data.countryRegions.push(reg); this.save(); }
+    if (['europe', 'americas', 'asia', 'africa'].every(r => this.data.countryRegions.includes(r))) this.unlock('world_tour');
+    if (this.data.countries.includes(c)) return;
+    this.data.countries.push(c); this.save();
+    const n = this.data.countries.length;
+    if (n >= 25) this.unlock('collector');
+    if (n >= 50) this.unlock('atlas');
+    if (n >= 100) this.unlock('cartographer');
+  },
+  gameDone() {
+    this.data.games++;
+    if (!this.data.regions.includes(settings.region)) this.data.regions.push(settings.region);
+    if (!this.data.modes.includes(mode)) this.data.modes.push(mode);
+    this.save();
+    this.unlock('first_game');
+    if (this.data.games >= 10) this.unlock('regular');
+    if (this.data.games >= 50) this.unlock('veteran');
+    if (['classic', 'blitz', 'streak', 'speed', 'nomove'].every(m => this.data.modes.includes(m))) this.unlock('all_rounder');
+    const h = new Date().getHours(); if (h >= 0 && h < 5) this.unlock('night_owl');
+    if (['world', 'europe', 'americas', 'asia', 'africa'].every(r => this.data.regions.includes(r))) this.unlock('explorer');
+  }
+};
+Ach.load();
+const achQueue = []; let achBusy = false;
+function nextAchToast() {
+  const id = achQueue.shift(), el = $('achToast');
+  if (!id) { achBusy = false; el.classList.add('hidden'); return; }
+  achBusy = true;
+  const def = ACH_DEFS.find(a => a.id === id);
+  $('achToastIcon').innerHTML = svgIcon(def.icon);
+  $('achToastName').textContent = t('a_' + id);
+  $('achToastDesc').textContent = t('d_' + id);
+  el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  tone([660, 880, 1320], 0.18, 'sine', 0.05, 0.09);
+  buzz([12, 40, 12, 40, 30]);
+  setTimeout(nextAchToast, 3700);
+}
+function renderAch() {
+  const grid = $('achGrid'), n = ACH_DEFS.filter(a => Ach.has(a.id)).length;
+  $('achCount').textContent = t('achOf', { n, m: ACH_DEFS.length });
+  fillBar($('achBar'), n / ACH_DEFS.length * 100);
+  grid.textContent = '';
+  ACH_DEFS.slice().sort((x, y) => Ach.has(y.id) - Ach.has(x.id)).forEach(a => {
+    const card = document.createElement('div'), badge = document.createElement('div'), txt = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
+    const got = Ach.has(a.id), hiddenOne = a.secret && !got;
+    card.className = 'ach' + (got ? '' : ' locked');
+    badge.className = 'badge'; badge.innerHTML = svgIcon(got ? a.icon : hiddenOne ? 'question' : 'lock');
+    b.textContent = hiddenOne ? t('secretAch') : t('a_' + a.id); sp.textContent = hiddenOne ? t('secretHint') : t('d_' + a.id);
+    txt.append(b, sp); card.append(badge, txt); grid.appendChild(card);
+  });
+}
+$('achBtn').onclick = () => { renderAch(); show('achv'); };
+$('achClose').onclick = () => hide('achv');
+$('achv').onclick = e => { if (e.target.id === 'achv') hide('achv'); };
+
+// ---------- Tutorial ----------
+// Swipeable steps (native scroll-snap), dots, Back/Next, arrow keys. Opens by itself on the very first start.
+const TUT_KEY = 'pinfall_tutorial_done';
+const tutTrack = $('tutTrack'), tutN = tutTrack.children.length;
+const tutIndex = () => Math.round(tutTrack.scrollLeft / Math.max(1, tutTrack.clientWidth));
+function tutGo(i) {
+  i = clamp(i, 0, tutN - 1);
+  tutTrack.scrollTo({ left: i * tutTrack.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function tutUpdate() {
+  const i = tutIndex();
+  [...$('tutDots').children].forEach((d, k) => d.classList.toggle('on', k === i));
+  $('tutPrev').disabled = i === 0;
+  $('tutNext').textContent = t(i === tutN - 1 ? 'tutGo' : 'tutNext');
+}
+let tutRaf = 0;
+tutTrack.addEventListener('scroll', () => { cancelAnimationFrame(tutRaf); tutRaf = requestAnimationFrame(tutUpdate); }, { passive: true });
+function openTutorial() { show('tutorial'); tutTrack.scrollLeft = 0; requestAnimationFrame(tutUpdate); }
+function closeTutorial() { try { localStorage.setItem(TUT_KEY, '1'); } catch (e) {} hide('tutorial'); }
+$('tutNext').onclick = () => { const i = tutIndex(); if (i >= tutN - 1) closeTutorial(); else { tutGo(i + 1); buzz(6); } };
+$('tutPrev').onclick = () => { tutGo(tutIndex() - 1); buzz(6); };
+$('tutSkip').onclick = closeTutorial;
+$('tutBtn').onclick = openTutorial;
+$('tutAgain').onclick = () => { hide('settings'); openTutorial(); };
+document.addEventListener('keydown', e => {
+  if (!isOpen('tutorial')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); $('tutNext').click(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); tutGo(tutIndex() - 1); }
+  else if (e.key === 'Escape') closeTutorial();
+});
+
+// ---------- Map as a bottom sheet on phones: drag the handle up/down (or tap it) ----------
+{
+  const h = $('sheetHandle'); let y0 = null;
+  h.addEventListener('pointerdown', e => { y0 = e.clientY; h.setPointerCapture(e.pointerId); });
+  h.addEventListener('pointerup', e => {
+    if (y0 === null) return;
+    const dy = e.clientY - y0, box = $('guessBox'); y0 = null;
+    if (dy < -20) box.classList.add('big'); else if (dy > 20) box.classList.remove('big'); else box.classList.toggle('big');
+    buzz(8);
+  });
+}
+
+// ---------- Shortcuts ----------
+// R back to the start point, M big map, Space guess (when a pin is set)
+const typing = e => ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName);
+const playing = () => viewer && round && !busy && !['start', 'loading', 'result', 'end', 'settings', 'blitzEnd', 'board', 'achv', 'tutorial'].some(isOpen);
+const goHome = () => { if (playing() && cur) viewer.moveTo(cur.id).catch(() => {}); };
+document.addEventListener('keydown', e => {
+  if (typing(e) || e.ctrlKey || e.metaKey || e.altKey || !playing()) return;
+  const k = e.key.toLowerCase();
+  if (k === 'r' && mode !== 'nomove') goHome();
+  else if (k === 'm') $('guessBox').classList.toggle('big');
+  else if (k === 'h') toggleHints();
+  else if (e.key === ' ' && !$('guessBtn').disabled) { e.preventDefault(); document.activeElement?.blur?.(); submitGuess(); }
+}, true);
+$('homeBtn').onclick = goHome;
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && isOpen('settings')) { hide('settings'); return; }
+  if (e.key === 'Escape' && isOpen('board')) { hide('board'); return; }
+  if (e.key === 'Escape' && isOpen('achv')) { hide('achv'); return; }
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || isOpen('settings')) return;
+  if (e.defaultPrevented || e.repeat) return;   // the same key press that submitted the guess must not skip the result
+  if ((e.key === 'Enter' || e.key === ' ') && isOpen('result')) { e.preventDefault(); $('nextBtn').click(); }
+  else if (e.key === 'Enter' && !$('guessBtn').disabled) submitGuess();
+});
+hud();
+prefetch();   // start looking for the first location while the start screen is open
+try { if (!localStorage.getItem(TUT_KEY)) setTimeout(openTutorial, 500); } catch (e) {}
+}
+</script>
+</body>
+</html>
