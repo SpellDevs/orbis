@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orbis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Black+Ops+One&family=Rajdhani:wght@500;600;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Black+Ops+One&family=Rajdhani:wght@500;600;700&family=UnifrakturMaguntia&family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;800&family=Fraunces:wght@400;600;800&family=Inter:wght@400;600;800&family=Orbitron:wght@500;700;900&family=Exo+2:wght@400;600;800&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
@@ -35,6 +35,17 @@
 :root[data-accent=ops]{--acc1:#12d65a;--acc2:#4dff7a;--glow:60,255,120;--g1:#0b2a14;--g2:#06200f;--lg1:#bff5cf;--lg2:#d9ffe2;--b1:#0f4a22;--b2:#1d7a38;--b3:#052814;--cut:.7rem}
 :root[data-accent=ops]:not([data-theme=light]){--bg:#020503;--ink:#e2ffe8;--muted:#86b593;--glass:rgba(8,22,12,.6);--glass-strong:rgba(3,10,5,.92);--stroke:rgba(77,255,122,.28);--field:rgba(1,6,3,.7);--ok:#4dff7a;--bad:#ff4d5e}
 :root[data-accent=ops][data-theme=light]{--bg:#e3f5e8;--ink:#082612;--muted:#3f6e4d;--stroke:rgba(10,140,60,.35);--glass:rgba(240,255,244,.6);--glass-strong:rgba(236,252,240,.9);--field:rgba(250,255,251,.75);--acc1:#0a9e40;--acc2:#12c653}
+/* Fonts per theme: --f-body for text, --f-head for titles, --f-num for timer and big numbers */
+:root{--f-body:Sora,system-ui,sans-serif;--f-head:Sora,system-ui,sans-serif;--f-num:Sora,system-ui,sans-serif}
+:root[data-accent=ocean]{--f-body:Sora,system-ui,sans-serif;--f-head:Sora,system-ui,sans-serif;--f-num:Sora,system-ui,sans-serif}
+:root[data-accent=sunset]{--f-body:Nunito,system-ui,sans-serif;--f-head:Fredoka,Nunito,system-ui,sans-serif;--f-num:Fredoka,Nunito,system-ui,sans-serif}
+:root[data-accent=forest]{--f-body:Inter,system-ui,sans-serif;--f-head:Fraunces,Georgia,serif;--f-num:Fraunces,Georgia,serif}
+:root[data-accent=aurora]{--f-body:'Exo 2',system-ui,sans-serif;--f-head:Orbitron,'Exo 2',sans-serif;--f-num:Orbitron,'Exo 2',sans-serif}
+:root[data-accent=graphite]{--f-body:'IBM Plex Sans',system-ui,sans-serif;--f-head:'IBM Plex Sans',system-ui,sans-serif;--f-num:'IBM Plex Mono',ui-monospace,monospace}
+:root[data-accent=ops]{--f-body:Rajdhani,Sora,system-ui,sans-serif;--f-head:'Black Ops One',Rajdhani,sans-serif;--f-num:'Black Ops One',Rajdhani,sans-serif}
+:root[data-accent=crimson]{--f-body:Sora,system-ui,sans-serif;--f-head:'UnifrakturMaguntia',serif;--f-num:'UnifrakturMaguntia',serif}
+h1,h2,.mode b,#banner,.verdict,.pill b,#flash,.tutStep h2{font-family:var(--f-head),system-ui,sans-serif}
+#timer,.big{font-family:var(--f-num),system-ui,sans-serif}
 :root[data-accent=ops] body{font-family:Rajdhani,Sora,system-ui,sans-serif;font-size:17px;font-weight:600;letter-spacing:.01em}
 :root[data-accent=ops] h1,:root[data-accent=ops] h2,:root[data-accent=ops] .mode b,:root[data-accent=ops] .big,:root[data-accent=ops] #timer,:root[data-accent=ops] #banner,:root[data-accent=ops] .verdict,:root[data-accent=ops] .pill b,:root[data-accent=ops] #flash{font-family:'Black Ops One',Rajdhani,sans-serif;font-weight:400;letter-spacing:.03em}
 :root[data-accent=ops] .card h1{background:none;color:var(--acc2);-webkit-text-fill-color:currentColor;text-shadow:0 0 .4rem rgba(var(--glow),.8),0 0 1.6rem rgba(var(--glow),.5)}
@@ -116,7 +127,7 @@
   --shadow:0 .6rem 2.5rem rgba(30,80,170,.22);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,sans-serif;line-height:1.5;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f-body),system-ui,sans-serif;line-height:1.5;overflow:hidden}
 .hidden{display:none!important}
 
 /* Background (visible until the first image has loaded) */
@@ -1442,17 +1453,31 @@ try { pool = JSON.parse(localStorage.getItem(POOL_KEY) || '[]').filter(x => x &&
 const BUNDLED_GOOD = [
   // { id: '123456789', lat: 48.1, lng: 11.5, pano: true, user: '', captured: 0 }
 ];
-// liked spots come back: the bundled ones and the ones you liked yourself, never the 👎 ones
-function addLikedSpots() {
+// Liked spots from the shared list on GitHub (gute-orte.json). Replace that file to update the list for everyone; no game update needed.
+const GOOD_URL = 'https://raw.githubusercontent.com/SpellDevs/orbis/main/gute-orte.json';
+let remoteGood = [];
+// adds liked spots to the pool: the bundled ones, the shared list, and the ones you liked yourself; never the 👎 ones
+function mergeGood(list) {
   const have = new Set(pool.map(x => String(x.id)));
-  const mine = Object.entries(Votes.load()).filter(([, v]) => v.v === 1).map(([id, v]) => ({ id, lat: v.lat, lng: v.lng, pano: true, user: '', captured: 0 }));
-  for (const x of BUNDLED_GOOD.concat(mine)) {
+  let added = 0;
+  for (const x of list) {
+    if (!x || x.id == null) continue;
     const id = String(x.id);
     if (have.has(id) || Votes.get(id) === -1) continue;
-    pool.push(x); have.add(id);
+    pool.push({ id, lat: x.lat, lng: x.lng, pano: x.pano !== false, user: '', captured: 0 }); have.add(id); added++;
   }
-  savePool();
+  if (added) savePool();
 }
+function addLikedSpots() {
+  const mine = Object.entries(Votes.load()).filter(([, v]) => v.v === 1).map(([id, v]) => ({ id, lat: v.lat, lng: v.lng }));
+  mergeGood(BUNDLED_GOOD.concat(remoteGood, mine));
+}
+// loads the shared list in the background; spots that arrive later join the pool too
+try {
+  fetch(GOOD_URL, { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(list => {
+    if (Array.isArray(list)) { remoteGood = list; mergeGood(list); }
+  }).catch(() => {});
+} catch (e) {}
 const savePool = () => { try { localStorage.setItem(POOL_KEY, JSON.stringify(pool.slice(-POOL_MAX))); } catch (e) {} };
 function addToPool(items) {
   const have = new Set(pool.map(x => x.id));
