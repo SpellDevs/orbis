@@ -567,6 +567,23 @@ button,.leaflet-container{touch-action:manipulation}
 }
 /* the guess map must not sit on top of a menu or login card that is open */
 body:has(#gate:not(.hidden)) #guessBox,body:has(#settings:not(.hidden)) #guessBox,body:has(#board:not(.hidden)) #guessBox,body:has(#achv:not(.hidden)) #guessBox,body:has(#tutorial:not(.hidden)) #guessBox{display:none!important}
+/* Leaderboard on phones: fits the screen, no sideways scrolling, the date is hidden, the level sits under the name */
+@media(max-width:700px){
+  #board .card{width:100%;max-height:92dvh;padding:1rem .9rem 1.2rem}
+  #board h2{font-size:1.4rem}
+  #boardSeg,#scopeSeg{flex-wrap:wrap;margin:.45rem 0}
+  #boardSeg button{flex:1 1 30%;font-size:.8rem;padding:.4rem .25rem;min-height:2.3rem}
+  #scopeSeg button{flex:1 1 45%;font-size:.8rem;min-height:2.2rem}
+  #board table{table-layout:fixed;font-size:.85rem;margin-top:.5rem}
+  #board th,#board td{padding:.45rem .25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #board th:nth-child(1),#board td:nth-child(1){width:2.2rem}
+  #board th:nth-child(3),#board td:nth-child(3){width:4.6rem}
+  #board th:nth-child(4),#board td:nth-child(4){display:none}
+  #board td:nth-child(2){max-width:0}
+  #board td small{display:block;font-size:.72rem;line-height:1.1}
+  #board .av{width:1.25em;height:1.25em;margin-right:.3em}
+  #myRank{font-size:.85rem;margin:.6rem 0 0}
+}
 </style>
 </head>
 <body>
@@ -2295,12 +2312,12 @@ const Board = {
 let boardMode = 'classic';
 // online leaderboard (Supabase table "scores"): the top 10 of every mode, shown to everybody
 let boardScope = 'all';   // shown online when there is a connection; the list is empty until someone signs in and plays
-const globalCache = {};
+const globalCache = {}, globalErr = {};
 async function loadGlobal(m, highlight) {
   if (!sb) return;
   const { data, error } = await sb.from('scores').select('name, score, created_at, avatar_img, lvl').eq('mode', m).order('score', { ascending: m === 'time' }).order('created_at', { ascending: true }).limit(10);
-  if (error) { dbg('leaderboard: ' + error.message); globalCache[m] = []; }
-  else globalCache[m] = (data || []).map(r => ({ name: r.name, score: r.score, date: Date.parse(r.created_at), img: r.avatar_img, lvl: r.lvl }));
+  if (error) { dbg('leaderboard: ' + error.message); globalErr[m] = error.message; globalCache[m] = []; }
+  else { delete globalErr[m]; globalCache[m] = (data || []).map(r => ({ name: r.name, score: r.score, date: Date.parse(r.created_at), img: r.avatar_img, lvl: r.lvl })); }
   if (boardMode === m && boardScope === 'all' && isOpen('board')) { renderBoard(m, highlight); loadMyRank(m); }
 }
 // your own place in this mode (counted over all entries, shown when you are signed in)
@@ -2348,7 +2365,9 @@ function renderBoard(m, highlight) {
   body.textContent = '';
   if (!list.length) {
     const tr = document.createElement('tr'), td = document.createElement('td');
-    td.colSpan = 4; td.textContent = t('noScores'); td.style.color = 'var(--muted)';
+    td.colSpan = 4; td.style.color = 'var(--muted)';
+    // online list: say whether it is still loading or what the server answered, instead of a plain "no scores"
+    td.textContent = online ? (globalErr[m] ? 'Online-Liste: ' + globalErr[m] : globalCache[m] === undefined ? '…' : t('noScores')) : t('noScores');
     tr.appendChild(td); body.appendChild(tr); return;
   }
   list.forEach((e, i) => {
