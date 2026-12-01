@@ -735,6 +735,17 @@ button,.leaflet-container{touch-action:manipulation}
     <div class="row"><button id="achClose" data-i18n="back">Back</button></div>
   </div>
 </div>
+<div id="gate" class="overlay hidden">
+  <div class="card glass" style="max-width:26rem">
+    <h2>Willkommen bei Orbis</h2>
+    <p class="credit">Melde dich an, damit dein Level auf allen Geräten bleibt. Oder spiel als Gast.</p>
+    <input id="gMail" type="email" placeholder="E-Mail" autocomplete="email">
+    <input id="gPass" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password">
+    <div class="row"><button id="gLogin" type="button">Anmelden</button><button id="gSignup" class="ghost" type="button">Registrieren</button></div>
+    <div class="row"><button id="gGuest" class="ghost" type="button">Als Gast spielen</button></div>
+    <small id="gMsg"></small>
+  </div>
+</div>
 <div id="achToast" class="glass hidden"><div class="badge" id="achToastIcon"></div><div class="achTxt"><small data-i18n="achUnlocked">Achievement unlocked</small><b id="achToastName"></b><span id="achToastDesc"></span></div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -2447,7 +2458,7 @@ const SB_URL = 'https://bxkfwmnbulfknjhutsjr.supabase.co';
 const SB_KEY = 'sb_publishable__-0TWbMSCmgu7qI8sp5nWA_y-KapSgM';
 let sb = null, sbUser = null;
 try { if (window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { sb = null; }
-const acctMsg = m => { $('acctMsg').textContent = m; };
+const acctMsg = m => { $('acctMsg').textContent = m; $('gMsg').textContent = m; };
 function acctShow() {
   const on = !!sbUser;
   $('acctOut').classList.toggle('hidden', on);
@@ -2476,6 +2487,7 @@ async function acctLoad() {
     if (sbUser) await acctSync();
   } catch (e) { sbUser = null; }
   acctShow();
+  if (!sbUser && !localStorage.getItem('orbis_guest')) show('gate');
 }
 async function acctStart(signup) {
   if (!sb) return acctMsg('Konto ist gerade nicht erreichbar.');
@@ -2486,12 +2498,18 @@ async function acctStart(signup) {
   if (res.error) return acctMsg(res.error.message);
   if (!res.data.session) return acctMsg('Bitte bestätige zuerst die E-Mail, die wir dir geschickt haben.');
   sbUser = res.data.session.user;
-  $('acctPass').value = '';
+  $('acctPass').value = ''; $('gPass').value = '';
+  hide('gate');
   await acctSync();
   acctMsg(''); acctShow();
 }
 $('acctLogin').onclick = () => acctStart(false);
 $('acctSignup').onclick = () => acctStart(true);
+// the start screen uses the same login, just with its own fields
+const gateStart = signup => { $('acctMail').value = $('gMail').value; $('acctPass').value = $('gPass').value; acctStart(signup); };
+$('gLogin').onclick = () => gateStart(false);
+$('gSignup').onclick = () => gateStart(true);
+$('gGuest').onclick = () => { localStorage.setItem('orbis_guest', '1'); hide('gate'); };
 $('acctLogout').onclick = async () => { if (sb) await sb.auth.signOut(); sbUser = null; acctMsg(''); acctShow(); };
 acctLoad();
 $('achv').onclick = e => { if (e.target.id === 'achv') hide('achv'); };
