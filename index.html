@@ -550,6 +550,11 @@ button,.leaflet-container{touch-action:manipulation}
     </div>
     <div class="set"><button id="tutAgain" class="ghost" data-i18n="showTutorial">Show tutorial</button></div>
     <div class="set" id="quitSet"><button id="quitBtn" class="ghost danger" data-i18n="quit">Back to menu</button><small data-i18n="quitHint">Ends the current game without saving it.</small></div>
+    <details class="dbg" id="dbgBox">
+      <summary>Debug log (Karte)</summary>
+      <pre id="dbgLog" style="max-height:16rem;overflow:auto;font-size:.72rem;white-space:pre-wrap;text-align:left;background:rgba(0,0,0,.25);padding:.5rem;border-radius:.5rem">(leer)</pre>
+      <div class="row"><button id="dbgCopy" class="ghost" type="button">Kopieren</button><button id="dbgClear" class="ghost" type="button">Leeren</button></div>
+    </details>
     <div class="row"><button id="setClose" data-i18n="done">Done</button></div>
   </div>
 </div>
@@ -945,6 +950,15 @@ async function ofmStyle(theme) {
   return ofmDark;
 }
 // ---------- Maps ----------
+// ---------- Debug log (shown in Settings → Debug log) ----------
+const dbgLines = [];
+function dbg(msg) {
+  const line = new Date().toLocaleTimeString('de-DE') + '  ' + msg;
+  dbgLines.push(line); if (dbgLines.length > 200) dbgLines.shift();
+  const el = document.getElementById('dbgLog');
+  if (el) { el.textContent = dbgLines.join('\n'); el.scrollTop = el.scrollHeight; }
+}
+window.dbg = dbg;
 const gmap = L.map('guessMap', { worldCopyJump: true, minZoom: 1, zoomControl: false }).setView([25, 0], 1);
 window.__gmap = gmap;
 const rmap = L.map('resMap', { worldCopyJump: true }).setView([25, 0], 1);
@@ -1214,12 +1228,15 @@ function setGuessLabel() {
   const box = $('guessBox');
   const setW = () => document.documentElement.style.setProperty('--gb-w', box.offsetWidth + 'px');
   new ResizeObserver(setW).observe(box); setW();
+  gmap.on('zoomend', () => dbg('zoomend: zoom ' + gmap.getZoom() + ', box ' + $('guessBox').className));
   const zs = () => { $('zoomIn').disabled = gmap.getZoom() >= gmap.getMaxZoom(); $('zoomOut').disabled = gmap.getZoom() <= gmap.getMinZoom(); };
   $('zoomIn').onclick = () => gmap.zoomIn(1);
   $('zoomOut').onclick = () => gmap.zoomOut(1);
   gmap.on('zoomend', zs); zs();
   L.DomEvent.disableClickPropagation($('zoomSide'));
 }
+$('dbgCopy').onclick = () => { try { navigator.clipboard.writeText(dbgLines.join('\n')); } catch (e) {} };
+$('dbgClear').onclick = () => { dbgLines.length = 0; $('dbgLog').textContent = '(leer)'; };
 let mapRaf = 0;
 const gro = new ResizeObserver(() => {
   if (mapRaf) return;
@@ -1568,7 +1585,7 @@ function resetGuessMapView() {
     gmap.setMinZoom(Math.max(1, Math.floor(gmap.getZoom())));
     gmap.setMaxBounds(b.pad(0.15));
   };
-  try { gmap.stop(); fit(); console.log('[orbis] reset: zoom', gmap.getZoom(), 'region', settings.region, 'box', $('guessBox').className); } catch (e) { console.log('[orbis] reset error', e.message); }
+  try { gmap.stop(); fit(); dbg('reset: zoom ' + gmap.getZoom() + ' region ' + settings.region + ' box ' + $('guessBox').className); } catch (e) { dbg('reset error ' + e.message); }
   // the box can be hidden under the result screen right now: settle once after the size is final, unless the mouse is on the map
   setTimeout(() => { if (!$('guessBox').matches(':hover')) { try { fit(); } catch (e) {} } }, 400);
 }
@@ -1605,6 +1622,7 @@ async function nextRound(retry = 0) {
   setMovement(mode !== 'nomove');
   busy = false;
   roundStartAt = performance.now();
+  dbg('round start: mode ' + mode + ', zoom ' + gmap.getZoom() + ', box ' + $('guessBox').className);
   roundBanner();
   if (mode === 'speed') startRoundClock();
   prefetch();
