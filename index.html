@@ -1699,8 +1699,8 @@ function submitGuess(forced) {
   if (!guess) setTimeout(() => L.marker(a, { icon: pin('pin-real') }).addTo(rLayer).bindTooltip(t('hereItWas'), { permanent: true, direction: 'top', offset: [0, -12] }), 300);
   else setTimeout(() => {
     const t0 = performance.now(), ms = 750;
-    const step = t => {
-      const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
       line.setLatLngs([b, L.latLng(b.lat + (a.lat - b.lat) * e, b.lng + (a.lng - b.lng) * e)]);
       if (k < 1) requestAnimationFrame(step);
       else L.marker(a, { icon: pin('pin-real') }).addTo(rLayer).bindTooltip(t('hereItWas'), { permanent: true, direction: 'top', offset: [0, -12] });
