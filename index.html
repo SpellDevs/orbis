@@ -257,6 +257,9 @@ a{color:var(--acc2)}
 #guessBox.big[data-size=s]{width:min(30rem,calc(100vw - 1.8rem))}#guessBox.big[data-size=s] #guessMap{height:min(20rem,45vh)}
 #guessBox.big[data-size=l]{width:min(64rem,calc(100vw - 1.8rem))}#guessBox.big[data-size=l] #guessMap{height:min(44rem,74vh)}
 /* country of your pin: a chip on the map instead of a line that pushes the map around */
+#cSearch{position:absolute;top:.5rem;left:.5rem;z-index:500;width:min(14rem,60%)}
+#cInput{width:100%;box-sizing:border-box;padding:.4rem .75rem;border-radius:2rem;border:1px solid var(--stroke);background:var(--glass-strong);color:var(--ink);font:inherit;font-size:.85rem;outline:none;box-shadow:0 .2rem .8rem rgba(0,0,0,.35)}
+#cInput:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(var(--glow),.25)}
 #guessInfo{position:absolute;left:.5rem;bottom:.5rem;z-index:500;max-width:calc(100% - 1rem);font-weight:700;font-size:.9rem;padding:.3rem .7rem;border-radius:2rem;background:var(--glass,rgba(10,20,40,.75));background:rgba(8,16,34,.78);color:#fff;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 .2rem .8rem rgba(0,0,0,.35);animation:chipIn .25s ease both}
 :root[data-theme=light] #guessInfo{background:rgba(255,255,255,.9);color:#16213a}
 @keyframes chipIn{from{opacity:0;transform:translateY(.4rem)}}
@@ -548,6 +551,7 @@ button,.leaflet-container{touch-action:manipulation}
   <div id="mapWrap">
     <div id="guessMap"></div>
     <div id="guessInfo" class="hidden"></div>
+    <div id="cSearch"><input id="cInput" type="search" list="cList" autocomplete="off" data-i18n-ph="searchCountry" placeholder="Land suchen …"><datalist id="cList"></datalist></div>
     <div id="mapTools">
       <button class="sz" id="mapSmaller" data-i18n-title="mapSmaller">−</button>
       <button class="sz" id="mapBigger" data-i18n-title="mapBigger">+</button>
@@ -1123,7 +1127,7 @@ function dbg(msg) {
   if (el) { el.textContent = dbgLines.join('\n'); el.scrollTop = el.scrollHeight; }
 }
 window.dbg = dbg;
-const gmap = L.map('guessMap', { worldCopyJump: true, minZoom: 1, maxZoom: 9, zoomControl: false }).setView([25, 0], 1);
+const gmap = L.map('guessMap', { worldCopyJump: true, minZoom: 1, maxZoom: 9, zoomControl: false, wheelPxPerZoomLevel: 150, wheelDebounceTime: 60, zoomAnimationThreshold: 8, inertiaDeceleration: 2600 }).setView([25, 0], 1);
 window.__gmap = gmap;
 const rmap = L.map('resMap', { worldCopyJump: true }).setView([25, 0], 1);
 const gTiles = L.layerGroup().addTo(gmap), rTiles = L.layerGroup().addTo(rmap);
@@ -1201,6 +1205,24 @@ function addBorders() {
   }
 }
 function restyleBorders() { borderLayers.forEach(l => { try { l.setStyle(borderStyle()); } catch (e) {} }); }
+// Country search on the guess map: type a country, pick it, the map zooms to it
+function fillCountryList() {
+  const dl = $('cList');
+  if (dl.children.length || !countries) return;
+  countries.map(c => c.name).filter(Boolean).sort().forEach(n => { const o = document.createElement('option'); o.value = n; dl.appendChild(o); });
+}
+function goCountry(name) {
+  const q = (name || '').trim().toLowerCase();
+  const c = countries && q && countries.find(x => x.name && x.name.toLowerCase() === q);
+  if (!c) return;
+  const [a, b, x2, y2] = c.box;
+  try { gmap.fitBounds([[b, a], [y2, x2]], { padding: [24, 24], maxZoom: 6, animate: true }); } catch (e) {}
+  highlightCountry(c.name);
+}
+$('cInput').addEventListener('focus', () => { loadCountries().then(fillCountryList); });
+$('cInput').addEventListener('change', e => goCountry(e.target.value));
+$('cInput').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { goCountry(e.target.value); e.target.blur(); } });
+['pointerdown', 'mousedown', 'touchstart'].forEach(ev => $('cSearch').addEventListener(ev, e => e.stopPropagation()));
 function highlightCountry(name) {
   if (pickLayer) { try { gmap.removeLayer(pickLayer); } catch (e) {} pickLayer = null; }
   const c = name && countries && countries.find(x => x.name === name);
