@@ -443,7 +443,7 @@ input[type=range]{width:100%;accent-color:var(--acc1);height:2rem}
 .seg button{flex:1;background:transparent;color:var(--muted);box-shadow:none;min-height:2.4rem}
 .seg button.on{background:linear-gradient(135deg,var(--acc1),var(--acc2));color:#fff;box-shadow:0 .3rem 1rem rgba(var(--glow),.4)}
 .check{display:flex!important;justify-content:flex-start!important;gap:.7rem;align-items:center;cursor:pointer}
-.check input{width:1.25rem;height:1.25rem;accent-color:var(--acc1)}
+.check input{accent-color:var(--acc1)}   /* size comes from the switch rule above; this line used to shrink it to a dot */
 .presets{display:flex;gap:.4rem;flex-wrap:wrap}.presets button{padding:.35rem .8rem;min-height:2.2rem;font-size:.85rem}
 
 /* Result */
