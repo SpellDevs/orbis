@@ -202,6 +202,9 @@ a{color:var(--acc2)}
 #avBtn{display:flex;align-items:center;padding:.3rem .5rem;min-height:2.4rem}
 #avBtn .av{margin:0;width:1.7em;height:1.7em}
 .avPick{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0 .6rem}
+.avBig{width:3.2rem;height:3.2rem;margin:0}
+.avUp{display:inline-flex;align-items:center;cursor:pointer;position:relative}
+.avUp input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .av-choice{width:2.1rem;height:2.1rem;min-height:0;padding:0;margin:0;border-radius:50%;border:2px solid transparent;background:radial-gradient(circle at 35% 30%,#fff9,var(--av) 62%);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .av-choice.on{border-color:var(--ink);box-shadow:0 0 0 3px rgba(var(--glow),.35)}
 .hudLvl{display:flex;align-items:center;gap:.5rem;font-size:.85rem;white-space:nowrap}
@@ -677,7 +680,7 @@ button,.leaflet-container{touch-action:manipulation}
       <div id="acctIn" class="hidden">
         <p id="acctWho" class="credit"></p>
         <span class="lbl">Profilbild</span>
-        <div id="avPick" class="avPick"></div>
+        <div class="avPick"><i class="av avBig" id="avPrev"></i><label class="ghost avUp"><input id="avFile" type="file" accept="image/*">Bild hochladen</label><button id="avClear" class="ghost" type="button">Entfernen</button></div>
         <div class="row"><button id="acctLogout" class="ghost" type="button" data-i18n="acctLogout">Abmelden</button></div>
       </div>
       <small id="acctMsg"></small>
@@ -1578,7 +1581,7 @@ function hud() {
   $('hudScore').textContent = fmtNum(total);
   // XP and level stay visible all the time (menu and game)
   const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
-  $('avDot').style.setProperty('--av', AVATARS[(Ach.data.avatar || 0) % AVATARS.length]);
+  applyAvatar($('avDot'), Ach.data.avatarImg, Ach.data.avatar);
   $('hudLvl').textContent = 'Lv ' + L + ' · ' + (xp - cur) + '/' + (nxt - cur) + ' XP';
   $('hudLvlBar').style.width = Math.max(0, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
 }
@@ -2178,29 +2181,33 @@ function newGame(m) {
 // Local for now (this computer). In the Steam build, submit() and top() call the Steam leaderboards instead.
 // Profile picture: a colour disc. Tap the disc in the top bar to take the next one.
 const AVATARS = ['#38bdf8', '#f97316', '#22c55e', '#a855f7', '#eab308', '#ef4444', '#14b8a6', '#ec4899'];
-// picker in Settings → Konto: 8 colour discs
-function markAvatarChoice() { document.querySelectorAll('#avPick .av-choice').forEach((b, i) => b.classList.toggle('on', i === (Ach.data.avatar || 0))); }
-{
-  const box = $('avPick');
-  AVATARS.forEach((c, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'av-choice'; b.style.setProperty('--av', c); b.title = 'Profilbild ' + (i + 1);
-    b.onclick = () => { Ach.data.avatar = i; Ach.save(); markAvatarChoice(); hud(); buzz(6); if (typeof acctPush === 'function') acctPush(); };
-    box.appendChild(b);
-  });
-  markAvatarChoice();
+// profile picture: your own picture, cut to a small square; without one a coloured disc is shown
+function applyAvatar(el, img, i) {
+  if (img) { el.style.backgroundImage = 'url(' + img + ')'; el.style.backgroundSize = 'cover'; el.style.backgroundColor = 'transparent'; }
+  else { el.style.backgroundImage = ''; el.style.setProperty('--av', AVATARS[(i || 0) % AVATARS.length]); }
 }
-$('avBtn').onclick = () => {
-  Ach.data.avatar = ((Ach.data.avatar || 0) + 1) % AVATARS.length; Ach.save();
-  if (typeof acctPush === 'function') acctPush();
-  markAvatarChoice(); hud(); buzz(6);
+function markAvatarChoice() { applyAvatar($('avPrev'), Ach.data.avatarImg, Ach.data.avatar); }
+$('avFile').onchange = e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const c = document.createElement('canvas'); c.width = c.height = 96;
+    const k = Math.max(96 / im.width, 96 / im.height), w = im.width * k, h = im.height * k;
+    c.getContext('2d').drawImage(im, (96 - w) / 2, (96 - h) / 2, w, h);
+    Ach.data.avatarImg = c.toDataURL('image/jpeg', 0.75); Ach.save(); URL.revokeObjectURL(url);
+    markAvatarChoice(); hud(); if (typeof acctPush === 'function') acctPush(); buzz(6);
+  };
+  im.src = url; e.target.value = '';
 };
+$('avClear').onclick = () => { Ach.data.avatarImg = ''; Ach.save(); markAvatarChoice(); hud(); if (typeof acctPush === 'function') acctPush(); };
+$('avBtn').onclick = () => { openSettings(); setTimeout(() => $('accountSet').scrollIntoView({ block: 'center', behavior: 'smooth' }), 120); };
 const Board = {
   key: 'pinfall_scores',
   load() { try { return JSON.parse(localStorage.getItem(this.key) || '{}'); } catch (e) { return {}; } },
   top(m) { return this.load()[m] || []; },
   best(m) { const l = this.top(m); return l.length ? l[0].score : 0; },
   submit(m, name, score) {
-    const d = this.load(), entry = { name, score, date: Date.now(), region: settings.region, av: Ach.data.avatar || 0, lvl: XP.levelOf(Ach.data.xp) };
+    const d = this.load(), entry = { name, score, date: Date.now(), region: settings.region, av: Ach.data.avatar || 0, img: Ach.data.avatarImg || '', lvl: XP.levelOf(Ach.data.xp) };
     const asc = m === 'time';                                  // times: the fastest first
     const l = (d[m] || []).concat([entry]).sort((a, b) => asc ? (a.score - b.score || a.date - b.date) : (b.score - a.score || a.date - b.date)).slice(0, 10);
     d[m] = l;
@@ -2226,7 +2233,7 @@ function renderBoard(m, highlight) {
       const td = document.createElement('td'); td.textContent = v; if (k >= 2) td.className = 'n';
       if (k === 1) {   // name, with the player's avatar and level
         td.textContent = '';
-        const av = document.createElement('i'); av.className = 'av'; av.style.setProperty('--av', AVATARS[(e.av || 0) % AVATARS.length]);
+        const av = document.createElement('i'); av.className = 'av'; applyAvatar(av, e.img, e.av);
         td.appendChild(av); td.appendChild(document.createTextNode(v));
         if (e.lvl) { const lv = document.createElement('small'); lv.textContent = ' Lv ' + e.lvl; lv.style.color = 'var(--muted)'; td.appendChild(lv); }
       }
@@ -2620,16 +2627,16 @@ function acctShow() {
 // the higher XP of this device and the saved one wins, then the saved value is updated
 async function acctSync() {
   if (!sb || !sbUser) return;
-  const { data, error } = await sb.from('profiles').select('xp, avatar').eq('id', sbUser.id).maybeSingle();
+  const { data, error } = await sb.from('profiles').select('xp, avatar, avatar_img').eq('id', sbUser.id).maybeSingle();
   if (error) { acctMsg(t('acctErrLoad', { m: error.message })); return; }
   const remote = data ? data.xp : 0;
   if (remote > Ach.data.xp) { Ach.data.xp = remote; Ach.save(); }
-  if (data && typeof data.avatar === 'number') { Ach.data.avatar = data.avatar; Ach.save(); hud(); markAvatarChoice(); }
+  if (data && typeof data.avatar === 'number') { Ach.data.avatar = data.avatar; Ach.data.avatarImg = data.avatar_img || ''; Ach.save(); hud(); markAvatarChoice(); }
   await acctPush();
 }
 async function acctPush() {
   if (!sb || !sbUser) return;
-  const { error } = await sb.from('profiles').upsert({ id: sbUser.id, name: settings.playerName || '', xp: Ach.data.xp, avatar: Ach.data.avatar || 0, updated_at: new Date().toISOString() });
+  const { error } = await sb.from('profiles').upsert({ id: sbUser.id, name: settings.playerName || '', xp: Ach.data.xp, avatar: Ach.data.avatar || 0, avatar_img: Ach.data.avatarImg || '', updated_at: new Date().toISOString() });
   if (error) acctMsg(t('acctErrSave', { m: error.message }));
 }
 async function acctLoad() {
