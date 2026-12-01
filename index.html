@@ -1676,6 +1676,8 @@ async function loadViewer(spot) {
     } else {
       await viewer.moveTo(spot.id);
     }
+    // every round starts with the camera zoomed out; you can zoom in during the round
+    try { await viewer.setZoom(0); dbg('viewer zoom reset to 0'); } catch (e) { dbg('viewer zoom reset failed: ' + e.message); }
 }
 
 function submitGuess(forced) {
