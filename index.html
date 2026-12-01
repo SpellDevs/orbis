@@ -966,11 +966,12 @@ $('langIn').onchange = e => { settings.lang = e.target.value; applySettings(); h
 
 // ---------- Settings ----------
 const smallScreen = Math.min(innerWidth, innerHeight) < 560;
-const settings = { scale: smallScreen ? 100 : 125, theme: 'dark', pano: true, sound: true, lang: 'auto', sens: 1, invertY: false, playerName: '', accent: 'ocean', region: 'world', haptics: true, mapSize: 'm', mapLock: false, v: 3 };
+const settings = { scale: smallScreen ? 110 : 150, theme: 'dark', pano: true, sound: true, lang: 'auto', sens: 1, invertY: false, playerName: '', accent: 'ocean', region: 'world', haptics: true, mapSize: 'm', mapLock: false, v: 4 };
 try {
   const saved = JSON.parse(localStorage.getItem('pinfall_settings') || localStorage.getItem('irgendwo_settings') || '{}');   // old name from the prototype is taken over
   if (!saved.v || saved.v < 2) delete saved.scale;          // old saves get the new, larger default size
-  if (!saved.v || saved.v < 3) delete saved.depth;          // real depth is off by default now
+  if (!saved.v || saved.v < 3) delete saved.depth;
+  if (!saved.v || saved.v < 4) delete saved.scale;          // new default size: Extra large on computers, 110 % on phones          // real depth is off by default now
   saved.v = 3;
   Object.assign(settings, saved);
 } catch (e) {}
