@@ -1893,7 +1893,7 @@ function applyRegionMap() {
 function resetGuessMapView() {
   const b = applyRegionMap();
   const fit = () => {
-    if (!b) { gmap.setView([25, 0], 1, { animate: false, reset: true }); return; }
+    if (!b) { gmap.setMinZoom(2); gmap.setView([20, 0], 2, { animate: false, reset: true }); return; }   // zoom 2: no grey corners at the edges of the world
     gmap.setMaxBounds(null); gmap.setMinZoom(1);
     gmap.fitBounds(b, { animate: false, padding: [28, 28], reset: true });
     gmap.setMinZoom(Math.max(1, Math.floor(gmap.getZoom())));
