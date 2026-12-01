@@ -935,6 +935,7 @@ async function ofmStyle(theme) {
 }
 // ---------- Maps ----------
 const gmap = L.map('guessMap', { worldCopyJump: true, minZoom: 1 }).setView([25, 0], 1);
+window.__gmap = gmap;
 const rmap = L.map('resMap', { worldCopyJump: true }).setView([25, 0], 1);
 const gTiles = L.layerGroup().addTo(gmap), rTiles = L.layerGroup().addTo(rmap);
 const rLayer = L.layerGroup().addTo(rmap);
@@ -1537,18 +1538,21 @@ function resetGuessMapView() {
   const b = applyRegionMap();
   const fit = () => {
     gmap.invalidateSize({ animate: false });
-    if (!b) { gmap.setView([25, 0], 1, { animate: false }); return; }
+    if (!b) { gmap.setView([25, 0], 1, { animate: false, reset: true }); return; }
     gmap.setMinZoom(1); gmap.setMaxBounds(null);
-    gmap.fitBounds(b, { animate: false, padding: [4, 4] });
+    gmap.fitBounds(b, { animate: false, padding: [4, 4], reset: true });
     gmap.setMinZoom(Math.max(1, Math.floor(gmap.getZoom())));
     gmap.setMaxBounds(b.pad(0.15));
   };
-  const safeFit = () => { try { fit(); } catch (e) {} };
-  try { gmap.stop(); } catch (e) {}
+  const safeFit = () => { try { fit(); console.log('[orbis] start view, zoom now', gmap.getZoom(), 'box', $('guessBox').className); } catch (e) { console.log('[orbis] reset error', e.message); } };
+  try { gmap.stop(); gmap._stop && gmap._stop(); } catch (e) {}
   safeFit();
   // the box may still be resizing (CSS transition) – settle once more afterwards
-  setTimeout(safeFit, 350);
+  // the box is hidden under the result screen or still animating: settle again once it has its final size
+  [100, 350, 800].forEach(ms => setTimeout(safeFit, ms));
 }
+// whenever the guess box finishes resizing, make sure the start view is still the one we set for this round
+$('guessBox').addEventListener('transitionend', e => { if (e.target.id === 'guessBox' && !guess && !busy) resetGuessMapView(); });
 function backToStart(msg) {
   $('hints').classList.add('hidden'); $('hintBtn').classList.add('hidden');
   stopBlitzClock(); stopRoundClock(); setMovement(true); mode = 'classic'; $('timer').classList.add('hidden'); $('skipBtn').classList.remove('hidden');
