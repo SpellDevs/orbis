@@ -538,6 +538,24 @@ button,.leaflet-container{touch-action:manipulation}
   .mode{min-height:4.4rem;padding:.8rem 1rem}
 }
 @media(max-width:420px){.pill b{display:none}#homeBtn{display:none}}
+/* Phone menu: the modes come first, the rest is compact, every target is at least ~44px */
+@media(max-width:760px){
+  .menuCard{padding:.9rem;gap:.8rem;max-height:calc(100dvh - 1rem)}
+  .menuSide{gap:.55rem}
+  .menuSide .brand{margin:0}
+  .menuSide .tagline,.menuSide .keys{display:none}
+  .regionLbl{display:none}
+  #regionSeg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -.9rem;padding:0 .9rem .15rem}
+  #regionSeg::-webkit-scrollbar{display:none}
+  #regionSeg button{flex:none}
+  .chips button{min-height:2.5rem;font-size:.9rem}
+  .menuMain{gap:.7rem}
+  .modes{gap:.55rem}
+  .modes .mode{min-height:5.2rem}
+  .toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;padding-top:.7rem}
+  .toolbar .tool{min-height:2.75rem;justify-content:center;font-size:.85rem}
+  #testBtn{display:none}
+}
 </style>
 </head>
 <body>
