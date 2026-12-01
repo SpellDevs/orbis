@@ -2318,7 +2318,7 @@ async function loadGlobal(m, highlight) {
   const { data, error } = await sb.from('scores').select('name, score, created_at, avatar_img, lvl').eq('mode', m).order('score', { ascending: m === 'time' }).order('created_at', { ascending: true }).limit(10);
   if (error) { dbg('leaderboard: ' + error.message); globalErr[m] = error.message; globalCache[m] = []; }
   else { delete globalErr[m]; globalCache[m] = (data || []).map(r => ({ name: r.name, score: r.score, date: Date.parse(r.created_at), img: r.avatar_img, lvl: r.lvl })); }
-  if (boardMode === m && boardScope === 'all' && isOpen('board')) { renderBoard(m, highlight); loadMyRank(m); }
+  if (boardMode === m && boardScope === 'all' && isOpen('board')) renderBoard(m, highlight, false);
 }
 // your own place in this mode (counted over all entries, shown when you are signed in)
 async function loadMyRank(m) {
@@ -2353,15 +2353,16 @@ function flushGame(name) {
   p.entries.forEach(e => globalSubmit(e.m, n, e.score, !name));
 }
 window.addEventListener('pagehide', () => flushGame());
-function renderBoard(m, highlight) {
+function renderBoard(m, highlight, refresh = true) {
   boardMode = m;
   document.querySelectorAll('[data-board]').forEach(b => b.classList.toggle('on', b.dataset.board === m));
   const body = $('boardRows');
   document.querySelectorAll('[data-scope]').forEach(b => b.classList.toggle('on', b.dataset.scope === boardScope));
   const online = boardScope === 'all' && !!sb;
-  if (online) loadGlobal(m, highlight);
+  // refresh only when the player asks for the list; loadGlobal itself redraws without asking again (that loop made the list flicker)
+  if (online && refresh) loadGlobal(m, highlight);
   const list = online ? (globalCache[m] || []) : Board.top(m);
-  if (online) loadMyRank(m); else $('myRank').textContent = '';
+  if (online && refresh) loadMyRank(m); else if (!online) $('myRank').textContent = '';
   body.textContent = '';
   if (!list.length) {
     const tr = document.createElement('tr'), td = document.createElement('td');
