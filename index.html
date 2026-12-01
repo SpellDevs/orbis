@@ -10,7 +10,6 @@
 <link rel="stylesheet" href="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
-:root[data-accent=crimson] body:has(#loading:not(.hidden)) #globe{display:none}   /* Red Ops: plain dark background while a location loads */
 /* Red Ops: mode tiles as raised red 3D blocks, each mode in its own red */
 :root[data-accent=crimson] .mode{background:linear-gradient(165deg,var(--shade,#c81410) 0%,rgba(0,0,0,.4) 130%)!important;border:1px solid rgba(255,70,60,.35)!important;color:#ffe9e6!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -5px 0 rgba(0,0,0,.4),0 .45rem 0 #2a0000,0 .9rem 1.4rem rgba(0,0,0,.55)!important;transform:translateY(0);transition:transform .14s,box-shadow .14s,filter .14s}
 :root[data-accent=crimson] .mode:hover{transform:translateY(-3px);filter:brightness(1.12);box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -5px 0 rgba(0,0,0,.4),0 .7rem 0 #2a0000,0 1.2rem 1.8rem rgba(0,0,0,.6)!important}
@@ -1261,6 +1260,33 @@ function drawGlobe(g, cx, cy, r, rot, tilt, lw) {
   const rings = globeData();
   if (rings) { g.lineWidth = lw; g.beginPath(); rings.forEach(rg => line(rg.map(([lo, la]) => P(lo, la)))); g.stroke(); }
 }
+// Red Ops globe: one red sphere with latitude and longitude lines, turning slowly
+function drawRedGlobe(g, cx, cy, R, rot, tilt, lw, light) {
+  const D = Math.PI / 180, ct = Math.cos(tilt), st = Math.sin(tilt);
+  const P = (lon, lat) => {
+    const l = (lon + rot) * D, p = lat * D, x = Math.cos(p) * Math.sin(l), y = Math.sin(p), z = Math.cos(p) * Math.cos(l);
+    return [cx + R * x, cy - R * (y * ct - z * st), y * st + z * ct];
+  };
+  const line = pts => {
+    let pen = false;
+    for (const q of pts) { if (q[2] > 0) { pen ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); pen = true; } else pen = false; }
+  };
+  // the sphere itself: light from the upper left, dark towards the edge
+  const sh = g.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+  if (light) { sh.addColorStop(0, '#ff7a6a'); sh.addColorStop(0.6, '#c40000'); sh.addColorStop(1, '#6a0000'); }
+  else { sh.addColorStop(0, '#ff4a3a'); sh.addColorStop(0.6, '#8a0606'); sh.addColorStop(1, '#2a0000'); }
+  g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.fillStyle = sh; g.fill();
+  // the lines
+  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.clip();
+  g.strokeStyle = light ? 'rgba(40,0,0,.55)' : 'rgba(255,200,190,.5)';
+  g.lineWidth = lw * 0.8; g.beginPath();
+  for (let lon = -180; lon < 180; lon += 20) { const pts = []; for (let lat = -90; lat <= 90; lat += 4) pts.push(P(lon, lat)); line(pts); }
+  for (let lat = -80; lat <= 80; lat += 20) { const pts = []; for (let lon = -180; lon <= 180; lon += 4) pts.push(P(lon, lat)); line(pts); }
+  g.stroke(); g.restore();
+  // rim
+  g.strokeStyle = light ? '#3a0000' : '#ff2a2a'; g.lineWidth = lw * 1.5;
+  g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.stroke();
+}
 function renderGlobes(t) {
   globeRaf = 0;
   if (settings.accent !== 'crimson') return;
@@ -1274,16 +1300,7 @@ function renderGlobes(t) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     const m = Math.min(w, h), cx = w / 2, cy = h / 2, R = m * 0.47;
-    if (!grain) grain = grainPattern(g, light);
-    g.save();
-    g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI);
-    g.fillStyle = light ? '#b80000' : '#1e0000'; g.fill();
-    g.fillStyle = grain; g.fill();
-    g.clip();
-    g.strokeStyle = light ? '#4a0000' : '#ff1a1a';
-    drawGlobe(g, cx, cy - m * 0.1, m * 0.17, globeRot, 0.45, Math.max(1, m / 500));
-    drawGlobe(g, cx, cy + m * 0.62, m * 0.42, globeRot * 0.6 + 140, -0.35, Math.max(1.3, m / 360));
-    g.restore();
+    drawRedGlobe(g, cx, cy, m * 0.42, globeRot, 0.4, Math.max(1, m / 420), light);
   }
   globeRaf = setTimeout(() => requestAnimationFrame(renderGlobes), visible ? 40 : 500);   // ~25 fps, slower when hidden
 }
