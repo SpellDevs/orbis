@@ -10,6 +10,18 @@
 <link rel="stylesheet" href="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
+/* Login fields (start screen and Settings → Konto) */
+#gate .card{width:min(26rem,calc(100vw - 2rem));padding:1.4rem 1.4rem 1.2rem;display:flex;flex-direction:column;gap:.35rem;text-align:center}
+#gate h2{margin:0 0 .1rem}
+#gate .credit{margin:0 0 .5rem}
+#gate input,#accountSet input{display:block;width:100%;box-sizing:border-box;margin:.3rem 0;padding:.7rem .95rem;border-radius:.8rem;border:1px solid var(--stroke);background:var(--field);color:var(--ink);font:inherit;font-size:1rem;outline:none;transition:border-color .15s,box-shadow .15s}
+#gate input::placeholder,#accountSet input::placeholder{color:var(--muted);opacity:.8}
+#gate input:focus,#accountSet input:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(var(--glow),.25)}
+#gate .row,#accountSet .row{display:flex;gap:.5rem;margin-top:.45rem}
+#gate .row button,#accountSet .row button{flex:1;margin:0}
+#gate small,#accountSet small{display:block;min-height:1.2em;margin-top:.35rem;text-align:center;color:var(--bad)}
+#accountSet{display:flex;flex-direction:column;align-items:stretch;gap:.1rem}
+#accountSet .lbl{margin-bottom:.2rem}
 /* Blue glass UI. All sizes in rem: the "UI size" setting only changes the font size of <html>. */
 :root{
   --bg:#040c1d;--ink:#eaf3ff;--muted:#9db6d8;
