@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1020">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Orbis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Black+Ops+One&family=Rajdhani:wght@500;600;700&family=UnifrakturMaguntia&family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;800&family=Fraunces:wght@400;600;800&family=Inter:wght@400;600;800&family=Lora:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Exo+2:wght@400;600;800&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -785,6 +788,40 @@ html.calm .mode .ci,html.calm .ci *{animation:none!important}
 .setFoot{position:sticky;bottom:0;z-index:5;padding:.8rem 0 1rem;background:linear-gradient(transparent,var(--bg) 40%)}
 .setFoot button{width:100%}
 @media (min-width:700px){.setSec{padding:.4rem 1.4rem 1rem}}
+
+/* ---- phone hardening ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-touch-callout:none}
+input,textarea,select{font-size:max(16px,1rem);-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:manipulation}
+a,button,label,select,.mode,.tool,.chips button,.seg button,.leaflet-container{touch-action:manipulation}
+.card,#profile .card,#settings .card,.menuCard,#hints{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.overlay .card{margin-top:env(safe-area-inset-top);margin-bottom:env(safe-area-inset-bottom)}
+#settings .card{margin:0}
+#settings .setHead{padding-top:calc(1rem + env(safe-area-inset-top))}
+#settings .setNav{top:calc(3.9rem + env(safe-area-inset-top))}
+#settings .setFoot{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
+#hud{padding-left:max(.6rem,env(safe-area-inset-left));padding-right:max(.6rem,env(safe-area-inset-right));padding-top:env(safe-area-inset-top)}
+@media (pointer:coarse){
+  button,.tool,select,.chips button,.seg button,.frRow button,.swatches button,.presets button,#hud button,#avBtn,#voteUp,#voteDown,.pwToggle{min-height:44px}
+  .frRow button{min-width:44px;padding:.4rem .8rem;font-size:.85rem}
+  .check{min-height:44px;display:flex;align-items:center}
+  input[type=range]{height:2.75rem}
+  .setHead .setX{min-height:44px;min-width:44px}
+}
+@media (max-height:480px) and (orientation:landscape){
+  .card{padding:.9rem 1.2rem;max-height:calc(100dvh - .6rem)}
+  .menuCard{padding:.8rem;gap:.8rem;max-height:calc(100dvh - .6rem)}
+  .mode{padding:.6rem .8rem}.mode small{display:none}
+  .overlay{align-items:flex-start}
+  #settings .setHead{padding-top:calc(.4rem + env(safe-area-inset-top))}
+}
+@media (max-width:359px){
+  .card{padding:1rem}
+  button{padding:.65rem 1rem}
+}
+
+@media (max-width:600px){.chips{flex-wrap:wrap;overflow:visible}.chips button{flex:1 1 auto}}
+@media (pointer:coarse){#boardSeg button,#profSeg button,.regions button,.mpModeSeg button,#scopeSeg button{min-height:44px}#profAcct{min-width:44px;min-height:44px;padding:.4rem .6rem}}
 </style>
 </head>
 <body>
@@ -2534,6 +2571,34 @@ new MutationObserver(applyModeEmoji).observe(document.documentElement, { attribu
   const dbg = $('dbgBox'); if (dbg) { const last = $('sec_secMore'); last.appendChild(dbg); }
   const closeRow = $('setClose').parentNode; closeRow.classList.add('setFoot');
   if (typeof applyLang === 'function') applyLang();
+}
+
+// ---- phone hardening (JS) ----
+{
+  // touch screens have no hover: drop :hover rules so nothing stays highlighted after a tap
+  try {
+    if (matchMedia('(hover: none)').matches) {
+      const strip = (list) => { for (let i = list.length - 1; i >= 0; i--) { const r = list[i]; if (r.cssRules && !r.selectorText) strip(r.cssRules); else if (r.selectorText && r.selectorText.includes(':hover')) { const keep = r.selectorText.split(',').filter(x => !x.includes(':hover')); if (keep.length) r.selectorText = keep.join(','); else list.deleteRule ? list.deleteRule(i) : r.parentStyleSheet.deleteRule(i); } } };
+      [...document.styleSheets].forEach(sh => { try { if (!sh.href) strip(sh.cssRules); } catch (e) {} });
+    }
+  } catch (e) {}
+  // the keyboard must never hide the field you are typing in
+  document.addEventListener('focusin', e => { const el = e.target; if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'range' && el.type !== 'checkbox') setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 320); });
+  // keep the screen awake while a game is on
+  let wl = null;
+  const wake = async () => {
+    try {
+      if (!('wakeLock' in navigator)) return;
+      const inGame = typeof round !== 'undefined' && round > 0 && !isOpen('start') && !document.hidden;
+      if (inGame && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
+      else if (!inGame && wl) { await wl.release(); wl = null; }
+    } catch (e) { wl = null; }
+  };
+  setInterval(wake, 4000); document.addEventListener('visibilitychange', wake);
+  // errors on a phone are invisible: write them to the debug log in the settings
+  window.addEventListener('error', e => { try { dbg('error: ' + (e.message || e) + (e.lineno ? ' @' + e.lineno : '')); } catch (x) {} });
+  window.addEventListener('unhandledrejection', e => { try { dbg('promise: ' + ((e.reason && e.reason.message) || e.reason)); } catch (x) {} });
+  const ng = document.getElementById('ngIn'); if (ng) ng.setAttribute('enterkeyhint', 'done');
 }
 $('mpCode').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
 async function mpFriends() {
