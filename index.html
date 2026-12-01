@@ -1171,8 +1171,10 @@ const TIPS = ['tip1', 'tip2', 'tip3', 'tip4', 'tip5', 'tut3b'];
 function showTip() { const el = $('loadTip'); if (el) el.textContent = t(TIPS[Math.floor(Math.random() * TIPS.length)]); }
 // Short vibrations on phones (Android; iPhones ignore it)
 let pulseEl = null, pulseT = 0;
+// on phones the feedback is always on; the switch in Settings is for computers
+const PHONE = matchMedia('(pointer:coarse)').matches;
 function buzz(pattern) {
-  if (!settings.haptics) return;
+  if (!settings.haptics && !PHONE) return;
   // the same feedback on every device: a short tone and a light pulse of the screen; phones that can vibrate also vibrate
   if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
   const long = (Array.isArray(pattern) ? pattern.reduce((a, b) => a + b, 0) : pattern) > 60;
@@ -1472,7 +1474,7 @@ function applySettings() {
   $('panoIn').checked = settings.pano;
   $('soundIn').checked = settings.sound;
   $('hapticsIn').checked = settings.haptics;
-  $('hapticsSet').classList.toggle('hidden', !('vibrate' in navigator));
+  $('hapticsSet').classList.toggle('hidden', PHONE || !('vibrate' in navigator));
   $('sensIn').value = settings.sens; $('sensVal').textContent = Number(settings.sens).toFixed(1) + '×';
   $('invIn').checked = settings.invertY;
   document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('on', b.dataset.themeBtn === settings.theme));
