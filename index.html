@@ -606,6 +606,9 @@ button,.leaflet-container{touch-action:manipulation}
     <details class="dbg" id="dbgBox">
       <summary>Debug log (Karte)</summary>
       <pre id="dbgLog" style="max-height:16rem;overflow:auto;font-size:.72rem;white-space:pre-wrap;text-align:left;background:rgba(0,0,0,.25);padding:.5rem;border-radius:.5rem">(leer)</pre>
+      <div class="row"><button id="likedExport" class="ghost" type="button">👍-Liste als Datei</button><button id="fbSave" class="ghost" type="button">Feedback als Datei</button></div>
+      <textarea id="fbText" rows="3" placeholder="Feedback, Fehler, Ideen …" style="width:100%;margin-top:.4rem;border-radius:.5rem;padding:.4rem;font:inherit"></textarea>
+      <div class="row"><button id="fbAdd" class="ghost" type="button">Feedback speichern</button></div>
       <div class="row"><button id="dbgCopy" class="ghost" type="button">Kopieren</button><button id="dbgClear" class="ghost" type="button">Leeren</button><button id="dbgVotes" class="ghost" type="button">Bewertungen kopieren</button></div>
     </details>
     <div class="row"><button id="setClose" data-i18n="done">Done</button></div>
@@ -1319,6 +1322,27 @@ function vote(v) {
 }
 $('voteUp').onclick = () => vote(1);
 $('voteDown').onclick = () => vote(-1);
+function downloadText(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
+  a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+// the 👍 list in the format the game reads (BUNDLED_GOOD), ready to send to Felix
+$('likedExport').onclick = () => {
+  const list = Object.entries(Votes.load()).filter(([, v]) => v.v === 1).map(([id, v]) => ({ id, lat: v.lat, lng: v.lng, country: v.country || '', region: v.region || '' }));
+  downloadText('orbis_gute_orte.json', JSON.stringify(list, null, 1), 'application/json');
+  dbg('liked list exported: ' + list.length + ' spots');
+};
+// feedback: saved on this computer, and as a file you can send
+const FB_KEY = 'orbis_feedback';
+const fbLoad = () => { try { return JSON.parse(localStorage.getItem(FB_KEY) || '[]'); } catch (e) { return []; } };
+$('fbAdd').onclick = () => {
+  const text = ($('fbText').value || '').trim(); if (!text) return;
+  const all = fbLoad(); all.push({ t: new Date().toISOString(), text, lang, mode, region: settings.region });
+  try { localStorage.setItem(FB_KEY, JSON.stringify(all)); } catch (e) {}
+  $('fbText').value = ''; dbg('feedback saved (' + all.length + ' in total)');
+};
+$('fbSave').onclick = () => downloadText('orbis_feedback.json', JSON.stringify(fbLoad(), null, 1), 'application/json');
 $('dbgCopy').onclick = () => { try { navigator.clipboard.writeText(dbgLines.join('\n')); } catch (e) {} };
 $('dbgVotes').onclick = () => { try { navigator.clipboard.writeText(JSON.stringify(Votes.load(), null, 1)); dbg('votes copied'); } catch (e) {} };
 $('dbgClear').onclick = () => { dbgLines.length = 0; $('dbgLog').textContent = '(leer)'; };
@@ -1414,6 +1438,21 @@ async function api(params) {
 const POOL_KEY = 'pinfall_pool_v3', POOL_MAX = 600;   // v3: only level, high-resolution images
 let pool = [];
 try { pool = JSON.parse(localStorage.getItem(POOL_KEY) || '[]').filter(x => x && x.id); } catch (e) {}
+// Locations that players liked (👍). Shipped with the game: the list below is filled from the lists Felix collects.
+const BUNDLED_GOOD = [
+  // { id: '123456789', lat: 48.1, lng: 11.5, pano: true, user: '', captured: 0 }
+];
+// liked spots come back: the bundled ones and the ones you liked yourself, never the 👎 ones
+function addLikedSpots() {
+  const have = new Set(pool.map(x => String(x.id)));
+  const mine = Object.entries(Votes.load()).filter(([, v]) => v.v === 1).map(([id, v]) => ({ id, lat: v.lat, lng: v.lng, pano: true, user: '', captured: 0 }));
+  for (const x of BUNDLED_GOOD.concat(mine)) {
+    const id = String(x.id);
+    if (have.has(id) || Votes.get(id) === -1) continue;
+    pool.push(x); have.add(id);
+  }
+  savePool();
+}
 const savePool = () => { try { localStorage.setItem(POOL_KEY, JSON.stringify(pool.slice(-POOL_MAX))); } catch (e) {} };
 function addToPool(items) {
   const have = new Set(pool.map(x => x.id));
@@ -1429,7 +1468,9 @@ function addToPool(items) {
   if (pool.length > POOL_MAX) pool = pool.slice(-POOL_MAX);
   savePool();
 }
+let likedAdded = false;
 function takeFromPool() {
+  if (!likedAdded) { likedAdded = true; try { addLikedSpots(); } catch (e) {} }
   const idx = [];
   pool.forEach((x, i) => { if ((!settings.pano || x.pano) && inRegion(x.lat, x.lng) && isFresh(x)) idx.push(i); });
   if (!idx.length) return null;
