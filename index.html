@@ -760,6 +760,15 @@ html.calm #confetti,html.calm #globe,html.calm #pulse{display:none!important}
 @keyframes emSpin{to{transform:rotate(360deg)}}
 html.calm .mode .ci,html.calm .ci *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.mode .ci,.ci *{animation:none!important}}
+
+/* webcore light: ghost buttons and tiles were dark green on dark green */
+:root[data-accent=webcore][data-theme=light] button.ghost,:root[data-accent=webcore][data-theme=light] .tool{background:#fff;color:#103a10;border-color:#17a417}
+:root[data-accent=webcore][data-theme=light] button.ghost:hover,:root[data-accent=webcore][data-theme=light] .tool:hover{background:#e4ffd9;color:#0a2a0a}
+:root[data-accent=webcore][data-theme=light] .swatches button,:root[data-accent=webcore][data-theme=light] .presets button,:root[data-accent=webcore][data-theme=light] .sz,:root[data-accent=webcore][data-theme=light] #avBtn{background:#fff!important;color:#103a10!important;border-color:#17a417!important}
+:root[data-accent=webcore][data-theme=light] .swatches button.on,:root[data-accent=webcore][data-theme=light] .sz.on,:root[data-accent=webcore][data-theme=light] .presets button.on{background:#e4ffd9!important;border-color:#8a2ee0!important}
+:root[data-accent=webcore][data-theme=light] .seg button:not(.on){color:#6a3a9c!important}
+:root[data-accent=webcore][data-theme=light] .chips button:not(.on){color:#103a10}
+:root[data-accent=webcore][data-theme=light] button:disabled{color:#5a7a5a}
 </style>
 </head>
 <body>
