@@ -584,6 +584,13 @@ body:has(#gate:not(.hidden)) #guessBox,body:has(#settings:not(.hidden)) #guessBo
   #board .av{width:1.25em;height:1.25em;margin-right:.3em}
   #myRank{font-size:.85rem;margin:.6rem 0 0}
 }
+/* Phone, map folded: a small box in the bottom-right corner, so the street arrows in the middle stay usable */
+@media(max-width:700px){
+  #guessBox:not(.big){left:auto;right:.4rem;width:44vw;min-width:10.5rem;max-width:15rem}
+  #guessBox:not(.big) #guessMap{height:15vh}
+  #guessBox:not(.big) #guessRow button{min-height:2.5rem;font-size:.85rem;padding:.3rem .4rem}
+  #guessBox:not(.big) #guessRow{flex-direction:column}
+}
 </style>
 </head>
 <body>
