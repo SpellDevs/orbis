@@ -550,6 +550,7 @@ button,.leaflet-container{touch-action:manipulation}
         <button data-region-btn="asia" data-i18n="rAsia">Asia & Oceania</button>
         <button data-region-btn="africa" data-i18n="rAfrica">Africa</button>
       </div>
+      <div class="chips flags" id="flagSeg"><button type="button" data-flag="de">🇩🇪 Deutsch</button><button type="button" data-flag="en">🇬🇧 English</button></div>
       <div class="chips" id="nmpzSeg"><button id="nmpzBtn" type="button" data-i18n="nmpz">NMPZ: no move, no pan, no zoom</button></div>
       <div class="err" id="startErr"></div>
       <pre id="diag" class="credit"></pre>
@@ -626,15 +627,15 @@ button,.leaflet-container{touch-action:manipulation}
       <small data-i18n="hapticsHint">Short vibrations on your phone for pins, results and achievements.</small>
     </div>
     <div class="set" id="accountSet">
-      <span class="lbl">Konto</span>
+      <span class="lbl" data-i18n="account">Konto</span>
       <div id="acctOut">
-        <input id="acctMail" type="email" placeholder="E-Mail" autocomplete="email">
-        <input id="acctPass" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password">
-        <div class="row"><button id="acctLogin" class="ghost" type="button">Anmelden</button><button id="acctSignup" class="ghost" type="button">Registrieren</button></div>
+        <input id="acctMail" type="email" data-i18n-ph="phMail" placeholder="E-Mail" autocomplete="email">
+        <input id="acctPass" type="password" data-i18n-ph="phPass" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password">
+        <div class="row"><button id="acctLogin" class="ghost" type="button" data-i18n="acctLogin">Anmelden</button><button id="acctSignup" class="ghost" type="button" data-i18n="acctSignup">Registrieren</button></div>
       </div>
       <div id="acctIn" class="hidden">
         <p id="acctWho" class="credit"></p>
-        <div class="row"><button id="acctLogout" class="ghost" type="button">Abmelden</button></div>
+        <div class="row"><button id="acctLogout" class="ghost" type="button" data-i18n="acctLogout">Abmelden</button></div>
       </div>
       <small id="acctMsg"></small>
     </div>
@@ -750,12 +751,13 @@ button,.leaflet-container{touch-action:manipulation}
 </div>
 <div id="gate" class="overlay hidden">
   <div class="card glass" style="max-width:26rem">
-    <h2>Willkommen bei Orbis</h2>
-    <p class="credit">Melde dich an, damit dein Level auf allen Geräten bleibt. Oder spiel als Gast.</p>
-    <input id="gMail" type="email" placeholder="E-Mail" autocomplete="email">
-    <input id="gPass" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password">
-    <div class="row"><button id="gLogin" type="button">Anmelden</button><button id="gSignup" class="ghost" type="button">Registrieren</button></div>
-    <div class="row"><button id="gGuest" class="ghost" type="button">Als Gast spielen</button></div>
+    <h2 data-i18n="gateTitle">Willkommen bei Orbis</h2>
+    <p class="credit" data-i18n="gateText">Melde dich an, damit dein Level auf allen Geräten bleibt. Oder spiel als Gast.</p>
+    <div class="chips flags"><button type="button" data-flag="de">🇩🇪 Deutsch</button><button type="button" data-flag="en">🇬🇧 English</button></div>
+    <input id="gMail" type="email" data-i18n-ph="phMail" placeholder="E-Mail" autocomplete="email">
+    <input id="gPass" type="password" data-i18n-ph="phPass" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password">
+    <div class="row"><button id="gLogin" type="button" data-i18n="acctLogin">Anmelden</button><button id="gSignup" class="ghost" type="button" data-i18n="acctSignup">Registrieren</button></div>
+    <div class="row"><button id="gGuest" class="ghost" type="button" data-i18n="acctGuest">Als Gast spielen</button></div>
     <small id="gMsg"></small>
   </div>
 </div>
@@ -851,6 +853,7 @@ const I18N = {
     modeStreak: 'Streak', modeStreakDesc: 'Countries in a row · one mistake ends it', modeSpeed: 'Speed', modeSpeedDesc: '5 rounds · 20 seconds each', modeNoMove: 'No Move', modeNoMoveDesc: '5 rounds · look around, no walking', region: 'Region', rWorld: 'World', rEurope: 'Europe', rAmericas: 'Americas', rAsia: 'Asia & Oceania', rAfrica: 'Africa', streakOver: 'Streak over!', inARow: 'in a row', noGuess: 'Time’s up – no guess', accent: 'Color theme', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aOps: 'Covert Ops', aCrimson: 'Red Ops',
     a_level_5: 'Rising star', d_level_5: 'Reach level 5', a_level_10: 'Veteran', d_level_10: 'Reach level 10', a_level_20: 'Legend of Orbis', d_level_20: 'Reach level 20', lvlLine: 'Level {l} · {a} / {b} XP', xpGot: '+{n} XP',
     nmpz: 'NMPZ: no move, no pan, no zoom',
+    gateTitle: 'Welcome to Orbis', gateText: 'Log in so your level stays on all devices. Or play as a guest.', phMail: 'Email', phPass: 'Password (min. 6 characters)', account: 'Account', acctLogin: 'Log in', acctSignup: 'Sign up', acctLogout: 'Log out', acctGuest: 'Play as guest', acctWho: '{e} · Level {l} · {x} XP', acctErrNo: 'Account is not available right now.', acctErrInput: 'Enter email and a password (min. 6 characters).', acctErrConfirm: 'Please confirm the email we sent you first.', acctErrLoad: 'Loading failed: {m}', acctErrSave: 'Saving failed: {m}',
     tut1t: 'Welcome to Orbis', tut1b: 'You land somewhere in the world. Your job: figure out where.', tut2t: 'Look around', tut2b: 'Drag to turn, scroll to zoom. Use the arrows in the picture to walk down the street.', tut2bTouch: 'Swipe to turn, pinch to zoom. Tap the arrows in the picture to walk down the street.', tut3t: 'Hunt for clues', tut3b: 'Signs and languages, which side cars drive on, license plates, plants, road markings – everything helps.', tut4t: 'Drop your pin', tut4b: 'Open the map, place your pin and press Guess. The closer you are, the more points – up to 5,000.', tut5t: 'Pick a mode', tut5b: 'Classic for precision, Blitz and Streak for countries, Speed against the clock, No Move for pros.', tutSkip: 'Skip', tutBack: 'Back', tutNext: 'Next', tutGo: 'Let’s go!', howTo: 'How to play', showTutorial: 'Show tutorial again', achievements: 'Achievements', achUnlocked: 'Achievement unlocked', achOf: '{n} of {m} unlocked', haptics: 'Vibration', hapticsHint: 'Short vibrations on your phone for pins, results and achievements.', a_first_game: 'First steps', d_first_game: 'Finish your first game', a_regular: 'Regular', d_regular: 'Finish 10 games', a_explorer: 'Explorer', d_explorer: 'Play a game in every region', a_collector: 'Collector', d_collector: 'Guess 25 different countries right', a_pinpoint: 'Pinpoint', d_pinpoint: 'Guess within 1 km', a_bullseye: 'Bullseye', d_bullseye: 'Score 4,900+ points in one round', a_close_call: 'Close call', d_close_call: 'Guess within 100 km', a_right_country: 'Right country', d_right_country: 'Pin the right country in a 5-round game', a_globetrotter: 'Globetrotter', d_globetrotter: 'Score 20,000+ in a 5-round game', a_world_expert: 'World expert', d_world_expert: 'Score 24,000+ in a 5-round game', a_statue: 'Statue', d_statue: 'Score 15,000+ in No Move', a_quick_draw: 'Quick draw', d_quick_draw: 'Guess all 5 Speed rounds in time', a_lightning: 'Lightning', d_lightning: '10 countries in one Blitz', a_thunder: 'Thunderstorm', d_thunder: '20 countries in one Blitz', a_on_a_roll: 'On a roll', d_on_a_roll: 'Reach a streak of 5', a_unstoppable: 'Unstoppable', d_unstoppable: 'Reach a streak of 10',
     quit: 'Back to menu', quitHint: 'Ends the current game without saving it.', contHint: 'or press Space', tip1: 'Cars on the left? Think UK, Ireland, Japan, Australia, South Africa, India …', tip2: 'Check the sun: south of the equator it shines from the north.', tip3: 'Bollards, road lines and sign colors differ from country to country.', tip4: 'Unknown script? Cyrillic, Greek, Thai or Hebrew narrow it down fast.', tip5: 'Look at the domain on shop signs: .de, .fr, .br … it’s a free hint.',
     secretAch: 'Secret achievement', secretHint: 'Keep playing to find out', a_steady_hand: 'Steady hand', d_steady_hand: '3,000+ points in every round of a 5-round game', a_flawless: 'Flawless', d_flawless: '4,500+ points in every round of a 5-round game', a_snap: 'Snap judgment', d_snap: 'Guess within 5 seconds and still score 2,500+', a_no_regrets: 'No regrets', d_no_regrets: 'Finish a 5-round game without skipping a location', a_local_hero: 'Local hero', d_local_hero: 'Score 20,000+ in a regional game', a_world_tour: 'World tour', d_world_tour: 'Guess a country right in Europe, the Americas, Asia & Oceania and Africa', a_hurricane: 'Hurricane', d_hurricane: '30 countries in one Blitz', a_legend: 'Legend', d_legend: 'Reach a streak of 25', a_clean_sweep: 'Clean sweep', d_clean_sweep: '10+ countries in a Blitz without a single mistake', a_buzzer_beater: 'Buzzer beater', d_buzzer_beater: 'Get a country right in Blitz with 1 second left', a_atlas: 'Atlas', d_atlas: 'Guess 50 different countries right', a_cartographer: 'Cartographer', d_cartographer: 'Guess 100 different countries right', a_veteran: 'Veteran', d_veteran: 'Finish 50 games', a_all_rounder: 'All-rounder', d_all_rounder: 'Finish a game in every mode', a_on_the_board: 'On the board', d_on_the_board: 'Save a score to the leaderboard', a_stylist: 'Stylist', d_stylist: 'Try another color theme', a_antipode: 'Wrong side of the world', d_antipode: 'Guess more than 15,000 km away', a_lost: 'Totally lost', d_lost: 'Score fewer than 10 points in a round', a_night_owl: 'Night owl', d_night_owl: 'Finish a game between midnight and 5 am',
@@ -886,6 +889,7 @@ const I18N = {
     modeStreak: 'Streak', modeStreakDesc: 'Länder am Stück · ein Fehler beendet die Serie', modeSpeed: 'Speed', modeSpeedDesc: '5 Runden · je 20 Sekunden', modeNoMove: 'No Move', modeNoMoveDesc: '5 Runden · umschauen, aber nicht laufen', region: 'Region', rWorld: 'Welt', rEurope: 'Europa', rAmericas: 'Amerika', rAsia: 'Asien & Ozeanien', rAfrica: 'Afrika', streakOver: 'Serie vorbei!', inARow: 'am Stück', noGuess: 'Zeit ist um – kein Tipp', accent: 'Farbthema', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aOps: 'Covert Ops', aCrimson: 'Red Ops',
     a_level_5: 'Aufsteiger', d_level_5: 'Erreiche Level 5', a_level_10: 'Veteran', d_level_10: 'Erreiche Level 10', a_level_20: 'Legende von Orbis', d_level_20: 'Erreiche Level 20', lvlLine: 'Level {l} · {a} / {b} XP', xpGot: '+{n} XP',
     nmpz: 'NMPZ: kein Gehen, Schwenken oder Zoomen',
+    gateTitle: 'Willkommen bei Orbis', gateText: 'Melde dich an, damit dein Level auf allen Geräten bleibt. Oder spiel als Gast.', phMail: 'E-Mail', phPass: 'Passwort (mind. 6 Zeichen)', account: 'Konto', acctLogin: 'Anmelden', acctSignup: 'Registrieren', acctLogout: 'Abmelden', acctGuest: 'Als Gast spielen', acctWho: '{e} · Level {l} · {x} XP', acctErrNo: 'Konto ist gerade nicht erreichbar.', acctErrInput: 'E-Mail und Passwort (mind. 6 Zeichen) eingeben.', acctErrConfirm: 'Bitte bestätige zuerst die E-Mail, die wir dir geschickt haben.', acctErrLoad: 'Laden fehlgeschlagen: {m}', acctErrSave: 'Speichern fehlgeschlagen: {m}',
     tut1t: 'Willkommen bei Orbis', tut1b: 'Du landest irgendwo auf der Welt. Deine Aufgabe: herausfinden, wo.', tut2t: 'Schau dich um', tut2b: 'Ziehen zum Drehen, Mausrad zum Zoomen. Mit den Pfeilen im Bild läufst du die Straße entlang.', tut2bTouch: 'Wischen zum Drehen, zwei Finger zum Zoomen. Tippe auf die Pfeile im Bild, um die Straße entlangzulaufen.', tut3t: 'Such nach Hinweisen', tut3b: 'Schilder und Sprachen, auf welcher Seite Autos fahren, Kennzeichen, Pflanzen, Straßenmarkierungen – alles hilft.', tut4t: 'Setz deinen Pin', tut4b: 'Öffne die Karte, setz deinen Pin und drück Raten. Je näher, desto mehr Punkte – bis zu 5.000.', tut5t: 'Wähl einen Modus', tut5b: 'Classic für Präzision, Blitz und Streak für Länder, Speed gegen die Uhr, No Move für Profis.', tutSkip: 'Überspringen', tutBack: 'Zurück', tutNext: 'Weiter', tutGo: 'Los geht’s!', howTo: 'So geht’s', showTutorial: 'Tutorial nochmal zeigen', achievements: 'Erfolge', achUnlocked: 'Erfolg freigeschaltet', achOf: '{n} von {m} freigeschaltet', haptics: 'Vibration', hapticsHint: 'Kurze Vibrationen am Handy bei Pin, Ergebnis und Erfolgen.', a_first_game: 'Erste Schritte', d_first_game: 'Beende dein erstes Spiel', a_regular: 'Stammgast', d_regular: 'Beende 10 Spiele', a_explorer: 'Entdecker', d_explorer: 'Spiel in jeder Region', a_collector: 'Sammler', d_collector: 'Errate 25 verschiedene Länder richtig', a_pinpoint: 'Punktlandung', d_pinpoint: 'Tippe auf unter 1 km genau', a_bullseye: 'Volltreffer', d_bullseye: '4.900+ Punkte in einer Runde', a_close_call: 'Knapp dran', d_close_call: 'Tippe auf unter 100 km genau', a_right_country: 'Richtiges Land', d_right_country: 'Triff in einem 5-Runden-Spiel das richtige Land', a_globetrotter: 'Weltenbummler', d_globetrotter: '20.000+ Punkte in einem 5-Runden-Spiel', a_world_expert: 'Weltexperte', d_world_expert: '24.000+ Punkte in einem 5-Runden-Spiel', a_statue: 'Statue', d_statue: '15.000+ Punkte in No Move', a_quick_draw: 'Schnellschuss', d_quick_draw: 'Alle 5 Speed-Runden rechtzeitig geraten', a_lightning: 'Blitzschnell', d_lightning: '10 Länder in einem Blitz', a_thunder: 'Gewitter', d_thunder: '20 Länder in einem Blitz', a_on_a_roll: 'Läuft bei dir', d_on_a_roll: 'Erreiche eine 5er-Serie', a_unstoppable: 'Unaufhaltsam', d_unstoppable: 'Erreiche eine 10er-Serie',
     quit: 'Zurück zum Menü', quitHint: 'Beendet das laufende Spiel, ohne es zu speichern.', contHint: 'oder Leertaste drücken', tip1: 'Linksverkehr? Denk an Großbritannien, Irland, Japan, Australien, Südafrika, Indien …', tip2: 'Schau auf die Sonne: Südlich des Äquators steht sie im Norden.', tip3: 'Poller, Straßenlinien und Schilderfarben unterscheiden sich von Land zu Land.', tip4: 'Unbekannte Schrift? Kyrillisch, Griechisch, Thai oder Hebräisch grenzen es schnell ein.', tip5: 'Achte auf Webadressen an Läden: .de, .fr, .br … ein Gratis-Hinweis.',
     secretAch: 'Geheimer Erfolg', secretHint: 'Spiel weiter, um ihn zu entdecken', a_steady_hand: 'Ruhige Hand', d_steady_hand: '3.000+ Punkte in jeder Runde eines 5-Runden-Spiels', a_flawless: 'Makellos', d_flawless: '4.500+ Punkte in jeder Runde eines 5-Runden-Spiels', a_snap: 'Bauchgefühl', d_snap: 'In unter 5 Sekunden raten und trotzdem 2.500+ Punkte', a_no_regrets: 'Kein Zurück', d_no_regrets: 'Ein 5-Runden-Spiel ohne „Neuer Ort“ beenden', a_local_hero: 'Lokalheld', d_local_hero: '20.000+ Punkte in einem Regional-Spiel', a_world_tour: 'Weltreise', d_world_tour: 'Je ein Land richtig in Europa, Amerika, Asien & Ozeanien und Afrika', a_hurricane: 'Orkan', d_hurricane: '30 Länder in einem Blitz', a_legend: 'Legende', d_legend: 'Erreiche eine 25er-Serie', a_clean_sweep: 'Weiße Weste', d_clean_sweep: '10+ Länder in einem Blitz ohne einen Fehler', a_buzzer_beater: 'Mit der Schlusssirene', d_buzzer_beater: 'Im Blitz ein Land richtig, wenn nur noch 1 Sekunde übrig ist', a_atlas: 'Atlas', d_atlas: 'Errate 50 verschiedene Länder richtig', a_cartographer: 'Kartograf', d_cartographer: 'Errate 100 verschiedene Länder richtig', a_veteran: 'Veteran', d_veteran: 'Beende 50 Spiele', a_all_rounder: 'Allrounder', d_all_rounder: 'Beende ein Spiel in jedem Modus', a_on_the_board: 'Verewigt', d_on_the_board: 'Speichere einen Score in der Bestenliste', a_stylist: 'Stilbewusst', d_stylist: 'Probiere ein anderes Farbthema aus', a_antipode: 'Falsche Seite der Welt', d_antipode: 'Liege mehr als 15.000 km daneben', a_lost: 'Völlig verloren', d_lost: 'Weniger als 10 Punkte in einer Runde', a_night_owl: 'Nachteule', d_night_owl: 'Beende ein Spiel zwischen Mitternacht und 5 Uhr',
@@ -993,6 +997,9 @@ function applyLang() {
   $('endOf').textContent = t('of', { n: fmtNum(ROUNDS * 5000) });
   if (matchMedia('(pointer: coarse)').matches) { document.querySelectorAll('[data-i18n="controls"]').forEach(el => el.textContent = t('controlsTouch')); $('tut2b').textContent = t('tut2bTouch'); }
   $('nameIn').placeholder = $('nameIn2').placeholder = t('yourNamePh');
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  document.querySelectorAll('[data-flag]').forEach(b => b.classList.toggle('on', b.dataset.flag === lang));
+  try { acctShow(); } catch (e) {}
   if (typeof hud === 'function') try { hud(); } catch (e) {}
   if ($('guessBtn').disabled) $('guessBtn').textContent = mapHint(); else if (typeof setGuessLabel === 'function') setGuessLabel();
   $('nextBtn').textContent = t(round < ROUNDS ? 'next' : 'seeResults');
@@ -1003,6 +1010,8 @@ function applyLang() {
   sel.value = settings.lang;
 }
 $('langIn').onchange = e => { settings.lang = e.target.value; applySettings(); hud(); };
+// flags: switch between German and English (the start screen and the menu)
+document.querySelectorAll('[data-flag]').forEach(b => b.onclick = () => { settings.lang = b.dataset.flag; saveSettings(); applySettings(); hud(); sfx.click(); });
 
 // ---------- Settings ----------
 const smallScreen = Math.min(innerWidth, innerHeight) < 560;
@@ -2487,13 +2496,13 @@ function acctShow() {
   const on = !!sbUser;
   $('acctOut').classList.toggle('hidden', on);
   $('acctIn').classList.toggle('hidden', !on);
-  if (on) $('acctWho').textContent = sbUser.email + ' · Level ' + XP.levelOf(Ach.data.xp) + ' · ' + Ach.data.xp + ' XP';
+  if (on) $('acctWho').textContent = t('acctWho', { e: sbUser.email, l: XP.levelOf(Ach.data.xp), x: Ach.data.xp });
 }
 // the higher XP of this device and the saved one wins, then the saved value is updated
 async function acctSync() {
   if (!sb || !sbUser) return;
   const { data, error } = await sb.from('profiles').select('xp').eq('id', sbUser.id).maybeSingle();
-  if (error) { acctMsg('Laden fehlgeschlagen: ' + error.message); return; }
+  if (error) { acctMsg(t('acctErrLoad', { m: error.message })); return; }
   const remote = data ? data.xp : 0;
   if (remote > Ach.data.xp) { Ach.data.xp = remote; Ach.save(); }
   await acctPush();
@@ -2501,7 +2510,7 @@ async function acctSync() {
 async function acctPush() {
   if (!sb || !sbUser) return;
   const { error } = await sb.from('profiles').upsert({ id: sbUser.id, name: settings.playerName || '', xp: Ach.data.xp, updated_at: new Date().toISOString() });
-  if (error) acctMsg('Speichern fehlgeschlagen: ' + error.message);
+  if (error) acctMsg(t('acctErrSave', { m: error.message }));
 }
 async function acctLoad() {
   if (!sb) return;
@@ -2514,13 +2523,13 @@ async function acctLoad() {
   if (!sbUser && !localStorage.getItem('orbis_guest')) show('gate');
 }
 async function acctStart(signup) {
-  if (!sb) return acctMsg('Konto ist gerade nicht erreichbar.');
+  if (!sb) return acctMsg(t('acctErrNo'));
   const email = $('acctMail').value.trim(), password = $('acctPass').value;
-  if (!email || password.length < 6) return acctMsg('E-Mail und Passwort (mind. 6 Zeichen) eingeben.');
+  if (!email || password.length < 6) return acctMsg(t('acctErrInput'));
   acctMsg('…');
   const res = signup ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
   if (res.error) return acctMsg(res.error.message);
-  if (!res.data.session) return acctMsg('Bitte bestätige zuerst die E-Mail, die wir dir geschickt haben.');
+  if (!res.data.session) return acctMsg(t('acctErrConfirm'));
   sbUser = res.data.session.user;
   $('acctPass').value = ''; $('gPass').value = '';
   hide('gate');
