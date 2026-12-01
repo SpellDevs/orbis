@@ -240,6 +240,14 @@ a{color:var(--acc2)}
 .brand{display:flex;align-items:center;gap:.6rem}
 .logo{font-size:2rem;line-height:1;color:var(--acc1)}
 .menuSide .gameName{margin:0}
+.menuProf{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;padding:.6rem .7rem;border-radius:1rem;background:var(--field);border:1px solid var(--stroke);color:var(--ink);font:inherit;cursor:pointer}
+.menuProf.hidden{display:none}
+.menuProf .av{width:2.8rem;height:2.8rem;flex:none}
+.mpTxt{display:flex;flex-direction:column;gap:.15rem;min-width:0;flex:1}
+.mpTxt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpTxt small{color:var(--muted)}
+.mpBar{display:block;height:.35rem;border-radius:1rem;background:var(--stroke);overflow:hidden}
+.mpBar i{display:block;height:100%;width:0;background:var(--acc1)}
 .tagline{margin:0;color:var(--muted);font-size:1rem;line-height:1.45}
 .menuSide .keys{margin:0}
 .menuSide .regionLbl{margin-top:.4rem}
@@ -556,6 +564,8 @@ button,.leaflet-container{touch-action:manipulation}
   .menuCard{display:flex;flex-direction:column;padding:.9rem;gap:.8rem;max-height:calc(100dvh - 1rem)}
   .menuSide,.menuMain{display:contents}
   .menuSide .brand{order:0}
+  .menuProf{order:0;padding:.45rem .6rem}
+  .menuProf .av{width:2.2rem;height:2.2rem}
   .modes{order:1}
   .toolbar{order:2}
   .regionLbl{order:3}
@@ -635,7 +645,7 @@ body:has(#gate:not(.hidden)) #guessBox,body:has(#settings:not(.hidden)) #guessBo
   <div id="mapWrap">
     <div id="guessMap"></div>
     <div id="guessInfo" class="hidden"></div>
-    <div id="cSearch"><input id="cInput" type="search" list="cList" autocomplete="off" data-i18n-ph="searchCountry" placeholder="Land suchen …"><datalist id="cList"></datalist></div>
+    <div id="cSearch"><input id="cInput" type="search" list="cList" name="orbis-country-q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly onfocus="this.removeAttribute('readonly')" data-i18n-ph="searchCountry" placeholder="Land suchen …"><datalist id="cList"></datalist></div>
     <div id="mapTools">
       <button class="sz" id="mapSmaller" data-i18n-title="mapSmaller">−</button>
       <button class="sz" id="mapBigger" data-i18n-title="mapBigger">+</button>
@@ -652,6 +662,7 @@ body:has(#gate:not(.hidden)) #guessBox,body:has(#settings:not(.hidden)) #guessBo
   <div class="card glass menuCard">
     <aside class="menuSide">
       <div class="brand"><span class="logo" aria-hidden="true">◉</span><h1 class="gameName">Orbis</h1></div>
+      <button type="button" id="menuProf" class="menuProf hidden"><i class="av" id="mpAv"></i><span class="mpTxt"><b id="mpName"></b><small id="mpLvl"></small><span class="mpBar"><i id="mpBarFill"></i></span><small id="mpStats"></small></span></button>
       <p class="tagline" data-i18n="intro">Drop into a random street. Find where you are.</p>
       <p class="keys" data-i18n="controls">Drag to look around · scroll to zoom · R back to start · M map · H hint · Space guess</p>
       <span class="lbl regionLbl" data-i18n="region">Region</span>
@@ -1863,6 +1874,18 @@ function dist(a, b) {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 const scoreFor = d => d < 0.05 ? 5000 : Math.round(5000 * Math.exp(-d / 2000));
+function menuProfile() {
+  const el = $('menuProf'); if (!el) return;
+  let on = false; try { on = !!sbUser; } catch (e) {}   // sbUser is declared further down
+  el.classList.toggle('hidden', !on);
+  if (!on) return;
+  const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
+  applyAvatar($('mpAv'), Ach.data.avatarImg);
+  $('mpName').textContent = settings.playerName || t('player');
+  $('mpLvl').textContent = t('lvlLine', { l: L, a: xp - cur, b: nxt - cur });
+  $('mpBarFill').style.width = Math.max(0, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
+  $('mpStats').textContent = t('profGames') + ': ' + (Ach.data.games || 0) + ' · ' + t('profStreak') + ': ' + Ach.streakNow();
+}
 function hud() {
   const b = isCountryMode();
   $('hudRoundLbl').textContent = t(mode === 'streak' ? 'modeStreak' : b ? 'correct' : 'round');
@@ -1873,6 +1896,7 @@ function hud() {
   // XP and level stay visible all the time (menu and game)
   const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
   applyAvatar($('avDot'), Ach.data.avatarImg);
+  menuProfile();
   $('hudLvl').textContent = 'Lv ' + L + ' · ' + (xp - cur) + '/' + (nxt - cur) + ' XP';
   $('hudLvlBar').style.width = Math.max(0, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
 }
@@ -3212,6 +3236,7 @@ function acctShow() {
   $('acctOut').classList.toggle('hidden', on);
   $('acctIn').classList.toggle('hidden', !on);
   if (on) { const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1); $('acctWho').textContent = t('lvlLine', { l: L, a: xp - cur, b: nxt - cur }); }   // no email on screen
+  menuProfile();
   $('acctBtn').textContent = on ? t('acctBtnLvl', { l: XP.levelOf(Ach.data.xp) }) : t('acctLogin');
 }
 // the higher XP of this device and the saved one wins, then the saved value is updated
@@ -3252,6 +3277,7 @@ async function acctStart(signup) {
   await acctSync();
   acctMsg(''); acctShow();
 }
+$('menuProf').onclick = openProfile;
 $('acctBtn').onclick = () => { if (sbUser) return openProfile(); openSettings(); setTimeout(() => $('accountSet').scrollIntoView({ block: 'center', behavior: 'smooth' }), 120); };
 $('acctLogin').onclick = () => acctStart(false);
 $('acctSignup').onclick = () => acctStart(true);
