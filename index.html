@@ -822,6 +822,54 @@ a,button,label,select,.mode,.tool,.chips button,.seg button,.leaflet-container{t
 
 @media (max-width:600px){.chips{flex-wrap:wrap;overflow:visible}.chips button{flex:1 1 auto}}
 @media (pointer:coarse){#boardSeg button,#profSeg button,.regions button,.mpModeSeg button,#scopeSeg button{min-height:44px}#profAcct{min-width:44px;min-height:44px;padding:.4rem .6rem}}
+
+/* phone polish */
+#hud button{white-space:nowrap;flex:none}
+.hudLvl{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){
+  #board th:nth-child(4),#board td:nth-child(4){display:table-cell;width:4.4rem;white-space:normal;font-size:.7rem;line-height:1.15;text-align:right}
+  #board th:nth-child(3),#board td:nth-child(3){width:4rem}
+}
+#settings .card{height:100dvh;max-height:100dvh;background:var(--bg);box-shadow:none}
+#settings .setHead,#settings .setNav{background:var(--bg)}
+#settings .setFoot{background:linear-gradient(rgba(0,0,0,0),var(--bg) 45%)}
+#settings .setHead,#settings .setNav,#settings .setFoot{margin-left:auto;margin-right:auto;width:100%;max-width:46rem}
+#settings .setSec{width:100%;box-sizing:border-box}
+
+/* phone: bigger top bar */
+@media (max-width:700px){
+  #hud{flex-wrap:wrap;gap:.4rem .45rem;top:calc(.5rem + env(safe-area-inset-top));left:.5rem;right:.5rem;padding:0}
+  .pill{font-size:.98rem;padding:.4rem .9rem;min-height:44px;display:flex;align-items:center;gap:.7rem}
+  .pill b{font-size:1.05rem}
+  #hud button{min-height:44px;font-size:.95rem;padding:.4rem .95rem}
+  #avBtn{min-width:44px;padding:.25rem .4rem;justify-content:center}
+  #avDot{width:2rem;height:2rem}
+  #gearBtn{width:44px;padding:.4rem}
+  .hudLvlTrack{width:4.2rem}
+  #timer{font-size:1.25rem;padding:.35rem .9rem}
+  #hints{top:calc(5.2rem + env(safe-area-inset-top))}
+}
+@media (max-width:380px){.hudLvlTrack{display:none}.pill{padding:.4rem .7rem}}
+
+/* phone: top bar stays above the start menu at full brightness, modals hide the menu behind them */
+@media (max-width:700px){
+  body:has(#start:not(.hidden)) #hud{z-index:55}
+  #start{padding-top:calc(4.2rem + env(safe-area-inset-top));align-items:flex-start}
+  #start .menuCard{max-height:calc(100dvh - 4.8rem - env(safe-area-inset-top))}
+  body:has(.overlay:not(#start):not(.hidden)) #start .menuCard{visibility:hidden}
+  body:has(.overlay:not(#start):not(.hidden)) #hud{z-index:20}
+  #board td:nth-child(4){white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
+}
+
+/* phone top bar: one clean row */
+@media (max-width:700px){
+  body:has(#start:not(.hidden)) #hud>.pill:first-child{display:none}
+  body:has(#start:not(.hidden)) #hud{flex-wrap:nowrap}
+  body:has(#start:not(.hidden)) .hudLvl{flex:1 1 auto}
+  body:has(#start.hidden) #avBtn,body:has(#start.hidden) .hudLvl,body:has(#start.hidden) #acctBtn{display:none}
+}
+@media (max-width:430px){.hudLvlTrack{display:none}}
+@media (max-width:380px){.hudLvl{font-size:.82rem;padding:.4rem .55rem}#hud{gap:.3rem}#hud button{padding:.4rem .7rem}}
 </style>
 </head>
 <body>
@@ -3568,7 +3616,7 @@ function renderBoard(m, highlight, refresh = true) {
   list.forEach((e, i) => {
     const tr = document.createElement('tr');
     if (i === highlight) tr.className = 'me';
-    [String(i + 1), e.name, m === 'time' ? fmtTime(e.score) : fmtNum(e.score), (() => { const d = new Date(e.date); return d.toLocaleDateString(lang) + ' ' + d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }); })()].forEach((v, k) => {
+    [String(i + 1), e.name, m === 'time' ? fmtTime(e.score) : fmtNum(e.score), (() => { const d = new Date(e.date), narrow = innerWidth <= 480; return d.toLocaleDateString(lang, narrow ? { day: '2-digit', month: '2-digit', year: '2-digit' } : undefined) + ' ' + d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hour12: narrow ? false : undefined }); })()].forEach((v, k) => {
       const td = document.createElement('td'); td.textContent = v; if (k >= 2) td.className = 'n';
       if (k === 1) {   // name, with the player's avatar and level
         td.textContent = '';
