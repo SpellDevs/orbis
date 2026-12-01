@@ -197,6 +197,9 @@ a{color:var(--acc2)}
 .pill b{font-weight:800;font-size:1.05rem;letter-spacing:-.01em;background:linear-gradient(135deg,var(--acc2),var(--acc1));-webkit-background-clip:text;background-clip:text;color:transparent}
 .pill span{color:var(--muted)}.pill strong{color:var(--ink);font-variant-numeric:tabular-nums}
 #hud .sp{flex:1}
+.hudLvl{display:flex;align-items:center;gap:.5rem;font-size:.85rem;white-space:nowrap}
+.hudLvlTrack{display:block;width:4.5rem;height:.3rem;border-radius:.2rem;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
+.hudLvlTrack>i{display:block;height:100%;width:0;background:currentColor;transition:width .4s}
 #hud button{padding:.45rem .9rem;min-height:2.4rem;font-size:.85rem}
 #gearBtn{width:2.6rem;padding:0!important;font-size:1.1rem!important}
 
@@ -535,6 +538,7 @@ button,.leaflet-container{touch-action:manipulation}
 
 <header id="hud">
   <div class="pill glass"><b class="gameName">Orbis</b><span><span id="hudRoundLbl">Round</span> <strong id="hudRound">–</strong></span><span id="hudPtsWrap"><span data-i18n="points">Points</span> <strong id="hudScore">0</strong></span></div>
+  <div class="pill glass hudLvl"><span id="hudLvl">Lv 1</span><i class="hudLvlTrack"><i id="hudLvlBar"></i></i></div>
   <div id="timer" class="pill glass hidden">1:00</div>
   <button id="skipBtn" class="ghost glass" data-i18n="skip" data-i18n-title="skipTip">New location</button>
   <button id="hintBtn" class="ghost glass hidden"><span data-i18n="hintBtn">Hint</span> <small id="hintCost"></small></button>
@@ -1562,6 +1566,10 @@ function hud() {
   $('hudRound').textContent = b ? String(blitz.score) : (round ? round + '/' + ROUNDS : '–');
   $('hudPtsWrap').classList.toggle('hidden', b);
   $('hudScore').textContent = fmtNum(total);
+  // XP and level stay visible all the time (menu and game)
+  const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
+  $('hudLvl').textContent = 'Lv ' + L + ' · ' + (xp - cur) + '/' + (nxt - cur) + ' XP';
+  $('hudLvlBar').style.width = Math.max(0, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
 }
 
 // ---------- Mapillary ----------
@@ -2523,6 +2531,7 @@ Ach.addXp = function (n) {
   if (typeof acctPush === 'function') acctPush();
   const after = XP.levelOf(this.data.xp);
   for (const lv of [5, 10, 20]) if (before < lv && after >= lv) this.unlock('level_' + lv);
+  if (typeof hud === 'function') hud();
 };
 Ach.load();
 const achQueue = []; let achBusy = false;
@@ -2696,6 +2705,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && isOpen('settings')) { hide('settings'); return; }
   if (e.key === 'Escape' && isOpen('board')) { hide('board'); return; }
   if (e.key === 'Escape' && isOpen('achv')) { hide('achv'); return; }
+  // after a 👍/👎 the vote button keeps focus; Space/Enter must still start the next round, not press that button
+  if (isOpen('result') && (e.key === ' ' || e.key === 'Enter') && e.target.tagName === 'BUTTON' && e.target.id !== 'nextBtn' && !isOpen('settings') && !e.repeat) {
+    e.preventDefault(); e.target.blur(); $('nextBtn').click(); return;
+  }
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || isOpen('settings')) return;
   if (e.defaultPrevented || e.repeat) return;   // the same key press that submitted the guess must not skip the result
   if ((e.key === 'Enter' || e.key === ' ') && isOpen('result')) { e.preventDefault(); $('nextBtn').click(); }
