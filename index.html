@@ -2469,7 +2469,9 @@ function blitzEnd() {
   if (mode === 'blitz' && score >= 10 && blitz.log.every(e => e.ok)) Ach.unlock('clean_sweep');
   $('beTitle').textContent = t(mode === 'streak' ? 'streakOver' : 'timeUp');
   $('beUnit').textContent = t(mode === 'streak' ? 'inARow' : 'countriesRight');
-  $('beBest').textContent = isBest ? t('newBest') : '';
+  const gainXp = 10 + score * 5;   // every finished Blitz / Streak game counts, not only the 5-round game
+  Ach.addXp(gainXp);
+  $('beBest').textContent = [isBest ? t('newBest') : '', t('xpGot', { n: gainXp })].filter(Boolean).join(' · ');
   $('beScore').textContent = '0';
   countUp($('beScore'), 0, score, 900);
   const list = $('beList'); list.textContent = '';
