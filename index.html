@@ -612,6 +612,19 @@ button,.leaflet-container{touch-action:manipulation}
       <label class="check"><input id="hapticsIn" type="checkbox" checked> <span data-i18n="haptics">Vibration</span></label>
       <small data-i18n="hapticsHint">Short vibrations on your phone for pins, results and achievements.</small>
     </div>
+    <div class="set" id="accountSet">
+      <span class="lbl">Konto</span>
+      <div id="acctOut">
+        <input id="acctMail" type="email" placeholder="E-Mail" autocomplete="email">
+        <input id="acctPass" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password">
+        <div class="row"><button id="acctLogin" class="ghost" type="button">Anmelden</button><button id="acctSignup" class="ghost" type="button">Registrieren</button></div>
+      </div>
+      <div id="acctIn" class="hidden">
+        <p id="acctWho" class="credit"></p>
+        <div class="row"><button id="acctLogout" class="ghost" type="button">Abmelden</button></div>
+      </div>
+      <small id="acctMsg"></small>
+    </div>
     <div class="set"><button id="tutAgain" class="ghost" data-i18n="showTutorial">Show tutorial</button></div>
     <div class="set" id="quitSet"><button id="quitBtn" class="ghost danger" data-i18n="quit">Back to menu</button><small data-i18n="quitHint">Ends the current game without saving it.</small></div>
     <details class="dbg" id="dbgBox">
@@ -726,6 +739,7 @@ button,.leaflet-container{touch-action:manipulation}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
@@ -2388,6 +2402,7 @@ const XP = {
 Ach.addXp = function (n) {
   const before = XP.levelOf(this.data.xp);
   this.data.xp += n; this.save();
+  if (typeof acctPush === 'function') acctPush();
   const after = XP.levelOf(this.data.xp);
   for (const lv of [5, 10, 20]) if (before < lv && after >= lv) this.unlock('level_' + lv);
 };
@@ -2425,6 +2440,60 @@ function renderAch() {
 }
 $('achBtn').onclick = () => { renderAch(); show('achv'); };
 $('achClose').onclick = () => hide('achv');
+
+// ---------- Account (Supabase): login, so the level follows you to other devices ----------
+// Only the publishable key is in the game (it is meant for the browser). Security comes from the row rules in the database.
+const SB_URL = 'https://bxkfwmnbulfknjhutsjr.supabase.co';
+const SB_KEY = 'sb_publishable__-0TWbMSCmgu7qI8sp5nWA_y-KapSgM';
+let sb = null, sbUser = null;
+try { if (window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { sb = null; }
+const acctMsg = m => { $('acctMsg').textContent = m; };
+function acctShow() {
+  const on = !!sbUser;
+  $('acctOut').classList.toggle('hidden', on);
+  $('acctIn').classList.toggle('hidden', !on);
+  if (on) $('acctWho').textContent = sbUser.email + ' · Level ' + XP.levelOf(Ach.data.xp) + ' · ' + Ach.data.xp + ' XP';
+}
+// the higher XP of this device and the saved one wins, then the saved value is updated
+async function acctSync() {
+  if (!sb || !sbUser) return;
+  const { data, error } = await sb.from('profiles').select('xp').eq('id', sbUser.id).maybeSingle();
+  if (error) { acctMsg('Laden fehlgeschlagen: ' + error.message); return; }
+  const remote = data ? data.xp : 0;
+  if (remote > Ach.data.xp) { Ach.data.xp = remote; Ach.save(); }
+  await acctPush();
+}
+async function acctPush() {
+  if (!sb || !sbUser) return;
+  const { error } = await sb.from('profiles').upsert({ id: sbUser.id, name: settings.playerName || '', xp: Ach.data.xp, updated_at: new Date().toISOString() });
+  if (error) acctMsg('Speichern fehlgeschlagen: ' + error.message);
+}
+async function acctLoad() {
+  if (!sb) return;
+  try {
+    const { data } = await sb.auth.getSession();
+    sbUser = data.session ? data.session.user : null;
+    if (sbUser) await acctSync();
+  } catch (e) { sbUser = null; }
+  acctShow();
+}
+async function acctStart(signup) {
+  if (!sb) return acctMsg('Konto ist gerade nicht erreichbar.');
+  const email = $('acctMail').value.trim(), password = $('acctPass').value;
+  if (!email || password.length < 6) return acctMsg('E-Mail und Passwort (mind. 6 Zeichen) eingeben.');
+  acctMsg('…');
+  const res = signup ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
+  if (res.error) return acctMsg(res.error.message);
+  if (!res.data.session) return acctMsg('Bitte bestätige zuerst die E-Mail, die wir dir geschickt haben.');
+  sbUser = res.data.session.user;
+  $('acctPass').value = '';
+  await acctSync();
+  acctMsg(''); acctShow();
+}
+$('acctLogin').onclick = () => acctStart(false);
+$('acctSignup').onclick = () => acctStart(true);
+$('acctLogout').onclick = async () => { if (sb) await sb.auth.signOut(); sbUser = null; acctMsg(''); acctShow(); };
+acctLoad();
 $('achv').onclick = e => { if (e.target.id === 'achv') hide('achv'); };
 
 // ---------- Tutorial ----------
