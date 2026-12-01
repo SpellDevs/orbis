@@ -1113,8 +1113,8 @@ function showTip() { const el = $('loadTip'); if (el) el.textContent = t(TIPS[Ma
 let pulseEl = null, pulseT = 0;
 function buzz(pattern) {
   if (!settings.haptics) return;
-  if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} return; }
-  // iPhone and desktop browsers cannot vibrate: a short tone and a light pulse of the screen instead
+  // the same feedback on every device: a short tone and a light pulse of the screen; phones that can vibrate also vibrate
+  if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
   const long = (Array.isArray(pattern) ? pattern.reduce((a, b) => a + b, 0) : pattern) > 60;
   tone(long ? [392, 523] : [880], long ? 0.18 : 0.04, 'sine', 0.05, 0.07);
   if (!pulseEl) { pulseEl = document.createElement('div'); pulseEl.id = 'pulse'; document.body.appendChild(pulseEl); }
