@@ -1964,13 +1964,14 @@ function resetGuessMapView() {
 }
 function backToStart(msg) {
   $('hints').classList.add('hidden'); $('hintBtn').classList.add('hidden');
-  stopBlitzClock(); stopRoundClock(); stopAutoDrive(); setMovement(true); mode = 'classic'; $('timer').classList.add('hidden'); $('skipBtn').classList.remove('hidden');
+  flushGame(); stopBlitzClock(); stopRoundClock(); stopAutoDrive(); setMovement(true); mode = 'classic'; $('timer').classList.add('hidden'); $('skipBtn').classList.remove('hidden');
   hide('loading'); hide('result'); hide('end'); hide('blitzEnd'); hide('board');
   $('startErr').textContent = msg || '';
   round = 0; busy = false; hud(); show('start');
 }
 
 async function nextRound(retry = 0) {
+  if (round === 0) flushGame();   // a new game starts: the last one is saved with a generated name if nobody saved it
   round++;
   busy = true;
   resetGuess();
@@ -2198,6 +2199,7 @@ function showEnd() {
   const fullGame = results.length === ROUNDS && results.every(r => r.d !== null);
   $('endTime').textContent = fullGame ? 'Time ' + fmtTime(secs) : '';
   if (fullGame) { Board.submit('time', settings.playerName || t('player'), secs); }
+  queueGame([...(mode !== 'auto' ? [{ m: mode, score: total }] : []), ...(fullGame ? [{ m: 'time', score: secs }] : [])]);
   const gainXp = Math.round(total / 50) + (fullGame ? 25 : 0);
   Ach.addXp(gainXp);
   $('endXp').textContent = t('xpGot', { n: gainXp });
@@ -2299,11 +2301,26 @@ async function loadMyRank(m) {
   if (error) { el.textContent = ''; return; }
   el.textContent = 'Dein Platz: #' + ((count || 0) + 1) + ' · Bestwert ' + (m === 'time' ? fmtTime(best) : fmtNum(best));
 }
-async function globalSubmit(m, name, score) {
-  if (!sb || !sbUser) return;
-  const { error } = await sb.from('scores').insert({ user_id: sbUser.id, name, mode: m, score, lvl: XP.levelOf(Ach.data.xp), avatar_img: Ach.data.avatarImg || '' });
+// a finished game goes to the online board: with your name (and picture) when you saved it, otherwise with a generated name
+async function globalSubmit(m, name, score, auto = false) {
+  if (!sb) return;
+  const row = { user_id: sbUser ? sbUser.id : null, name, mode: m, score, lvl: XP.levelOf(Ach.data.xp), avatar_img: auto ? '' : (Ach.data.avatarImg || '') };
+  const { error } = await sb.from('scores').insert(row);
   if (error) dbg('leaderboard save: ' + error.message); else delete globalCache[m];
 }
+const NAME_A = ['Swift', 'Calm', 'Bold', 'Misty', 'Lucky', 'Brave', 'Quiet', 'Sunny', 'Wild', 'Clever', 'Silent', 'Rapid'];
+const NAME_B = ['Fox', 'Owl', 'Wolf', 'Hawk', 'Otter', 'Lynx', 'Bear', 'Crane', 'Raven', 'Heron', 'Falcon', 'Badger'];
+const genName = () => NAME_A[Math.floor(Math.random() * NAME_A.length)] + ' ' + NAME_B[Math.floor(Math.random() * NAME_B.length)] + ' ' + (1 + Math.floor(Math.random() * 99));
+// results of the game that just ended wait here until the player saves them with a name or leaves/starts another game
+let pendingGame = null;
+function queueGame(entries) { flushGame(); pendingGame = { entries }; }
+function flushGame(name) {
+  if (!pendingGame) return;
+  const p = pendingGame; pendingGame = null;
+  const n = name || genName();
+  p.entries.forEach(e => globalSubmit(e.m, n, e.score, !name));
+}
+window.addEventListener('pagehide', () => flushGame());
 function renderBoard(m, highlight) {
   boardMode = m;
   document.querySelectorAll('[data-board]').forEach(b => b.classList.toggle('on', b.dataset.board === m));
@@ -2350,7 +2367,7 @@ function playerName(input) {
 function saveScore(m, score, input, btn) {
   Ach.unlock('on_the_board');
   const idx = Board.submit(m, playerName(input), score);
-  globalSubmit(m, playerName(input), score);
+  flushGame(playerName(input));
   btn.disabled = true; btn.textContent = t('saved');
   openBoard(m, idx);
 }
@@ -2381,6 +2398,7 @@ function flash(ok, text, extra) {
   clearTimeout(f._t); f._t = setTimeout(() => f.classList.add('hidden'), 950);
 }
 async function startBlitz(m) {
+  flushGame();
   m = m === 'streak' ? 'streak' : 'blitz';
   stopRoundClock();
   $('startErr').textContent = ''; $('diag').textContent = '';
@@ -2462,6 +2480,7 @@ function blitzEnd() {
   $('timer').classList.add('hidden');
   hide('loading');
   const best = Board.best(mode), score = blitz.score, isBest = score > 0 && score > best;
+  queueGame([{ m: mode, score }]);
   Ach.gameDone();
   if (mode === 'blitz' && score >= 10) Ach.unlock('lightning');
   if (mode === 'blitz' && score >= 20) Ach.unlock('thunder');
