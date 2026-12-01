@@ -762,6 +762,7 @@ button,.leaflet-container{touch-action:manipulation}
       <button data-board="time">Time</button>
     </div>
     <table><thead><tr><th>#</th><th data-i18n="player">Player</th><th class="n" data-i18n="score">Score</th><th class="n" data-i18n="date">Date</th></tr></thead><tbody id="boardRows"></tbody></table>
+    <p id="myRank" class="credit"></p>
     <p class="credit" data-i18n="boardHint">Saved on this computer. The Steam version will use global Steam leaderboards.</p>
     <div class="row"><button id="boardClose" data-i18n="back">Back</button></div>
   </div>
@@ -2265,7 +2266,20 @@ async function loadGlobal(m, highlight) {
   const { data, error } = await sb.from('scores').select('name, score, created_at, avatar_img, lvl').eq('mode', m).order('score', { ascending: m === 'time' }).order('created_at', { ascending: true }).limit(10);
   if (error) { dbg('leaderboard: ' + error.message); globalCache[m] = []; }
   else globalCache[m] = (data || []).map(r => ({ name: r.name, score: r.score, date: Date.parse(r.created_at), img: r.avatar_img, lvl: r.lvl }));
-  if (boardMode === m && boardScope === 'all' && isOpen('board')) renderBoard(m, highlight);
+  if (boardMode === m && boardScope === 'all' && isOpen('board')) { renderBoard(m, highlight); loadMyRank(m); }
+}
+// your own place in this mode (counted over all entries, shown when you are signed in)
+async function loadMyRank(m) {
+  const el = $('myRank');
+  el.textContent = '';
+  if (!sb || !sbUser) return;
+  const asc = m === 'time';
+  const { data: mine } = await sb.from('scores').select('score').eq('user_id', sbUser.id).eq('mode', m).order('score', { ascending: asc }).limit(1);
+  if (!mine || !mine.length) { el.textContent = 'Spiele eine Runde und speichere sie, dann siehst du hier deinen Platz.'; return; }
+  const best = mine[0].score;
+  const { count, error } = await sb.from('scores').select('*', { count: 'exact', head: true }).eq('mode', m)[asc ? 'lt' : 'gt']('score', best);
+  if (error) { el.textContent = ''; return; }
+  el.textContent = 'Dein Platz: #' + ((count || 0) + 1) + ' · Bestwert ' + (m === 'time' ? fmtTime(best) : fmtNum(best));
 }
 async function globalSubmit(m, name, score) {
   if (!sb || !sbUser) return;
@@ -2280,6 +2294,7 @@ function renderBoard(m, highlight) {
   const online = boardScope === 'all' && !!sb;
   if (online) loadGlobal(m, highlight);
   const list = online ? (globalCache[m] || []) : Board.top(m);
+  if (online) loadMyRank(m); else $('myRank').textContent = '';
   body.textContent = '';
   if (!list.length) {
     const tr = document.createElement('tr'), td = document.createElement('td');
