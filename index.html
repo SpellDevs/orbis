@@ -197,6 +197,9 @@ a{color:var(--acc2)}
 .pill b{font-weight:800;font-size:1.05rem;letter-spacing:-.01em;background:linear-gradient(135deg,var(--acc2),var(--acc1));-webkit-background-clip:text;background-clip:text;color:transparent}
 .pill span{color:var(--muted)}.pill strong{color:var(--ink);font-variant-numeric:tabular-nums}
 #hud .sp{flex:1}
+.av{display:inline-block;width:1.5em;height:1.5em;border-radius:50%;vertical-align:middle;margin-right:.45em;background:radial-gradient(circle at 35% 30%,#fff9,var(--av) 62%);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+#avBtn{display:flex;align-items:center;padding:.3rem .5rem;min-height:2.4rem}
+#avBtn .av{margin:0;width:1.7em;height:1.7em}
 .hudLvl{display:flex;align-items:center;gap:.5rem;font-size:.85rem;white-space:nowrap}
 .hudLvlTrack{display:block;width:4.5rem;height:.3rem;border-radius:.2rem;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
 .hudLvlTrack>i{display:block;height:100%;width:0;background:currentColor;transition:width .4s}
@@ -538,6 +541,7 @@ button,.leaflet-container{touch-action:manipulation}
 
 <header id="hud">
   <div class="pill glass"><b class="gameName">Orbis</b><span><span id="hudRoundLbl">Round</span> <strong id="hudRound">–</strong></span><span id="hudPtsWrap"><span data-i18n="points">Points</span> <strong id="hudScore">0</strong></span></div>
+  <button id="avBtn" class="pill glass" type="button" title="Profilbild wechseln"><i class="av" id="avDot"></i></button>
   <div class="pill glass hudLvl"><span id="hudLvl">Lv 1</span><i class="hudLvlTrack"><i id="hudLvlBar"></i></i></div>
   <div id="timer" class="pill glass hidden">1:00</div>
   <button id="skipBtn" class="ghost glass" data-i18n="skip" data-i18n-title="skipTip">New location</button>
@@ -1568,6 +1572,7 @@ function hud() {
   $('hudScore').textContent = fmtNum(total);
   // XP and level stay visible all the time (menu and game)
   const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
+  $('avDot').style.setProperty('--av', AVATARS[(Ach.data.avatar || 0) % AVATARS.length]);
   $('hudLvl').textContent = 'Lv ' + L + ' · ' + (xp - cur) + '/' + (nxt - cur) + ' XP';
   $('hudLvlBar').style.width = Math.max(0, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
 }
@@ -2165,13 +2170,20 @@ function newGame(m) {
 
 // ---------- Leaderboard ----------
 // Local for now (this computer). In the Steam build, submit() and top() call the Steam leaderboards instead.
+// Profile picture: a colour disc. Tap the disc in the top bar to take the next one.
+const AVATARS = ['#38bdf8', '#f97316', '#22c55e', '#a855f7', '#eab308', '#ef4444', '#14b8a6', '#ec4899'];
+$('avBtn').onclick = () => {
+  Ach.data.avatar = ((Ach.data.avatar || 0) + 1) % AVATARS.length; Ach.save();
+  if (typeof acctPush === 'function') acctPush();
+  hud(); buzz(6);
+};
 const Board = {
   key: 'pinfall_scores',
   load() { try { return JSON.parse(localStorage.getItem(this.key) || '{}'); } catch (e) { return {}; } },
   top(m) { return this.load()[m] || []; },
   best(m) { const l = this.top(m); return l.length ? l[0].score : 0; },
   submit(m, name, score) {
-    const d = this.load(), entry = { name, score, date: Date.now(), region: settings.region };
+    const d = this.load(), entry = { name, score, date: Date.now(), region: settings.region, av: Ach.data.avatar || 0, lvl: XP.levelOf(Ach.data.xp) };
     const asc = m === 'time';                                  // times: the fastest first
     const l = (d[m] || []).concat([entry]).sort((a, b) => asc ? (a.score - b.score || a.date - b.date) : (b.score - a.score || a.date - b.date)).slice(0, 10);
     d[m] = l;
@@ -2195,6 +2207,12 @@ function renderBoard(m, highlight) {
     if (i === highlight) tr.className = 'me';
     [String(i + 1), e.name, m === 'time' ? fmtTime(e.score) : fmtNum(e.score), new Date(e.date).toLocaleDateString(lang)].forEach((v, k) => {
       const td = document.createElement('td'); td.textContent = v; if (k >= 2) td.className = 'n';
+      if (k === 1) {   // name, with the player's avatar and level
+        td.textContent = '';
+        const av = document.createElement('i'); av.className = 'av'; av.style.setProperty('--av', AVATARS[(e.av || 0) % AVATARS.length]);
+        td.appendChild(av); td.appendChild(document.createTextNode(v));
+        if (e.lvl) { const lv = document.createElement('small'); lv.textContent = ' Lv ' + e.lvl; lv.style.color = 'var(--muted)'; td.appendChild(lv); }
+      }
       if (k === 1 && e.region && e.region !== 'world') { const sm = document.createElement('small'); sm.textContent = ' · ' + t({ europe: 'rEurope', americas: 'rAmericas', asia: 'rAsia', africa: 'rAfrica' }[e.region] || 'rWorld'); td.appendChild(sm); }
       tr.appendChild(td);
     });
@@ -2486,7 +2504,7 @@ const ACH_DEFS = [
 const svgIcon = name => '<svg viewBox="0 0 24 24" ' + SV + '>' + (ICON[name] || ICON.star) + '</svg>';
 const Ach = {
   key: 'pinfall_ach',
-  data: { unlocked: {}, games: 0, countries: [], regions: [], modes: [], countryRegions: [], xp: 0 },
+  data: { unlocked: {}, games: 0, countries: [], regions: [], modes: [], countryRegions: [], xp: 0, avatar: 0 },
   load() { try { Object.assign(this.data, JSON.parse(localStorage.getItem(this.key) || '{}')); } catch (e) {} },
   save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {} },
   has(id) { return !!this.data.unlocked[id]; },
