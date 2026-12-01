@@ -211,12 +211,12 @@ a{color:var(--acc2)}
 #settings h2{margin-top:0}
 
 /* Guess map */
-#guessBox{position:fixed;right:.9rem;bottom:.9rem;z-index:20;width:min(19rem,calc(100vw - 1.8rem));border-radius:1.2rem;padding:.45rem;display:flex;flex-direction:column;gap:.45rem;transition:width .2s,opacity .25s}
+#guessBox{position:fixed;right:.9rem;bottom:.9rem;z-index:20;width:min(22rem,calc(100vw - 1.8rem));box-shadow:0 .5rem 2rem rgba(0,0,0,.45);border-radius:1.2rem;padding:.45rem;display:flex;flex-direction:column;gap:.45rem;transition:width .2s,opacity .25s}
 #mapWrap{position:relative}
-#guessMap{height:min(12rem,30vh);border-radius:.85rem;transition:height .2s;cursor:crosshair;overflow:hidden}
+#guessMap{height:min(15rem,34vh);box-shadow:inset 0 0 0 1px var(--stroke);border-radius:.85rem;transition:height .2s;cursor:crosshair;overflow:hidden}
 /* collapsed: smaller and see-through so it doesn't hide the street; opens on hover (desktop) or tap (phone) */
-#guessBox:not(.big){opacity:.62}
-#guessBox:not(.big).pinned{opacity:.85}
+#guessBox:not(.big){opacity:.95}
+#guessBox:not(.big).pinned{opacity:1}
 #guessBox.big{opacity:1;width:min(42rem,calc(100vw - 1.8rem))}
 #guessBox.big #guessMap{height:min(30rem,60vh)}
 #guessBox.big[data-size=s]{width:min(30rem,calc(100vw - 1.8rem))}#guessBox.big[data-size=s] #guessMap{height:min(20rem,45vh)}
@@ -1050,7 +1050,7 @@ function dbg(msg) {
   if (el) { el.textContent = dbgLines.join('\n'); el.scrollTop = el.scrollHeight; }
 }
 window.dbg = dbg;
-const gmap = L.map('guessMap', { worldCopyJump: true, minZoom: 1, zoomControl: false }).setView([25, 0], 1);
+const gmap = L.map('guessMap', { worldCopyJump: true, minZoom: 1, maxZoom: 9, zoomControl: false, zoomSnap: 0.5, zoomDelta: 1, wheelPxPerZoomLevel: 110, wheelDebounceTime: 30 }).setView([25, 0], 1);
 window.__gmap = gmap;
 const rmap = L.map('resMap', { worldCopyJump: true }).setView([25, 0], 1);
 const gTiles = L.layerGroup().addTo(gmap), rTiles = L.layerGroup().addTo(rmap);
@@ -1059,6 +1059,27 @@ const rLayer = L.layerGroup().addTo(rmap);
 const EN_NAME = ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name_int'], ['get', 'name:latin'], ['get', 'name']];
 // Style the vector map like other guessing games: English names, bold country labels, strong country
 // borders, weaker state borders, and no clutter (shops, bus stops, house numbers).
+// Map colours per colour theme (land, water, borders). Ocean keeps the standard map colours.
+const MAP_PALETTE = {
+  sunset: { dark: { land: '#3a1d26', water: '#1a0a12', line: '#ffb38a' }, light: { land: '#fbe3d0', water: '#f3b99a', line: '#8a3a1f' } },
+  forest: { dark: { land: '#16301f', water: '#08182a', line: '#9fe6b6' }, light: { land: '#d9efdc', water: '#a9d8e8', line: '#1f5a36' } },
+  aurora: { dark: { land: '#1d1545', water: '#0a0821', line: '#b9a6ff' }, light: { land: '#e3dcff', water: '#bfe9ff', line: '#4b35b8' } },
+  graphite: { dark: { land: '#2b3039', water: '#14171d', line: '#cfd5df' }, light: { land: '#e4e7ec', water: '#b9c4d2', line: '#3a4352' } },
+  ops: { dark: { land: '#0b1a0f', water: '#02080a', line: '#4dff7a' }, light: { land: '#d3f0dc', water: '#9fd6b0', line: '#0a6b2e' } },
+  crimson: { dark: { land: '#2b0505', water: '#120000', line: '#ff4444' }, light: { land: '#f6d6d6', water: '#e59a9a', line: '#7a0000' } }
+};
+function mapPalette() { const pal = MAP_PALETTE[settings.accent]; return pal ? pal[settings.theme === 'light' ? 'light' : 'dark'] : null; }
+function themeMapColors(m) {
+  const p = mapPalette(); if (!p) return;
+  const set = (id, prop, val) => { try { m.setPaintProperty(id, prop, val); } catch (e) {} };
+  try {
+    (m.getStyle().layers || []).forEach(l => {
+      const src = (l['source-layer'] || '').toLowerCase();
+      if (l.type === 'background') set(l.id, 'background-color', p.land);
+      else if (l.type === 'fill' && src === 'water') set(l.id, 'fill-color', p.water);
+    });
+  } catch (e) {}
+}
 function englishLabels(m) {
   const dark = settings.theme === 'dark';
   const ink = dark ? '#eef4ff' : '#14213d', halo = dark ? '#0a1426' : '#ffffff';
@@ -1098,7 +1119,7 @@ function englishLabels(m) {
 // Our own crisp country borders on top of any map (same data as the country check), plus a highlight
 // of the country you clicked.
 let borderLayers = [], pickLayer = null;
-function borderStyle() { const dark = settings.theme === 'dark'; return { color: dark ? '#dbe7ff' : '#26324a', weight: 1.1, opacity: dark ? 0.55 : 0.6, fill: false, interactive: false }; }
+function borderStyle() { const dark = settings.theme === 'dark', p = mapPalette(); return { color: p ? p.line : (dark ? '#dbe7ff' : '#26324a'), weight: 1.1, opacity: dark ? 0.55 : 0.6, fill: false, interactive: false }; }
 function addBorders() {
   if (!countries || borderLayers.length || typeof L.geoJSON !== 'function') return;
   const fc = { type: 'FeatureCollection', features: countries.map(c => ({ type: 'Feature', properties: {}, geometry: c.geom })) };
@@ -1117,17 +1138,18 @@ function highlightCountry(name) {
 }
 let tileTheme = '';
 async function setTiles() {
-  if (tileTheme === settings.theme) return;
-  const theme = tileTheme = settings.theme;
+  const key = settings.theme + '|' + settings.accent;
+  if (tileTheme === key) return;
+  const theme = settings.theme; tileTheme = key;
   const vectorOk = window.maplibregl && L.maplibreGL;
   const style = vectorOk ? await ofmStyle(theme) : null;
-  if (theme !== tileTheme) return;               // theme changed again while we were checking
+  if (key !== tileTheme) return;                  // theme or accent changed again while we were checking
   for (const g of [gTiles, rTiles]) {
     g.clearLayers();
     if (style) {
       const lyr = L.maplibreGL({ style, attribution: OFM_ATTR }).addTo(g);
       const m = lyr.getMaplibreMap && lyr.getMaplibreMap();
-      if (m) { if (m.isStyleLoaded && m.isStyleLoaded()) englishLabels(m); else m.once('load', () => englishLabels(m)); }
+      if (m) { const fix = () => { englishLabels(m); themeMapColors(m); }; if (m.isStyleLoaded && m.isStyleLoaded()) fix(); else m.once('load', fix); }
     }
     else ESRI_TILES[theme].forEach(u => L.tileLayer(u, { attribution: ESRI_ATTR, maxNativeZoom: 16, maxZoom: 18 }).addTo(g));
   }
