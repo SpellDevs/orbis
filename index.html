@@ -727,7 +727,7 @@ body:has(#gate:not(.hidden)) #guessBox,body:has(#settings:not(.hidden)) #guessBo
     <div class="set" id="accountSet">
       <span class="lbl" data-i18n="account">Konto</span>
       <div id="acctOut">
-        <input id="acctMail" type="email" data-i18n-ph="phMail" placeholder="E-Mail" autocomplete="email">
+        <input id="acctMail" type="email" data-i18n-ph="phMail" placeholder="E-Mail" autocomplete="off" name="orbis-account-mail">
         <input id="acctPass" type="password" data-i18n-ph="phPass" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password">
         <button type="button" class="pwToggle" data-pw="acctPass" data-i18n="pwShow">Passwort anzeigen</button>
         <div class="row"><button id="acctLogin" class="ghost" type="button" data-i18n="acctLogin">Anmelden</button><button id="acctSignup" class="ghost" type="button" data-i18n="acctSignup">Registrieren</button></div>
@@ -857,7 +857,7 @@ body:has(#gate:not(.hidden)) #guessBox,body:has(#settings:not(.hidden)) #guessBo
     <h2 data-i18n="gateTitle">Willkommen bei Orbis</h2>
     <p class="credit" data-i18n="gateText">Melde dich an, damit dein Level auf allen Geräten bleibt. Oder spiel als Gast.</p>
     <div class="chips flags"><button type="button" data-flag="de"><svg viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#D00"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg> Deutsch</button><button type="button" data-flag="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#ukS)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg> English</button></div>
-    <input id="gMail" type="email" data-i18n-ph="phMail" placeholder="E-Mail" autocomplete="email">
+    <input id="gMail" type="email" data-i18n-ph="phMail" placeholder="E-Mail" autocomplete="off" name="orbis-login-mail">
     <input id="gPass" type="password" data-i18n-ph="phPass" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password">
     <button type="button" class="pwToggle" data-pw="gPass" data-i18n="pwShow">Passwort anzeigen</button>
     <div class="row"><button id="gLogin" type="button" data-i18n="acctLogin">Anmelden</button><button id="gSignup" class="ghost" type="button" data-i18n="acctSignup">Registrieren</button></div>
@@ -2805,7 +2805,7 @@ function acctShow() {
   const on = !!sbUser;
   $('acctOut').classList.toggle('hidden', on);
   $('acctIn').classList.toggle('hidden', !on);
-  if (on) $('acctWho').textContent = t('acctWho', { e: sbUser.email, l: XP.levelOf(Ach.data.xp), x: Ach.data.xp });
+  if (on) { const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1); $('acctWho').textContent = t('lvlLine', { l: L, a: xp - cur, b: nxt - cur }); }   // no email on screen
   $('acctBtn').textContent = on ? t('acctBtnLvl', { l: XP.levelOf(Ach.data.xp) }) : t('acctLogin');
 }
 // the higher XP of this device and the saved one wins, then the saved value is updated
