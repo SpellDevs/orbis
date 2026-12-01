@@ -219,7 +219,7 @@ a{color:var(--acc2)}
 .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.2rem 0 .6rem}.statCard{padding:.6rem .7rem;border-radius:.9rem;background:var(--field);border:1px solid var(--stroke);display:flex;flex-direction:column;gap:.15rem}.statCard b{font-size:1.4rem}.statCard small{color:var(--muted)}.shelf{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .6rem}.shelf .badge{width:2.3rem;height:2.3rem;flex:none}.shelf .badge.off{opacity:.35}
 .frAdd{display:flex;gap:.5rem;margin:.6rem 0 .2rem}
 .frAdd input{flex:1;min-width:0;font:inherit;padding:.55rem .8rem;border-radius:.8rem;border:1px solid var(--stroke);background:var(--field);color:var(--ink)}
-.hudLvl{display:flex;align-items:center;gap:.6rem;font-size:.95rem;font-weight:700;white-space:nowrap;padding:.5rem .9rem}
+.hudLvl{cursor:pointer;pointer-events:auto;display:flex;align-items:center;gap:.6rem;font-size:.95rem;font-weight:700;white-space:nowrap;padding:.5rem .9rem}
 .hudLvlTrack{display:block;width:10rem;height:.65rem;border-radius:.4rem;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
 .hudLvlTrack>i{display:block;height:100%;width:0;background:currentColor;transition:width .4s}
 #hud button{padding:.45rem .9rem;min-height:2.4rem;font-size:.85rem}
@@ -641,6 +641,74 @@ body:has(#gate:not(.hidden)) #guessBox,body:has(#settings:not(.hidden)) #guessBo
 :root[data-accent=obsidian] .mpBar i{background:linear-gradient(90deg,var(--acc1),var(--acc2));box-shadow:0 0 .6rem rgba(var(--glow),.7)}
 :root[data-accent=obsidian] .check:has(input:checked)::before{background:linear-gradient(145deg,var(--acc2),var(--acc1));box-shadow:0 0 .8rem rgba(var(--glow),.6)}
 :root[data-accent=obsidian] .ach,:root[data-accent=obsidian] .hintOpt,:root[data-accent=obsidian] #hints,:root[data-accent=obsidian] #guessBox{border-radius:1.5rem}
+
+/* Obsidian smoothing: eased transitions, gentle hover lift, softer press */
+:root[data-accent=obsidian] .card,:root[data-accent=obsidian] .glass,:root[data-accent=obsidian] button,:root[data-accent=obsidian] .tool,:root[data-accent=obsidian] .mode,:root[data-accent=obsidian] .seg button,:root[data-accent=obsidian] .chips button,:root[data-accent=obsidian] input,:root[data-accent=obsidian] select{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,background .3s ease,color .2s ease,filter .25s ease,border-color .25s ease}
+:root[data-accent=obsidian] button:not(:disabled):hover{filter:brightness(1.07);transform:translateY(-1px)}
+:root[data-accent=obsidian] button:not(:disabled):active{transform:translateY(1px) scale(.985);filter:none}
+:root[data-accent=obsidian] .mode:hover{transform:translateY(-3px)}
+:root[data-accent=obsidian] .mode:active{transform:translateY(0) scale(.99)}
+:root[data-accent=obsidian] input:focus,:root[data-accent=obsidian] select:focus{outline:none;box-shadow:inset .2rem .2rem .5rem rgba(0,0,0,.5),inset -.15rem -.15rem .4rem rgba(255,255,255,.03),0 0 0 .15rem rgba(var(--glow),.45)}
+:root[data-accent=obsidian] .card{animation:obsIn .35s cubic-bezier(.22,1,.36,1) both}
+@keyframes obsIn{from{opacity:0;transform:translateY(.6rem) scale(.985)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){:root[data-accent=obsidian] *{transition:none!important;animation:none!important}}
+/* Webcore: 90s fan-page look: starfield, neon-green grid panels, purple headings, Courier type, hazard stripes */
+:root[data-accent=webcore]{--acc1:#2fe02f;--acc2:#c15bff;--glow:60,255,60;--g1:#062006;--g2:#1a0838;--lg1:#d6ffc8;--lg2:#f0d6ff;--b1:#1a3cff;--b2:#2fe02f;--b3:#c15bff;--ok:#7dff6a;--bad:#ff4f9a;--f-body:'Courier New',Courier,monospace;--f-head:'Courier New',Courier,monospace;--f-num:'Courier New',Courier,monospace}
+:root[data-accent=webcore]:not([data-theme=light]){--bg:#000;--ink:#b6ff9e;--muted:#a46bd6;--glass:rgba(0,14,2,.88);--glass-strong:rgba(0,10,1,.94);--stroke:rgba(47,224,47,.75);--field:rgba(0,26,4,.9);--hi:rgba(47,224,47,.12);--shadow:0 0 1.2rem rgba(47,224,47,.25)}
+:root[data-accent=webcore][data-theme=light]{--bg:#f4ecff;--ink:#103a10;--muted:#6a3a9c;--glass:rgba(255,255,255,.85);--glass-strong:rgba(255,255,255,.95);--stroke:#17a417;--field:#efe3ff;--hi:rgba(255,255,255,.9);--acc1:#17a417;--acc2:#8a2ee0;--shadow:0 0 .8rem rgba(23,164,23,.2)}
+:root[data-accent=webcore] #bg{background:
+ radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent 60%),radial-gradient(1px 1px at 28% 72%,#fff,transparent 60%),radial-gradient(2px 2px at 44% 34%,#c9b3ff,transparent 60%),radial-gradient(1px 1px at 61% 12%,#fff,transparent 60%),radial-gradient(1.5px 1.5px at 73% 58%,#b9ffb0,transparent 60%),radial-gradient(1px 1px at 86% 82%,#fff,transparent 60%),radial-gradient(2px 2px at 92% 26%,#fff,transparent 60%),radial-gradient(1px 1px at 7% 88%,#ffd1ff,transparent 60%),radial-gradient(1px 1px at 52% 90%,#fff,transparent 60%),radial-gradient(1px 1px at 36% 8%,#fff,transparent 60%),
+ radial-gradient(60% 50% at 20% 85%,rgba(60,20,160,.35),transparent 70%),radial-gradient(50% 40% at 85% 15%,rgba(120,30,170,.28),transparent 70%),#000!important;background-size:260px 260px,310px 310px,190px 190px,230px 230px,350px 350px,270px 270px,400px 400px,330px 330px,290px 290px,210px 210px,auto,auto,auto}
+:root[data-accent=webcore][data-theme=light] #bg{background:radial-gradient(60% 50% at 20% 85%,rgba(150,100,255,.25),transparent 70%),var(--bg)!important}
+:root[data-accent=webcore] .glass,:root[data-accent=webcore] .card{-webkit-backdrop-filter:none;backdrop-filter:none;border:2px solid var(--stroke);border-radius:0;outline:1px solid #1a3cff;outline-offset:2px;box-shadow:var(--shadow);background-image:linear-gradient(rgba(47,224,47,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(47,224,47,.13) 1px,transparent 1px);background-size:14px 14px}
+:root[data-accent=webcore] .card{position:relative;padding-top:2.1rem}
+:root[data-accent=webcore] .card::before{content:'';position:absolute;left:0;right:0;top:0;height:.7rem;background:repeating-linear-gradient(-45deg,#ffe600 0 .7rem,#000 .7rem 1.4rem);border-bottom:2px solid var(--stroke)}
+:root[data-accent=webcore] #settings .card::before{display:none}
+:root[data-accent=webcore] h1,:root[data-accent=webcore] h2,:root[data-accent=webcore] h3,:root[data-accent=webcore] .gameName,:root[data-accent=webcore] .mode b,:root[data-accent=webcore] #timer,:root[data-accent=webcore] .verdict,:root[data-accent=webcore] .big,:root[data-accent=webcore] #banner,:root[data-accent=webcore] #flash{font-family:var(--f-head);color:var(--acc2);background:none;-webkit-text-fill-color:currentColor;text-shadow:0 0 .6rem rgba(193,91,255,.7);letter-spacing:.02em;text-transform:none}
+:root[data-accent=webcore] .gameName,:root[data-accent=webcore] .card h1{color:#9dff3c;text-shadow:0 0 .5rem #2fe02f,0 0 1.2rem rgba(47,224,47,.6)}
+:root[data-accent=webcore] button:not(.ghost):not(.mode):not(.hintOpt):not(.menuProf):not(:disabled){background:linear-gradient(#d4ff7a,#2fd02f 55%,#1a9a1a);color:#031403;border:2px solid #0d5a0d;border-radius:2rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 .8rem rgba(47,224,47,.4);text-shadow:none;font-family:var(--f-body)}
+:root[data-accent=webcore] button.ghost,:root[data-accent=webcore] .tool{background:rgba(0,20,2,.8);color:var(--ink);border:2px solid var(--stroke);border-radius:0;box-shadow:none;font-family:var(--f-body)}
+:root[data-accent=webcore] button.ghost:hover,:root[data-accent=webcore] .tool:hover{background:rgba(47,224,47,.18);filter:none}
+:root[data-accent=webcore] .seg{border:2px solid var(--stroke);border-radius:0;background:var(--field)}
+:root[data-accent=webcore] .seg button{border-radius:0}
+:root[data-accent=webcore] .seg button:not(.on){background:transparent!important;color:var(--muted)!important;box-shadow:none}
+:root[data-accent=webcore] .seg button.on{background:linear-gradient(#d4ff7a,#2fd02f);color:#031403;box-shadow:none}
+:root[data-accent=webcore] .chips button{border-radius:0;background:transparent;border:1px dashed var(--stroke);color:var(--ink)}
+:root[data-accent=webcore] .chips button.on{background:linear-gradient(#d4ff7a,#2fd02f);color:#031403;border:1px solid #0d5a0d;box-shadow:none}
+:root[data-accent=webcore] .chips button.on::before{content:'* '}
+:root[data-accent=webcore] input[type=text],:root[data-accent=webcore] input[type=email],:root[data-accent=webcore] input[type=password],:root[data-accent=webcore] input[type=search],:root[data-accent=webcore] select,:root[data-accent=webcore] #gate input,:root[data-accent=webcore] #accountSet input{border:2px solid #1a3cff;border-radius:0;background:var(--field);color:var(--ink);font-family:var(--f-body);box-shadow:none}
+:root[data-accent=webcore] .mode{border-radius:0;border:2px solid var(--stroke);box-shadow:0 0 .8rem rgba(47,224,47,.3);background:#000;background-image:linear-gradient(rgba(47,224,47,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(47,224,47,.14) 1px,transparent 1px);background-size:14px 14px;color:var(--ink)}
+:root[data-accent=webcore] .mode:hover{box-shadow:0 0 1.4rem rgba(193,91,255,.55);border-color:var(--acc2)}
+:root[data-accent=webcore] .menuProf,:root[data-accent=webcore] .statCard{border:2px solid #1a3cff;border-radius:0;background:var(--field);box-shadow:none}
+:root[data-accent=webcore] .mpBar{border-radius:0;background:#000;border:1px solid var(--stroke)}
+:root[data-accent=webcore] .mpBar i{background:repeating-linear-gradient(90deg,#2fe02f 0 .4rem,#0d7a0d .4rem .5rem)}
+:root[data-accent=webcore] .shelf .badge{border-radius:0}
+:root[data-accent=webcore] .check:has(input:checked)::before{background:#2fe02f;color:#031403;border-radius:0}
+:root[data-accent=webcore] a{color:var(--acc2)}
+
+/* theme fixes: the generic primary-button rule must not hit swatches, presets, size buttons, pw toggle, avatar pill */
+:root[data-accent=obsidian] .swatches button,:root[data-accent=obsidian] .presets button,:root[data-accent=obsidian] .sz,:root[data-accent=obsidian] #avBtn{background:linear-gradient(145deg,#232637,#1b1d2a)!important;color:var(--ink)!important;border:0!important;border-radius:1.2rem!important;box-shadow:.25rem .25rem .7rem rgba(0,0,0,.45),-.15rem -.15rem .5rem rgba(255,255,255,.035)!important;text-shadow:none}
+:root[data-accent=obsidian][data-theme=light] .swatches button,:root[data-accent=obsidian][data-theme=light] .presets button,:root[data-accent=obsidian][data-theme=light] .sz,:root[data-accent=obsidian][data-theme=light] #avBtn{background:linear-gradient(145deg,#f1f3fa,#e3e7f1)!important;box-shadow:.25rem .25rem .7rem rgba(150,158,190,.5),-.15rem -.15rem .5rem rgba(255,255,255,.95)!important}
+:root[data-accent=obsidian] .swatches button.on,:root[data-accent=obsidian] .sz.on,:root[data-accent=obsidian] .presets button.on{background:var(--field)!important;box-shadow:inset .2rem .2rem .5rem rgba(0,0,0,.5),inset -.12rem -.12rem .35rem rgba(255,255,255,.03),0 0 0 .13rem var(--acc1)!important}
+:root[data-accent=obsidian] .pwToggle{background:none!important;box-shadow:none!important;color:var(--muted)!important;border-radius:0!important}
+:root[data-accent=webcore] .swatches button,:root[data-accent=webcore] .presets button,:root[data-accent=webcore] .sz,:root[data-accent=webcore] #avBtn{background:rgba(0,20,2,.85)!important;color:var(--ink)!important;border:2px solid var(--stroke)!important;border-radius:0!important;box-shadow:none!important}
+:root[data-accent=webcore] .swatches button.on,:root[data-accent=webcore] .sz.on,:root[data-accent=webcore] .presets button.on{background:rgba(47,224,47,.2)!important;border-color:var(--acc2)!important}
+:root[data-accent=webcore] .pwToggle{background:none!important;box-shadow:none!important;color:var(--muted)!important;border:0!important;border-radius:0!important}
+@media(max-width:760px){
+ :root[data-accent=webcore] .card{padding-top:1.9rem}
+ :root[data-accent=webcore] .card h1{font-size:2.2rem}
+ :root[data-accent=obsidian] .card,:root[data-accent=obsidian] .glass{border-radius:1.4rem}
+ :root[data-accent=webcore] .glass,:root[data-accent=webcore] .card{outline-offset:1px}
+}
+
+:root[data-accent=webcore] .mode,:root[data-accent=webcore] .mode.m-classic,:root[data-accent=webcore] .mode.m-blitz,:root[data-accent=webcore] .mode.m-streak,:root[data-accent=webcore] .mode.m-speed,:root[data-accent=webcore] .mode.m-nomove,:root[data-accent=webcore] .mode.m-auto{background-color:#000!important;background-image:linear-gradient(rgba(47,224,47,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(47,224,47,.14) 1px,transparent 1px)!important;background-size:14px 14px!important;border-radius:0!important}
+:root[data-accent=webcore] .mode span,:root[data-accent=webcore] .mode small,:root[data-accent=webcore] .mode p{color:var(--ink)!important;opacity:1}
+:root[data-accent=webcore][data-theme=light] .mode,:root[data-accent=webcore][data-theme=light] .mode.m-classic,:root[data-accent=webcore][data-theme=light] .mode.m-blitz,:root[data-accent=webcore][data-theme=light] .mode.m-streak,:root[data-accent=webcore][data-theme=light] .mode.m-speed,:root[data-accent=webcore][data-theme=light] .mode.m-nomove,:root[data-accent=webcore][data-theme=light] .mode.m-auto{background-color:#fff!important}
+:root[data-accent=webcore] .seg button,:root[data-accent=webcore] .chips button{border-radius:0!important}
+:root[data-accent=webcore] .mode .mIco,:root[data-accent=webcore] .mode svg{color:var(--acc1)}
+
+:root[data-accent=webcore][data-theme=light] .gameName,:root[data-accent=webcore][data-theme=light] .card h1{color:#0f7a12;text-shadow:none}
+:root[data-accent=webcore][data-theme=light] h1,:root[data-accent=webcore][data-theme=light] h2,:root[data-accent=webcore][data-theme=light] h3{text-shadow:none}
 </style>
 </head>
 <body>
@@ -652,10 +720,9 @@ body:has(#gate:not(.hidden)) #guessBox,body:has(#settings:not(.hidden)) #guessBo
 
 <header id="hud">
   <div class="pill glass"><b class="gameName">Orbis</b><span><span id="hudRoundLbl">Round</span> <strong id="hudRound">–</strong></span><span id="hudPtsWrap"><span data-i18n="points">Points</span> <strong id="hudScore">0</strong></span></div>
-  <button id="avBtn" class="pill glass" type="button" title="Profilbild wechseln"><i class="av" id="avDot"></i></button>
+  <button id="avBtn" class="pill glass" type="button" title="Profil"><i class="av" id="avDot"></i></button>
   <div class="pill glass hudLvl"><span id="hudLvl">Lv 1</span><i class="hudLvlTrack"><i id="hudLvlBar"></i></i></div>
   <div id="timer" class="pill glass hidden">1:00</div>
-  <button id="skipBtn" class="ghost glass" data-i18n="skip" data-i18n-title="skipTip">New location</button>
   <button id="blockBtn" class="ghost glass" data-i18n="blockBtn" data-i18n-title="blockTip">Block image</button>
   <button id="hintBtn" class="ghost glass hidden"><span data-i18n="hintBtn">Hint</span> <small id="hintCost"></small></button>
   <button id="homeBtn" class="ghost glass" data-i18n="backStart">Back to start</button>
@@ -761,6 +828,7 @@ body:has(#gate:not(.hidden)) #guessBox,body:has(#settings:not(.hidden)) #guessBo
         <button data-accent-btn="graphite" style="--s1:#5b6576;--s2:#a3adbd"><i></i><span data-i18n="aGraphite">Graphite</span></button>
         <button data-accent-btn="ops" style="--s1:#052814;--s2:#4dff7a"><i></i><span data-i18n="aOps">Covert Ops</span></button>
         <button data-accent-btn="obsidian" style="--s1:#8b6cff;--s2:#1f2230"><i></i><span data-i18n="aObsidian">Obsidian</span></button>
+        <button data-accent-btn="webcore" style="--s1:#000000;--s2:#2fe02f"><i></i><span data-i18n="aWebcore">Webcore</span></button>
         <button data-accent-btn="crimson" style="--s1:#000000;--s2:#ff2020"><i></i><span data-i18n="aCrimson">Red Ops</span></button>
       </div>
       <small data-i18n="themeHint">Changes menus and map. Street images stay as they are.</small>
@@ -1015,7 +1083,7 @@ const I18N = {
     modeClassic: 'Classic', modeClassicDesc: '5 rounds · pin the exact spot', modeBlitz: 'Blitz', modeBlitzDesc: '60 seconds · as many countries as you can', leaderboard: 'Leaderboard', correct: 'Correct', timeUp: 'Time’s up!', countriesRight: 'countries right', save: 'Save score', saved: 'Saved!', menu: 'Menu', player: 'Player', score: 'Score', date: 'Date', boardHint: 'Saved on this computer. The Steam version will use global Steam leaderboards.', noScores: 'No scores yet – be the first!', back: 'Back', newBest: 'New personal best!', itWas: 'It was {c}', blitzNeedsData: 'Country borders could not be loaded – Blitz needs them. Check your connection.', yourNamePh: 'Your name',
     controlsTouch: 'Drag to look around · pinch to zoom · tap the map, then Guess',
     tapMap: 'Tap the map',
-    modeStreak: 'Streak', modeStreakDesc: 'Countries in a row · one mistake ends it', modeSpeed: 'Speed', modeSpeedDesc: '5 rounds · 20 seconds each', modeNoMove: 'No Move', modeNoMoveDesc: '5 rounds · no walking, no looking around, no zoom, no walking', region: 'Region', rWorld: 'World', rEurope: 'Europe', rAmericas: 'Americas', rAsia: 'Asia & Oceania', rAfrica: 'Africa', streakOver: 'Streak over!', inARow: 'in a row', noGuess: 'Time’s up – no guess', accent: 'Color theme', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aObsidian: 'Obsidian', aOps: 'Covert Ops', aCrimson: 'Red Ops',
+    modeStreak: 'Streak', modeStreakDesc: 'Countries in a row · one mistake ends it', modeSpeed: 'Speed', modeSpeedDesc: '5 rounds · 20 seconds each', modeNoMove: 'No Move', modeNoMoveDesc: '5 rounds · no walking, no looking around, no zoom, no walking', region: 'Region', rWorld: 'World', rEurope: 'Europe', rAmericas: 'Americas', rAsia: 'Asia & Oceania', rAfrica: 'Africa', streakOver: 'Streak over!', inARow: 'in a row', noGuess: 'Time’s up – no guess', accent: 'Color theme', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aObsidian: 'Obsidian', aWebcore: 'Webcore', aOps: 'Covert Ops', aCrimson: 'Red Ops',
     a_level_5: 'Rising star', d_level_5: 'Reach level 5', a_level_10: 'Veteran', d_level_10: 'Reach level 10', a_level_20: 'Legend of Orbis', d_level_20: 'Reach level 20', lvlLine: 'Level {l} · {a} / {b} XP', xpGot: '+{n} XP',
     scopeAll: 'All players', scopeLocal: 'This device',
     profStats: 'Overview', profRanks: 'Rankings', profFriends: 'Friends', profRequests: 'Requests', profManage: 'Account settings', profBoard: 'Open leaderboard', profProgress: 'XP progress', profRecent: 'Recent games', profBests: 'Personal bests', profTop5: 'Top 5', topAll: 'Worldwide', topFriends: 'Friends only', profStreak: 'Day streak', profBestStreak: 'Longest streak', profBestRound: 'Best round', profBestDay: 'Games in a day', profBestC: 'Best countries (avg. distance)', profWorstC: 'Hardest countries', profShelf: 'Achievements', friendNoReq: 'No open requests.', profGames: 'Games played', profAch: 'Achievements', profBest: 'Best', profMyRank: 'Your place', friendName: 'Player name', friendSend: 'Send request', friendAccept: 'Accept', friendDecline: 'Decline', friendRemove: 'Remove', friendIn: 'Requests', friendOut: 'Sent', friendList: 'Friends', friendNone: 'No friends yet.', friendNotFound: 'No player with that name.', friendLogin: 'Log in to add friends.', friendSent: 'Request sent.',
@@ -1056,7 +1124,7 @@ const I18N = {
     modeClassic: 'Classic', modeClassicDesc: '5 Runden · den genauen Ort treffen', modeBlitz: 'Blitz', modeBlitzDesc: '60 Sekunden · so viele Länder wie möglich', leaderboard: 'Bestenliste', correct: 'Richtig', timeUp: 'Zeit ist um!', countriesRight: 'Länder richtig', save: 'Score speichern', saved: 'Gespeichert!', menu: 'Menü', player: 'Spieler', score: 'Punkte', date: 'Datum', boardHint: 'Auf diesem Computer gespeichert. Die Steam-Version nutzt die weltweiten Steam-Bestenlisten.', noScores: 'Noch keine Einträge – sei der Erste!', back: 'Zurück', newBest: 'Neuer persönlicher Rekord!', itWas: 'Es war {c}', blitzNeedsData: 'Die Ländergrenzen konnten nicht geladen werden – Blitz braucht sie. Prüfe deine Verbindung.', yourNamePh: 'Dein Name',
     controlsTouch: 'Ziehen zum Umschauen · zwei Finger zum Zoomen · Karte antippen, dann Raten',
     tapMap: 'Tippe auf die Karte',
-    modeStreak: 'Streak', modeStreakDesc: 'Länder am Stück · ein Fehler beendet die Serie', modeSpeed: 'Speed', modeSpeedDesc: '5 Runden · je 20 Sekunden', modeNoMove: 'No Move', modeNoMoveDesc: '5 Runden · umschauen, aber nicht laufen', region: 'Region', rWorld: 'Welt', rEurope: 'Europa', rAmericas: 'Amerika', rAsia: 'Asien & Ozeanien', rAfrica: 'Afrika', streakOver: 'Serie vorbei!', inARow: 'am Stück', noGuess: 'Zeit ist um – kein Tipp', accent: 'Farbthema', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aObsidian: 'Obsidian', aOps: 'Covert Ops', aCrimson: 'Red Ops',
+    modeStreak: 'Streak', modeStreakDesc: 'Länder am Stück · ein Fehler beendet die Serie', modeSpeed: 'Speed', modeSpeedDesc: '5 Runden · je 20 Sekunden', modeNoMove: 'No Move', modeNoMoveDesc: '5 Runden · umschauen, aber nicht laufen', region: 'Region', rWorld: 'Welt', rEurope: 'Europa', rAmericas: 'Amerika', rAsia: 'Asien & Ozeanien', rAfrica: 'Afrika', streakOver: 'Serie vorbei!', inARow: 'am Stück', noGuess: 'Zeit ist um – kein Tipp', accent: 'Farbthema', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aObsidian: 'Obsidian', aWebcore: 'Webcore', aOps: 'Covert Ops', aCrimson: 'Red Ops',
     a_level_5: 'Aufsteiger', d_level_5: 'Erreiche Level 5', a_level_10: 'Veteran', d_level_10: 'Erreiche Level 10', a_level_20: 'Legende von Orbis', d_level_20: 'Erreiche Level 20', lvlLine: 'Level {l} · {a} / {b} XP', xpGot: '+{n} XP',
     scopeAll: 'Alle Spieler', scopeLocal: 'Dieses Gerät',
     profStats: 'Übersicht', profRanks: 'Ranglisten', profFriends: 'Freunde', profRequests: 'Anfragen', profManage: 'Konto-Einstellungen', profBoard: 'Zur Bestenliste', profProgress: 'XP-Verlauf', profRecent: 'Letzte Spiele', profBests: 'Bestwerte', profTop5: 'Top 5', topAll: 'Weltweit', topFriends: 'Nur Freunde', profStreak: 'Tage in Folge', profBestStreak: 'Längste Serie', profBestRound: 'Beste Runde', profBestDay: 'Spiele an einem Tag', profBestC: 'Beste Länder (Ø Entfernung)', profWorstC: 'Schwerste Länder', profShelf: 'Erfolge', friendNoReq: 'Keine offenen Anfragen.', profGames: 'Gespielte Spiele', profAch: 'Erfolge', profBest: 'Bestwert', profMyRank: 'Dein Platz', friendName: 'Spielername', friendSend: 'Anfrage senden', friendAccept: 'Annehmen', friendDecline: 'Ablehnen', friendRemove: 'Entfernen', friendIn: 'Anfragen', friendOut: 'Gesendet', friendList: 'Freunde', friendNone: 'Noch keine Freunde.', friendNotFound: 'Kein Spieler mit diesem Namen.', friendLogin: 'Melde dich an, um Freunde hinzuzufügen.', friendSent: 'Anfrage gesendet.',
@@ -1097,7 +1165,7 @@ const I18N = {
     modeClassic: 'Classique', modeClassicDesc: '5 manches · trouvez l’endroit exact', modeBlitz: 'Blitz', modeBlitzDesc: '60 secondes · un maximum de pays', leaderboard: 'Classement', correct: 'Correct', timeUp: 'Temps écoulé !', countriesRight: 'pays trouvés', save: 'Enregistrer le score', saved: 'Enregistré !', menu: 'Menu', player: 'Joueur', score: 'Score', date: 'Date', boardHint: 'Enregistré sur cet ordinateur. La version Steam utilisera les classements mondiaux Steam.', noScores: 'Aucun score pour l’instant – soyez le premier !', back: 'Retour', newBest: 'Nouveau record personnel !', itWas: 'C’était {c}', blitzNeedsData: 'Impossible de charger les frontières – le mode Blitz en a besoin. Vérifiez votre connexion.', yourNamePh: 'Votre nom',
     controlsTouch: 'Glisser pour regarder · pincer pour zoomer · touchez la carte, puis Deviner',
     tapMap: 'Touchez la carte',
-    modeStreak: 'Série', modeStreakDesc: 'Des pays d’affilée · une erreur et c’est fini', modeSpeed: 'Speed', modeSpeedDesc: '5 manches · 20 secondes chacune', modeNoMove: 'Sans bouger', modeNoMoveDesc: '5 manches · regarder autour, sans marcher', region: 'Région', rWorld: 'Monde', rEurope: 'Europe', rAmericas: 'Amériques', rAsia: 'Asie & Océanie', rAfrica: 'Afrique', streakOver: 'Série terminée !', inARow: 'd’affilée', noGuess: 'Temps écoulé – pas de choix', accent: 'Thème de couleur', aOcean: 'Glassy', aSunset: 'Coucher de soleil', aForest: 'Forêt', aAurora: 'Aurore', aGraphite: 'Graphite', aObsidian: 'Obsidian', aOps: 'Covert Ops', aCrimson: 'Red Ops',
+    modeStreak: 'Série', modeStreakDesc: 'Des pays d’affilée · une erreur et c’est fini', modeSpeed: 'Speed', modeSpeedDesc: '5 manches · 20 secondes chacune', modeNoMove: 'Sans bouger', modeNoMoveDesc: '5 manches · regarder autour, sans marcher', region: 'Région', rWorld: 'Monde', rEurope: 'Europe', rAmericas: 'Amériques', rAsia: 'Asie & Océanie', rAfrica: 'Afrique', streakOver: 'Série terminée !', inARow: 'd’affilée', noGuess: 'Temps écoulé – pas de choix', accent: 'Thème de couleur', aOcean: 'Glassy', aSunset: 'Coucher de soleil', aForest: 'Forêt', aAurora: 'Aurore', aGraphite: 'Graphite', aObsidian: 'Obsidian', aWebcore: 'Webcore', aOps: 'Covert Ops', aCrimson: 'Red Ops',
     a_level_5: 'Étoile montante', d_level_5: 'Atteins le niveau 5', a_level_10: 'Vétéran', d_level_10: 'Atteins le niveau 10', a_level_20: 'Légende d’Orbis', d_level_20: 'Atteins le niveau 20', lvlLine: 'Niveau {l} · {a} / {b} XP', xpGot: '+{n} XP',
     scopeAll: 'Tous les joueurs', scopeLocal: 'Cet appareil',
     blockBtn: 'Mauvaise image', blockTip: 'Remplacer cette image de rue. Elle va sur la liste commune, personne ne la recevra plus.',
@@ -1135,7 +1203,7 @@ const I18N = {
     modeClassic: 'Clásico', modeClassicDesc: '5 rondas · acierta el lugar exacto', modeBlitz: 'Blitz', modeBlitzDesc: '60 segundos · todos los países que puedas', leaderboard: 'Clasificación', correct: 'Aciertos', timeUp: '¡Se acabó el tiempo!', countriesRight: 'países acertados', save: 'Guardar puntuación', saved: '¡Guardado!', menu: 'Menú', player: 'Jugador', score: 'Puntos', date: 'Fecha', boardHint: 'Guardado en este ordenador. La versión de Steam usará las clasificaciones mundiales de Steam.', noScores: 'Aún no hay puntuaciones: ¡sé el primero!', back: 'Volver', newBest: '¡Nuevo récord personal!', itWas: 'Era {c}', blitzNeedsData: 'No se pudieron cargar las fronteras; el modo Blitz las necesita. Revisa tu conexión.', yourNamePh: 'Tu nombre',
     controlsTouch: 'Arrastra para mirar · pellizca para zoom · toca el mapa y luego Adivinar',
     tapMap: 'Toca el mapa',
-    modeStreak: 'Racha', modeStreakDesc: 'Países seguidos · un error y se acaba', modeSpeed: 'Speed', modeSpeedDesc: '5 rondas · 20 segundos cada una', modeNoMove: 'Sin moverse', modeNoMoveDesc: '5 rondas · mira alrededor, sin caminar', region: 'Región', rWorld: 'Mundo', rEurope: 'Europa', rAmericas: 'América', rAsia: 'Asia y Oceanía', rAfrica: 'África', streakOver: '¡Racha terminada!', inARow: 'seguidos', noGuess: 'Se acabó el tiempo: sin respuesta', accent: 'Tema de color', aOcean: 'Glassy', aSunset: 'Atardecer', aForest: 'Bosque', aAurora: 'Aurora', aGraphite: 'Grafito', aObsidian: 'Obsidian', aOps: 'Covert Ops', aCrimson: 'Red Ops',
+    modeStreak: 'Racha', modeStreakDesc: 'Países seguidos · un error y se acaba', modeSpeed: 'Speed', modeSpeedDesc: '5 rondas · 20 segundos cada una', modeNoMove: 'Sin moverse', modeNoMoveDesc: '5 rondas · mira alrededor, sin caminar', region: 'Región', rWorld: 'Mundo', rEurope: 'Europa', rAmericas: 'América', rAsia: 'Asia y Oceanía', rAfrica: 'África', streakOver: '¡Racha terminada!', inARow: 'seguidos', noGuess: 'Se acabó el tiempo: sin respuesta', accent: 'Tema de color', aOcean: 'Glassy', aSunset: 'Atardecer', aForest: 'Bosque', aAurora: 'Aurora', aGraphite: 'Grafito', aObsidian: 'Obsidian', aWebcore: 'Webcore', aOps: 'Covert Ops', aCrimson: 'Red Ops',
     a_level_5: 'Estrella en ascenso', d_level_5: 'Alcanza el nivel 5', a_level_10: 'Veterano', d_level_10: 'Alcanza el nivel 10', a_level_20: 'Leyenda de Orbis', d_level_20: 'Alcanza el nivel 20', lvlLine: 'Nivel {l} · {a} / {b} XP', xpGot: '+{n} XP',
     scopeAll: 'Todos los jugadores', scopeLocal: 'Este dispositivo',
     blockBtn: 'Imagen mala', blockTip: 'Reemplazar esta imagen de calle. Va a la lista común, para que nadie más la reciba.',
@@ -1470,6 +1538,7 @@ const MAP_PALETTE = {
   graphite: { dark: { land: '#2b3039', water: '#14171d', line: '#cfd5df' }, light: { land: '#e4e7ec', water: '#b9c4d2', line: '#3a4352' } },
   ops: { dark: { land: '#0b1a0f', water: '#02080a', line: '#4dff7a' }, light: { land: '#d3f0dc', water: '#9fd6b0', line: '#0a6b2e' } },
   obsidian: { dark: { land: '#262a3d', water: '#12141d', line: '#b79bff' }, light: { land: '#dfe3f0', water: '#c3cbe0', line: '#5a43c9' } },
+  webcore: { dark: { land: '#06140a', water: '#02010c', line: '#2fe02f' }, light: { land: '#e5f7de', water: '#cdb8f2', line: '#17731a' } },
   crimson: { dark: { land: '#2b0505', water: '#120000', line: '#ff4444' }, light: { land: '#f6d6d6', water: '#e59a9a', line: '#7a0000' } }
 };
 function mapPalette() { const pal = MAP_PALETTE[settings.accent]; return pal ? pal[settings.theme === 'light' ? 'light' : 'dark'] : null; }
@@ -1643,6 +1712,7 @@ const GLOBE_PAL = {
   graphite: { hi: '#e4e7ec', mid: '#6b717c', lo: '#1a1c20', line: 'rgba(255,255,255,.35)', rim: '#c9ced8' },
   ops:      { hi: '#7dff9c', mid: '#0f7a2e', lo: '#03150a', line: 'rgba(140,255,170,.45)', rim: '#4dff7a' },
   obsidian: { hi: '#c9b8ff', mid: '#5b45c9', lo: '#12141d', line: 'rgba(210,200,255,.4)', rim: '#9a80ff' },
+  webcore:  { hi: '#c9ffa0', mid: '#1a8a2a', lo: '#04040f', line: 'rgba(193,91,255,.55)', rim: '#2fe02f' },
   crimson:  { hi: '#ff4a3a', mid: '#8a0606', lo: '#2a0000', line: 'rgba(255,200,190,.5)', rim: '#ff2a2a' }
 };
 function drawRedGlobe(g, cx, cy, R, rot, tilt, lw, light, pal) {
@@ -2455,7 +2525,7 @@ function resetGuessMapView() {
 }
 function backToStart(msg) {
   $('hints').classList.add('hidden'); $('hintBtn').classList.add('hidden');
-  flushGame(); stopBlitzClock(); stopRoundClock(); stopAutoDrive(); setMovement(true); mode = 'classic'; $('timer').classList.add('hidden'); $('skipBtn').classList.remove('hidden');
+  flushGame(); stopBlitzClock(); stopRoundClock(); stopAutoDrive(); setMovement(true); mode = 'classic'; $('timer').classList.add('hidden'); $('skipBtn')?.classList.remove('hidden');
   hide('loading'); hide('result'); hide('end'); hide('blitzEnd'); hide('board');
   $('startErr').textContent = msg || '';
   round = 0; busy = false; hud(); show('start');
@@ -2716,7 +2786,7 @@ function showEnd() {
 
 function newGame(m) {
   stopBlitzClock(); stopRoundClock(); mode = ['speed', 'nomove', 'auto'].includes(m) ? m : 'classic'; $('timer').classList.add('hidden');
-  $('skipBtn').classList.remove('hidden');
+  $('skipBtn')?.classList.remove('hidden');
   total = 0; round = 0; results = []; skippedThisGame = false; hintsUsedGame = false; gameStartAt = performance.now();
   hide('end'); hide('start'); hide('blitzEnd'); hide('board');
   $('endSave').disabled = false; $('endSave').textContent = t('save');
@@ -2754,7 +2824,8 @@ document.querySelectorAll('.pwToggle').forEach(b => b.onclick = () => {
   i.type = show ? 'text' : 'password'; b.textContent = t(show ? 'pwHide' : 'pwShow');
 });
 $('avClear').onclick = () => { Ach.data.avatarImg = ''; Ach.save(); markAvatarChoice(); hud(); if (typeof acctPush === 'function') acctPush(); };
-$('avBtn').onclick = () => { openSettings(); setTimeout(() => $('accountSet').scrollIntoView({ block: 'center', behavior: 'smooth' }), 120); };
+$('avBtn').onclick = openProfile;   // the profile has the buttons for picture and account
+document.querySelector('.hudLvl').onclick = openProfile;
 const Board = {
   key: 'pinfall_scores',
   load() { try { return JSON.parse(localStorage.getItem(this.key) || '{}'); } catch (e) { return {}; } },
@@ -2915,7 +2986,7 @@ async function startBlitz(m) {
   if (!countries) { $('startErr').textContent = t('blitzNeedsData'); return; }
   mode = m; total = 0; round = 1; results = [];
   setMovement(true);
-  $('skipBtn').classList.toggle('hidden', m === 'streak');   // no skipping in a streak
+  $('skipBtn')?.classList.toggle('hidden', m === 'streak');   // no skipping in a streak
   Object.assign(blitz, { left: BLITZ_MS, score: 0, log: [], lastBeep: null });
   hide('start'); hide('end'); hide('blitzEnd'); hide('board');
   $('beSave').disabled = false; $('beSave').textContent = t('save');
@@ -3057,7 +3128,6 @@ $('blockBtn').onclick = () => {
   pool = pool.filter(x => String(x.id) !== String(cur.id));
   skippedThisGame = true; stopRoundClock(); round--; nextRound();
 };
-$('skipBtn').onclick = () => { if (isCountryMode()) return blitzSkip(); if (busy || !round) return; skippedThisGame = true; stopRoundClock(); round--; nextRound(); };
 $('nextBtn').onclick = () => { if (round < ROUNDS) nextRound(); else showEnd(); };
 $('againBtn').onclick = () => newGame(mode);
 // Show unexpected errors in a small box instead of failing silently (helps with testing)
