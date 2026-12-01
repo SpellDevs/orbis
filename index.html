@@ -1123,7 +1123,7 @@ function dbg(msg) {
   if (el) { el.textContent = dbgLines.join('\n'); el.scrollTop = el.scrollHeight; }
 }
 window.dbg = dbg;
-const gmap = L.map('guessMap', { worldCopyJump: true, minZoom: 1, maxZoom: 9, zoomControl: false, zoomSnap: 0.5, zoomDelta: 1, wheelPxPerZoomLevel: 110, wheelDebounceTime: 30 }).setView([25, 0], 1);
+const gmap = L.map('guessMap', { worldCopyJump: true, minZoom: 1, maxZoom: 9, zoomControl: false }).setView([25, 0], 1);
 window.__gmap = gmap;
 const rmap = L.map('resMap', { worldCopyJump: true }).setView([25, 0], 1);
 const gTiles = L.layerGroup().addTo(gmap), rTiles = L.layerGroup().addTo(rmap);
@@ -1480,7 +1480,11 @@ $('dbgClear').onclick = () => { dbgLines.length = 0; $('dbgLog').textContent = '
 let mapRaf = 0;
 const gro = new ResizeObserver(() => {
   if (mapRaf) return;
-  mapRaf = requestAnimationFrame(() => { mapRaf = 0; try { gmap.invalidateSize({ animate: false, pan: false }); } catch (e) {} });
+  mapRaf = requestAnimationFrame(() => {
+    mapRaf = 0;
+    try { gmap.invalidateSize({ animate: false, pan: false }); } catch (e) {}
+    try { gTiles.eachLayer(l => { const m = l.getMaplibreMap && l.getMaplibreMap(); if (m) m.resize(); }); } catch (e) {}
+  });
 });
 gro.observe($('guessMap'));
 $('sizeBtn').onclick = () => $('guessBox').classList.toggle('big');
