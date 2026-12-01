@@ -169,6 +169,11 @@ a{color:var(--acc2)}
 @keyframes chipIn{from{opacity:0;transform:translateY(.4rem)}}
 #guessInfo small{color:var(--muted);font-weight:600}
 /* map tools (top right, only while open): smaller / bigger / keep open */
+/* zoom buttons beside the guess box (outside it), follow its width */
+#zoomSide{position:fixed;bottom:.9rem;right:calc(.9rem + var(--gb-w,19rem) + .5rem);z-index:21;display:flex;flex-direction:column;gap:.35rem;transition:right .4s cubic-bezier(.2,.9,.25,1)}
+#zoomSide button{width:2.4rem;height:2.4rem;min-height:0;padding:0;font-size:1.3rem;font-weight:700;line-height:1;border-radius:.7rem;background:rgba(8,16,34,.82);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 .2rem .7rem rgba(0,0,0,.35)}
+:root[data-theme=light] #zoomSide button{background:rgba(255,255,255,.95);color:#16213a;border-color:rgba(0,0,0,.12)}
+#zoomSide button:disabled{opacity:.35}
 #mapTools{position:absolute;top:.45rem;right:.45rem;z-index:500;display:flex;gap:.3rem;opacity:0;pointer-events:none;transition:opacity .2s}
 #guessBox.big #mapTools{opacity:1;pointer-events:auto}
 #mapTools button{width:2rem;height:2rem;min-height:0;padding:0;border-radius:.55rem;font-size:1rem;line-height:1;display:grid;place-items:center;background:rgba(8,16,34,.78);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 .2rem .6rem rgba(0,0,0,.3)}
@@ -407,6 +412,8 @@ button,.leaflet-container{touch-action:manipulation}
   #guessBox.big #guessMap,#guessBox.big[data-size] #guessMap{height:58vh}
   #guessBox.big[data-size]{width:auto}
   #mapTools .sz{display:none}
+  #zoomSide{right:.6rem;bottom:calc(.4rem + env(safe-area-inset-bottom) + 26vh + .6rem)}
+  body:has(#guessBox.big) #zoomSide{bottom:calc(.4rem + env(safe-area-inset-bottom) + 58vh + .6rem)}
   #guessRow button{min-height:3rem;font-size:1.05rem}
   .overlay{padding:.6rem}
   .card{padding:1.2rem;border-radius:1.2rem}
@@ -437,6 +444,10 @@ button,.leaflet-container{touch-action:manipulation}
   <button id="gearBtn" class="ghost glass" data-i18n-title="settings">⚙</button>
 </header>
 
+<div id="zoomSide" aria-label="Zoom">
+  <button id="zoomIn" type="button" title="+">+</button>
+  <button id="zoomOut" type="button" title="−">−</button>
+</div>
 <div id="guessBox" class="glass">
   <div id="sheetHandle" aria-hidden="true"></div>
   <div id="mapWrap">
@@ -934,7 +945,7 @@ async function ofmStyle(theme) {
   return ofmDark;
 }
 // ---------- Maps ----------
-const gmap = L.map('guessMap', { worldCopyJump: true, minZoom: 1 }).setView([25, 0], 1);
+const gmap = L.map('guessMap', { worldCopyJump: true, minZoom: 1, zoomControl: false }).setView([25, 0], 1);
 window.__gmap = gmap;
 const rmap = L.map('resMap', { worldCopyJump: true }).setView([25, 0], 1);
 const gTiles = L.layerGroup().addTo(gmap), rTiles = L.layerGroup().addTo(rmap);
@@ -1198,6 +1209,16 @@ gmap.on('click', e => {
 function setGuessLabel() {
   const b = $('guessBtn'); b.textContent = t('guess');
   if (finePointer) { const k = document.createElement('kbd'); k.textContent = 'Space'; b.appendChild(k); }
+}
+{
+  const box = $('guessBox');
+  const setW = () => document.documentElement.style.setProperty('--gb-w', box.offsetWidth + 'px');
+  new ResizeObserver(setW).observe(box); setW();
+  const zs = () => { $('zoomIn').disabled = gmap.getZoom() >= gmap.getMaxZoom(); $('zoomOut').disabled = gmap.getZoom() <= gmap.getMinZoom(); };
+  $('zoomIn').onclick = () => gmap.zoomIn(1);
+  $('zoomOut').onclick = () => gmap.zoomOut(1);
+  gmap.on('zoomend', zs); zs();
+  L.DomEvent.disableClickPropagation($('zoomSide'));
 }
 let mapRaf = 0;
 const gro = new ResizeObserver(() => {
