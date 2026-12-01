@@ -208,6 +208,15 @@ a{color:var(--acc2)}
 #pulse{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(var(--glow),.3),transparent 70%);transition:opacity .2s}
 #pulse.on{opacity:1;transition:none}
 .pwToggle{display:block;margin:0 0 .4rem auto;padding:.2rem .5rem;min-height:0;font-size:.78rem;background:none;border:0;box-shadow:none;color:var(--muted);text-decoration:underline;cursor:pointer}
+.profHead{display:flex;align-items:center;gap:.9rem;margin-bottom:.6rem}
+.profHead .av{width:3.4rem;height:3.4rem;margin:0}
+#profile .card{width:min(34rem,100%)}
+#profile table{margin-top:.6rem}
+.frRow{display:flex;align-items:center;gap:.5rem;padding:.45rem 0;border-bottom:1px solid var(--stroke)}
+.frRow .frName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frRow button{min-height:2.2rem;padding:.3rem .6rem;font-size:.8rem}
+.frAdd{display:flex;gap:.5rem;margin:.6rem 0 .2rem}
+.frAdd input{flex:1;min-width:0;font:inherit;padding:.55rem .8rem;border-radius:.8rem;border:1px solid var(--stroke);background:var(--field);color:var(--ink)}
 .hudLvl{display:flex;align-items:center;gap:.6rem;font-size:.95rem;font-weight:700;white-space:nowrap;padding:.5rem .9rem}
 .hudLvlTrack{display:block;width:10rem;height:.65rem;border-radius:.4rem;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
 .hudLvlTrack>i{display:block;height:100%;width:0;background:currentColor;transition:width .4s}
@@ -805,6 +814,14 @@ body:has(#gate:not(.hidden)) #guessBox,body:has(#settings:not(.hidden)) #guessBo
   </div>
 </div>
 
+<div id="profile" class="overlay hidden">
+  <div class="card glass">
+    <div class="profHead"><i class="av avBig" id="profAv"></i><div><h2 id="profName"></h2><p class="credit" id="profSub"></p></div></div>
+    <div class="seg" id="profSeg"><button data-prof="stats" class="on" data-i18n="profStats">Overview</button><button data-prof="ranks" data-i18n="profRanks">Rankings</button><button data-prof="friends" data-i18n="profFriends">Friends</button></div>
+    <div id="profBody"></div>
+    <div class="row"><button id="profClose" class="ghost" type="button" data-i18n="back">Back</button></div>
+  </div>
+</div>
 <div id="board" class="overlay hidden">
   <div class="card glass">
     <h2 data-i18n="leaderboard">Leaderboard</h2>
@@ -960,6 +977,7 @@ const I18N = {
     modeStreak: 'Streak', modeStreakDesc: 'Countries in a row · one mistake ends it', modeSpeed: 'Speed', modeSpeedDesc: '5 rounds · 20 seconds each', modeNoMove: 'No Move', modeNoMoveDesc: '5 rounds · no walking, no looking around, no zoom, no walking', region: 'Region', rWorld: 'World', rEurope: 'Europe', rAmericas: 'Americas', rAsia: 'Asia & Oceania', rAfrica: 'Africa', streakOver: 'Streak over!', inARow: 'in a row', noGuess: 'Time’s up – no guess', accent: 'Color theme', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aOps: 'Covert Ops', aCrimson: 'Red Ops',
     a_level_5: 'Rising star', d_level_5: 'Reach level 5', a_level_10: 'Veteran', d_level_10: 'Reach level 10', a_level_20: 'Legend of Orbis', d_level_20: 'Reach level 20', lvlLine: 'Level {l} · {a} / {b} XP', xpGot: '+{n} XP',
     scopeAll: 'All players', scopeLocal: 'This device',
+    profStats: 'Overview', profRanks: 'Rankings', profFriends: 'Friends', profGames: 'Games played', profAch: 'Achievements', profBest: 'Best', profMyRank: 'Your place', friendName: 'Player name', friendSend: 'Send request', friendAccept: 'Accept', friendDecline: 'Decline', friendRemove: 'Remove', friendIn: 'Requests', friendOut: 'Sent', friendList: 'Friends', friendNone: 'No friends yet.', friendNotFound: 'No player with that name.', friendLogin: 'Log in to add friends.', friendSent: 'Request sent.',
     blockBtn: 'Block image', blockTip: 'Never show this street image again (for example a sign with the city or country name)',
     share: 'Share', copied: 'Copied!', shareText: 'I scored {p} in Orbis ({m}). Can you beat that?',
     acctBtnLvl: 'Level {l}', gateTitle: 'Welcome to Orbis', gateText: 'Log in so your level stays on all devices. Or play as a guest.', phMail: 'Email', phPass: 'Password (min. 6 characters)', account: 'Account', acctLogin: 'Log in', acctSignup: 'Sign up', acctLogout: 'Log out', acctGuest: 'Play as guest', acctWho: '{e} · Level {l} · {x} XP', acctErrNo: 'Account is not available right now.', acctErrInput: 'Enter email and a password (min. 6 characters).', acctErrConfirm: 'Please confirm the email we sent you first.', acctErrLoad: 'Loading failed: {m}', acctErrSave: 'Saving failed: {m}', pwShow: 'Show password', pwHide: 'Hide password', avatarLbl: 'Profile picture', avatarUp: 'Upload picture', avatarClear: 'Remove',
@@ -1000,6 +1018,7 @@ const I18N = {
     modeStreak: 'Streak', modeStreakDesc: 'Länder am Stück · ein Fehler beendet die Serie', modeSpeed: 'Speed', modeSpeedDesc: '5 Runden · je 20 Sekunden', modeNoMove: 'No Move', modeNoMoveDesc: '5 Runden · umschauen, aber nicht laufen', region: 'Region', rWorld: 'Welt', rEurope: 'Europa', rAmericas: 'Amerika', rAsia: 'Asien & Ozeanien', rAfrica: 'Afrika', streakOver: 'Serie vorbei!', inARow: 'am Stück', noGuess: 'Zeit ist um – kein Tipp', accent: 'Farbthema', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aOps: 'Covert Ops', aCrimson: 'Red Ops',
     a_level_5: 'Aufsteiger', d_level_5: 'Erreiche Level 5', a_level_10: 'Veteran', d_level_10: 'Erreiche Level 10', a_level_20: 'Legende von Orbis', d_level_20: 'Erreiche Level 20', lvlLine: 'Level {l} · {a} / {b} XP', xpGot: '+{n} XP',
     scopeAll: 'Alle Spieler', scopeLocal: 'Dieses Gerät',
+    profStats: 'Übersicht', profRanks: 'Ranglisten', profFriends: 'Freunde', profGames: 'Gespielte Spiele', profAch: 'Erfolge', profBest: 'Bestwert', profMyRank: 'Dein Platz', friendName: 'Spielername', friendSend: 'Anfrage senden', friendAccept: 'Annehmen', friendDecline: 'Ablehnen', friendRemove: 'Entfernen', friendIn: 'Anfragen', friendOut: 'Gesendet', friendList: 'Freunde', friendNone: 'Noch keine Freunde.', friendNotFound: 'Kein Spieler mit diesem Namen.', friendLogin: 'Melde dich an, um Freunde hinzuzufügen.', friendSent: 'Anfrage gesendet.',
     blockBtn: 'Bild sperren', blockTip: 'Dieses Straßenbild nie wieder zeigen (z. B. ein Schild mit Stadt- oder Ländername)',
     share: 'Teilen', copied: 'Kopiert!', shareText: 'Ich habe {p} in Orbis erreicht ({m}). Schaffst du mehr?',
     acctBtnLvl: 'Level {l}', gateTitle: 'Willkommen bei Orbis', gateText: 'Melde dich an, damit dein Level auf allen Geräten bleibt. Oder spiel als Gast.', phMail: 'E-Mail', phPass: 'Passwort (mind. 6 Zeichen)', account: 'Konto', acctLogin: 'Anmelden', acctSignup: 'Registrieren', acctLogout: 'Abmelden', acctGuest: 'Als Gast spielen', acctWho: '{e} · Level {l} · {x} XP', acctErrNo: 'Konto ist gerade nicht erreichbar.', acctErrInput: 'E-Mail und Passwort (mind. 6 Zeichen) eingeben.', acctErrConfirm: 'Bitte bestätige zuerst die E-Mail, die wir dir geschickt haben.', acctErrLoad: 'Laden fehlgeschlagen: {m}', acctErrSave: 'Speichern fehlgeschlagen: {m}', pwShow: 'Passwort anzeigen', pwHide: 'Passwort verbergen', avatarLbl: 'Profilbild', avatarUp: 'Bild hochladen', avatarClear: 'Entfernen',
@@ -1855,6 +1874,98 @@ function hud() {
   applyAvatar($('avDot'), Ach.data.avatarImg);
   $('hudLvl').textContent = 'Lv ' + L + ' · ' + (xp - cur) + '/' + (nxt - cur) + ' XP';
   $('hudLvlBar').style.width = Math.max(0, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
+}
+
+
+// ---------- Profile: overview, rankings and friends ----------
+let profTab = 'stats';
+const PROF_MODES = [['classic', 'modeClassic'], ['blitz', 'modeBlitz'], ['streak', 'modeStreak'], ['speed', 'modeSpeed'], ['nomove', 'modeNoMove'], ['time', null]];
+const elx = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+function openProfile() { profTab = profTab || 'stats'; show('profile'); renderProfile(); }
+function renderProfile() {
+  const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
+  applyAvatar($('profAv'), Ach.data.avatarImg);
+  $('profName').textContent = settings.playerName || t('player');
+  $('profSub').textContent = t('lvlLine', { l: L, a: xp - cur, b: nxt - cur });
+  document.querySelectorAll('#profSeg [data-prof]').forEach(b => b.classList.toggle('on', b.dataset.prof === profTab));
+  const body = $('profBody'); body.textContent = '';
+  if (profTab === 'stats') statsView(body);
+  else if (profTab === 'ranks') ranksView(body);
+  else friendsView(body);
+}
+document.querySelectorAll('#profSeg [data-prof]').forEach(b => b.onclick = () => { profTab = b.dataset.prof; renderProfile(); });
+$('profClose').onclick = () => hide('profile');
+
+function statsView(body) {
+  const rows = [[t('profGames'), String(Ach.data.games || 0)], [t('profAch'), Object.keys(Ach.data.unlocked || {}).length + ' / ' + ACH_DEFS.length]];
+  PROF_MODES.forEach(([m, key]) => rows.push([(key ? t(key) : 'Time') + ' · ' + t('profBest'), Board.top(m).length ? (m === 'time' ? fmtTime(Board.best(m)) : fmtNum(Board.best(m))) : '–']));
+  const table = elx('table');
+  rows.forEach(([a, b]) => { const tr = elx('tr'); tr.appendChild(elx('td', a)); tr.appendChild(elx('td', b, 'n')); table.appendChild(tr); });
+  body.appendChild(table);
+}
+
+async function rankFor(m) {
+  // place among all players, from the online list
+  const asc = m === 'time';
+  const { data: mine } = await sb.from('scores').select('score').eq('user_id', sbUser.id).eq('mode', m).order('score', { ascending: asc }).limit(1);
+  if (!mine || !mine.length) return '–';
+  const { count } = await sb.from('scores').select('*', { count: 'exact', head: true }).eq('mode', m)[asc ? 'lt' : 'gt']('score', mine[0].score);
+  return '#' + ((count || 0) + 1);
+}
+function ranksView(body) {
+  const table = elx('table');
+  const head = elx('tr'); ['', t('profBest'), t('profMyRank')].forEach(h => head.appendChild(elx('th', h))); table.appendChild(head);
+  body.appendChild(table);
+  PROF_MODES.forEach(([m, key]) => {
+    const tr = elx('tr'); tr.appendChild(elx('td', key ? t(key) : 'Time'));
+    const best = Board.top(m).length ? (m === 'time' ? fmtTime(Board.best(m)) : fmtNum(Board.best(m))) : '–';
+    tr.appendChild(elx('td', best, 'n'));
+    const rk = elx('td', sb && sbUser ? '…' : '–', 'n'); tr.appendChild(rk); table.appendChild(tr);
+    if (sb && sbUser) rankFor(m).then(r => rk.textContent = r).catch(() => rk.textContent = '–');
+  });
+  if (!sbUser) body.appendChild(elx('p', t('friendLogin'), 'credit'));
+}
+
+function personRow(p, buttons) {
+  const row = elx('div', null, 'frRow');
+  const av = elx('i', null, 'av'); applyAvatar(av, p.avatar_img); row.appendChild(av);
+  row.appendChild(elx('span', p.name || t('player'), 'frName'));
+  buttons.forEach(([label, fn]) => { const b = elx('button', label, 'ghost'); b.type = 'button'; b.onclick = fn; row.appendChild(b); });
+  return row;
+}
+async function friendsView(body) {
+  if (!sb || !sbUser) { body.appendChild(elx('p', t('friendLogin'), 'credit')); return; }
+  const me = sbUser.id;
+  const box = elx('div'); body.appendChild(box);
+  // add
+  const add = elx('div', null, 'frAdd');
+  const inp = elx('input'); inp.type = 'text'; inp.maxLength = 20; inp.placeholder = t('friendName'); inp.autocomplete = 'off';
+  const go = elx('button', t('friendSend'), 'ghost'); go.type = 'button';
+  const msg = elx('small', ''); msg.style.color = 'var(--muted)';
+  go.onclick = async () => {
+    const name = inp.value.trim(); if (!name) return;
+    const { data: found } = await sb.from('profiles').select('id, name').ilike('name', name).neq('id', me).limit(1);
+    if (!found || !found.length) { msg.textContent = t('friendNotFound'); return; }
+    const { error } = await sb.from('friendships').insert({ requester: me, addressee: found[0].id, status: 'pending' });
+    msg.textContent = error ? error.message : t('friendSent'); inp.value = ''; if (!error) renderProfile();
+  };
+  add.appendChild(inp); add.appendChild(go); box.appendChild(add); box.appendChild(msg);
+  // lists
+  const { data: rel, error } = await sb.from('friendships').select('id, requester, addressee, status').or('requester.eq.' + me + ',addressee.eq.' + me);
+  if (error) { box.appendChild(elx('p', error.message, 'credit')); return; }
+  const ids = [...new Set((rel || []).map(r => r.requester === me ? r.addressee : r.requester))];
+  const people = {};
+  if (ids.length) { const { data: ps } = await sb.from('profiles').select('id, name, avatar_img').in('id', ids); (ps || []).forEach(p => people[p.id] = p); }
+  const who = r => people[r.requester === me ? r.addressee : r.requester] || { name: '' };
+  const incoming = (rel || []).filter(r => r.status === 'pending' && r.addressee === me);
+  const outgoing = (rel || []).filter(r => r.status === 'pending' && r.requester === me);
+  const friends = (rel || []).filter(r => r.status === 'accepted');
+  const section = (title, list, fn) => { if (!list.length) return; box.appendChild(elx('h3', title)); list.forEach(r => box.appendChild(fn(r))); };
+  section(t('friendIn'), incoming, r => personRow(who(r), [[t('friendAccept'), async () => { await sb.from('friendships').update({ status: 'accepted' }).eq('id', r.id); renderProfile(); }], [t('friendDecline'), async () => { await sb.from('friendships').delete().eq('id', r.id); renderProfile(); }]]));
+  section(t('friendOut'), outgoing, r => personRow(who(r), [[t('friendRemove'), async () => { await sb.from('friendships').delete().eq('id', r.id); renderProfile(); }]]));
+  box.appendChild(elx('h3', t('friendList')));
+  if (!friends.length) box.appendChild(elx('p', t('friendNone'), 'credit'));
+  friends.forEach(r => box.appendChild(personRow(who(r), [[t('friendRemove'), async () => { await sb.from('friendships').delete().eq('id', r.id); renderProfile(); }]])));
 }
 
 // ---------- Mapillary ----------
@@ -3027,7 +3138,7 @@ async function acctStart(signup) {
   await acctSync();
   acctMsg(''); acctShow();
 }
-$('acctBtn').onclick = () => { openSettings(); setTimeout(() => $('accountSet').scrollIntoView({ block: 'center', behavior: 'smooth' }), 120); };
+$('acctBtn').onclick = () => { if (sbUser) return openProfile(); openSettings(); setTimeout(() => $('accountSet').scrollIntoView({ block: 'center', behavior: 'smooth' }), 120); };
 $('acctLogin').onclick = () => acctStart(false);
 $('acctSignup').onclick = () => acctStart(true);
 // the start screen uses the same login, just with its own fields
