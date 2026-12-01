@@ -735,6 +735,7 @@ html.calm #confetti,html.calm #globe,html.calm #pulse{display:none!important}
 .row{flex-wrap:wrap}
 #mpExitBtn{flex:1 1 auto}
 .mpModeSeg button,.seg button{min-width:0}
+#board td.n:last-child,#board th.n:last-child{white-space:nowrap;font-size:.85em}
 </style>
 </head>
 <body>
@@ -3361,7 +3362,7 @@ function renderBoard(m, highlight, refresh = true) {
   list.forEach((e, i) => {
     const tr = document.createElement('tr');
     if (i === highlight) tr.className = 'me';
-    [String(i + 1), e.name, m === 'time' ? fmtTime(e.score) : fmtNum(e.score), new Date(e.date).toLocaleDateString(lang)].forEach((v, k) => {
+    [String(i + 1), e.name, m === 'time' ? fmtTime(e.score) : fmtNum(e.score), (() => { const d = new Date(e.date); return d.toLocaleDateString(lang) + ' ' + d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }); })()].forEach((v, k) => {
       const td = document.createElement('td'); td.textContent = v; if (k >= 2) td.className = 'n';
       if (k === 1) {   // name, with the player's avatar and level
         td.textContent = '';
