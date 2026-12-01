@@ -1090,6 +1090,19 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
   .modes .mode small{text-align:left}
 }
 @media (max-width:400px){#start .menuSide .brand .gameName{font-size:1.45rem}#flagSeg button{padding:.25rem .4rem;font-size:.66rem}}
+
+.ach{cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.ach:hover,.ach:focus-visible{transform:translateY(-2px) scale(1.03);border-color:var(--acc1);outline:none}
+#achBig{position:fixed;z-index:120;width:min(19rem,calc(100vw - 1.6rem));padding:1.1rem 1.2rem 1.2rem;border-radius:1.4rem;text-align:center;pointer-events:none;background:linear-gradient(var(--field),var(--field)),var(--bg);background-color:var(--bg);border:1px solid var(--acc1);box-shadow:0 1.2rem 3rem rgba(0,0,0,.5),0 0 2.2rem rgba(var(--glow),.35);color:var(--ink);animation:achBigIn .16s ease-out both}
+#achBig.hidden{display:none}
+#achBig .badge{width:6.5rem;height:6.5rem;margin:0 auto .7rem}
+#achBig .badge svg{width:3.4rem;height:3.4rem}
+#achBig.locked .badge{background:var(--stroke);box-shadow:none;color:var(--muted)}
+#achBig b{display:block;font-size:1.2rem;margin-bottom:.3rem}
+#achBig p{margin:0;font-size:.95rem;line-height:1.4;color:var(--ink)}
+#achBig small{display:inline-block;margin-top:.7rem;padding:.2rem .7rem;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--field);color:var(--muted)}
+#achBig:not(.locked) small{color:var(--acc2)}
+@keyframes achBigIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -4406,6 +4419,24 @@ function nextAchToast() {
   buzz([12, 40, 12, 40, 30]);
   setTimeout(nextAchToast, 3700);
 }
+function achBigHide() { const e = document.getElementById('achBig'); if (e) e.classList.add('hidden'); }
+function achBig(card, a, got, hidden) {
+  let e = document.getElementById('achBig');
+  if (!e) { e = document.createElement('div'); e.id = 'achBig'; document.body.appendChild(e); }
+  e.textContent = ''; e.className = got ? '' : 'locked';
+  const bd = document.createElement('div'); bd.className = 'badge'; if (got) gotBadge(bd, a); else bd.innerHTML = svgIcon(hidden ? 'question' : 'lock');
+  const b = document.createElement('b'), p = document.createElement('p'), st = document.createElement('small');
+  b.textContent = hidden ? t('secretAch') : t('a_' + a.id); p.textContent = hidden ? t('secretHint') : t('d_' + a.id);
+  st.textContent = got ? '✓ ' + t('achUnlocked') : '🔒 ' + (lang === 'de' ? 'Noch gesperrt' : lang === 'fr' ? 'Verrouillé' : lang === 'es' ? 'Bloqueado' : 'Locked');
+  e.append(bd, b, p, st);
+  const r = card.getBoundingClientRect(), w = e.offsetWidth || 304;
+  e.style.visibility = 'hidden'; e.classList.remove('hidden');
+  const h = e.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2, y = r.top - h - 10;
+  if (y < 8) y = r.bottom + 10;
+  if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - h - 8);
+  e.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px'; e.style.top = y + 'px'; e.style.visibility = '';
+}
 function renderAch() {
   const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
   $('lvlLine').textContent = t('lvlLine', { l: L, a: xp - cur, b: nxt - cur });
@@ -4421,10 +4452,12 @@ function renderAch() {
     badge.className = 'badge'; if (got) gotBadge(badge, a); else badge.innerHTML = svgIcon(hiddenOne ? 'question' : 'lock');
     b.textContent = hiddenOne ? t('secretAch') : t('a_' + a.id); sp.textContent = hiddenOne ? t('secretHint') : t('d_' + a.id);
     txt.append(b, sp); card.append(badge, txt); grid.appendChild(card);
+    card.tabIndex = 0; card.onmouseenter = card.onfocus = () => achBig(card, a, got, hiddenOne); card.onmouseleave = card.onblur = achBigHide;
+    card.onclick = () => achBig(card, a, got, hiddenOne);
   });
 }
 $('achBtn').onclick = () => { renderAch(); show('achv'); };
-$('achClose').onclick = () => hide('achv');
+$('achClose').onclick = () => { achBigHide(); hide('achv'); };
 
 // ---------- Account (Supabase): login, so the level follows you to other devices ----------
 // Only the publishable key is in the game (it is meant for the browser). Security comes from the row rules in the database.
