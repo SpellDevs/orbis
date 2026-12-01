@@ -2678,7 +2678,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'h') toggleHints();
   else if (e.key === ' ' && !$('guessBtn').disabled) { e.preventDefault(); document.activeElement?.blur?.(); submitGuess(); }
 }, true);
-$('homeBtn').onclick = goHome;
+$('homeBtn').onclick = () => backToStart();   // back to the menu; R still moves to the start point of the street
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && isOpen('settings')) { hide('settings'); return; }
