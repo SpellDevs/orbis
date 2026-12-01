@@ -556,6 +556,8 @@ button,.leaflet-container{touch-action:manipulation}
   .toolbar .tool{min-height:2.75rem;justify-content:center;font-size:.85rem}
   #testBtn{display:none}
 }
+/* the guess map must not sit on top of a menu or login card that is open */
+body:has(#gate:not(.hidden)) #guessBox,body:has(#settings:not(.hidden)) #guessBox,body:has(#board:not(.hidden)) #guessBox,body:has(#achv:not(.hidden)) #guessBox,body:has(#tutorial:not(.hidden)) #guessBox{display:none!important}
 </style>
 </head>
 <body>
