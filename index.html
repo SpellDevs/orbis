@@ -30,13 +30,12 @@
 :root[data-accent=crimson] .toolbar button,:root[data-accent=crimson] #startGear{box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -4px 0 rgba(0,0,0,.35),0 .35rem 0 #2a0000!important}
 .flags svg{width:1.4em;height:.95em;vertical-align:-.12em;margin-right:.4em;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 /* On/off switches for checkboxes in Settings: pill with a round knob, coloured by the theme accent */
-input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:2.6rem;height:1.45rem;margin:0 .65rem 0 0;border-radius:1rem;border:0;background:color-mix(in srgb,var(--ink) 22%,transparent);cursor:pointer;vertical-align:middle;transition:background .25s ease,box-shadow .25s ease}
-input[type=checkbox]::after{content:'';position:absolute;top:.14rem;left:.14rem;width:1.17rem;height:1.17rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
-input[type=checkbox]:checked{background:var(--acc1);box-shadow:0 0 .7rem rgba(var(--glow),.45)}
-input[type=checkbox]:checked::after{transform:translateX(1.15rem)}
-input[type=checkbox]:hover{background:color-mix(in srgb,var(--ink) 30%,transparent)}
-input[type=checkbox]:checked:hover{background:var(--acc2)}
-input[type=checkbox]:focus-visible{outline:.18rem solid var(--acc2);outline-offset:.15rem}
+/* Settings options: a text chip (AN / AUS) in front of each label. The real checkbox stays in the page (hidden), so the JS and the label still work. */
+.check{position:relative}
+.check input[type=checkbox]{position:absolute;opacity:0;width:0;height:0;margin:0;pointer-events:none}
+.check::before{content:'AUS';flex:none;min-width:3.6rem;text-align:center;padding:.35rem .6rem;border-radius:.7rem;font-size:.78rem;font-weight:700;letter-spacing:.06em;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--muted);border:1px solid color-mix(in srgb,var(--ink) 24%,transparent);transition:background .2s,color .2s}
+.check:has(input:checked)::before{content:'AN';background:var(--acc1);color:#fff;border-color:transparent}
+.check:hover::before{filter:brightness(1.12)}
 /* Login fields (start screen and Settings → Konto) */
 #gate .card{width:min(26rem,calc(100vw - 2rem));padding:1.4rem 1.4rem 1.2rem;display:flex;flex-direction:column;gap:.35rem;text-align:center}
 #gate h2{margin:0 0 .1rem}
