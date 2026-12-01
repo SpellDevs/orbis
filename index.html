@@ -567,7 +567,6 @@ button,.leaflet-container{touch-action:manipulation}
         <button data-region-btn="africa" data-i18n="rAfrica">Africa</button>
       </div>
       <div class="chips flags" id="flagSeg"><button type="button" data-flag="de">🇩🇪 Deutsch</button><button type="button" data-flag="en">🇬🇧 English</button></div>
-      <div class="chips" id="nmpzSeg"><button id="nmpzBtn" type="button" data-i18n="nmpz">NMPZ: no move, no pan, no zoom</button></div>
       <div class="err" id="startErr"></div>
       <pre id="diag" class="credit"></pre>
     </aside>
@@ -866,7 +865,7 @@ const I18N = {
     modeClassic: 'Classic', modeClassicDesc: '5 rounds · pin the exact spot', modeBlitz: 'Blitz', modeBlitzDesc: '60 seconds · as many countries as you can', leaderboard: 'Leaderboard', correct: 'Correct', timeUp: 'Time’s up!', countriesRight: 'countries right', save: 'Save score', saved: 'Saved!', menu: 'Menu', player: 'Player', score: 'Score', date: 'Date', boardHint: 'Saved on this computer. The Steam version will use global Steam leaderboards.', noScores: 'No scores yet – be the first!', back: 'Back', newBest: 'New personal best!', itWas: 'It was {c}', blitzNeedsData: 'Country borders could not be loaded – Blitz needs them. Check your connection.', yourNamePh: 'Your name',
     controlsTouch: 'Drag to look around · pinch to zoom · tap the map, then Guess',
     tapMap: 'Tap the map',
-    modeStreak: 'Streak', modeStreakDesc: 'Countries in a row · one mistake ends it', modeSpeed: 'Speed', modeSpeedDesc: '5 rounds · 20 seconds each', modeNoMove: 'No Move', modeNoMoveDesc: '5 rounds · look around, no walking', region: 'Region', rWorld: 'World', rEurope: 'Europe', rAmericas: 'Americas', rAsia: 'Asia & Oceania', rAfrica: 'Africa', streakOver: 'Streak over!', inARow: 'in a row', noGuess: 'Time’s up – no guess', accent: 'Color theme', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aOps: 'Covert Ops', aCrimson: 'Red Ops',
+    modeStreak: 'Streak', modeStreakDesc: 'Countries in a row · one mistake ends it', modeSpeed: 'Speed', modeSpeedDesc: '5 rounds · 20 seconds each', modeNoMove: 'No Move', modeNoMoveDesc: '5 rounds · no walking, no looking around, no zoom, no walking', region: 'Region', rWorld: 'World', rEurope: 'Europe', rAmericas: 'Americas', rAsia: 'Asia & Oceania', rAfrica: 'Africa', streakOver: 'Streak over!', inARow: 'in a row', noGuess: 'Time’s up – no guess', accent: 'Color theme', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aOps: 'Covert Ops', aCrimson: 'Red Ops',
     a_level_5: 'Rising star', d_level_5: 'Reach level 5', a_level_10: 'Veteran', d_level_10: 'Reach level 10', a_level_20: 'Legend of Orbis', d_level_20: 'Reach level 20', lvlLine: 'Level {l} · {a} / {b} XP', xpGot: '+{n} XP',
     nmpz: 'NMPZ: no move, no pan, no zoom',
     gateTitle: 'Welcome to Orbis', gateText: 'Log in so your level stays on all devices. Or play as a guest.', phMail: 'Email', phPass: 'Password (min. 6 characters)', account: 'Account', acctLogin: 'Log in', acctSignup: 'Sign up', acctLogout: 'Log out', acctGuest: 'Play as guest', acctWho: '{e} · Level {l} · {x} XP', acctErrNo: 'Account is not available right now.', acctErrInput: 'Enter email and a password (min. 6 characters).', acctErrConfirm: 'Please confirm the email we sent you first.', acctErrLoad: 'Loading failed: {m}', acctErrSave: 'Saving failed: {m}',
@@ -1889,7 +1888,7 @@ async function nextRound(retry = 0) {
   dbg('round start: mode ' + mode + ', zoom ' + gmap.getZoom() + ', box ' + $('guessBox').className);
   roundBanner();
   if (mode === 'speed') startRoundClock();
-  if (mode === 'auto' && !settings.nmpz) startAutoDrive();
+  if (mode === 'auto') startAutoDrive();
   prefetch();
 }
 
@@ -1915,18 +1914,13 @@ function setMovement(on) {
   if (!viewer) return;
   // the play / previous / next bar on top of the picture is always off; walking uses the arrows in the picture, W A S D and Auto drive
   try { viewer.deactivateComponent('sequence'); } catch (e) {}
-  const walk = on && !settings.nmpz;               // NMPZ: no walking
+  // No Move is NMPZ: no walking, no looking around, no zoom
+  const nmpz = mode === 'nomove';
+  const walk = on && !nmpz;
   ['direction', 'keyboard'].forEach(c => { try { walk ? viewer.activateComponent(c) : viewer.deactivateComponent(c); } catch (e) {} });
-  try { settings.nmpz ? viewer.deactivateComponent('mouse') : viewer.activateComponent('mouse'); } catch (e) {}   // NMPZ: no looking around, no zoom
+  try { nmpz ? viewer.deactivateComponent('mouse') : viewer.activateComponent('mouse'); } catch (e) {}
   $('homeBtn').classList.toggle('hidden', !on);
 }
-// NMPZ: a setting for every mode; Auto drive is movement, so it is not started under NMPZ
-function renderNmpz() { $('nmpzBtn').classList.toggle('on', !!settings.nmpz); }
-$('nmpzBtn').onclick = () => {
-  settings.nmpz = !settings.nmpz; saveSettings(); renderNmpz(); sfx.click();
-  setMovement(mode !== 'nomove');
-};
-renderNmpz();
 // Speed: a clock per round; when it runs out, your pin is submitted (or the round scores 0)
 const ROUND_MS = 20000;
 function stopRoundClock() { cancelAnimationFrame(rc.raf); rc.raf = 0; }
