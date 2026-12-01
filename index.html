@@ -1568,7 +1568,7 @@ function resetGuessMapView() {
     gmap.setMinZoom(Math.max(1, Math.floor(gmap.getZoom())));
     gmap.setMaxBounds(b.pad(0.15));
   };
-  try { gmap.stop(); fit(); } catch (e) {}
+  try { gmap.stop(); fit(); console.log('[orbis] reset: zoom', gmap.getZoom(), 'region', settings.region, 'box', $('guessBox').className); } catch (e) { console.log('[orbis] reset error', e.message); }
   // the box can be hidden under the result screen right now: settle once after the size is final, unless the mouse is on the map
   setTimeout(() => { if (!$('guessBox').matches(':hover')) { try { fit(); } catch (e) {} } }, 400);
 }
