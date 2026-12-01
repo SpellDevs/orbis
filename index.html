@@ -201,6 +201,9 @@ a{color:var(--acc2)}
 .av{display:inline-block;width:1.5em;height:1.5em;border-radius:50%;vertical-align:middle;margin-right:.45em;background:radial-gradient(circle at 35% 30%,#fff9,var(--av) 62%);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
 #avBtn{display:flex;align-items:center;padding:.3rem .5rem;min-height:2.4rem}
 #avBtn .av{margin:0;width:1.7em;height:1.7em}
+.avPick{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0 .6rem}
+.av-choice{width:2.1rem;height:2.1rem;min-height:0;padding:0;margin:0;border-radius:50%;border:2px solid transparent;background:radial-gradient(circle at 35% 30%,#fff9,var(--av) 62%);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.av-choice.on{border-color:var(--ink);box-shadow:0 0 0 3px rgba(var(--glow),.35)}
 .hudLvl{display:flex;align-items:center;gap:.5rem;font-size:.85rem;white-space:nowrap}
 .hudLvlTrack{display:block;width:4.5rem;height:.3rem;border-radius:.2rem;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
 .hudLvlTrack>i{display:block;height:100%;width:0;background:currentColor;transition:width .4s}
@@ -673,6 +676,8 @@ button,.leaflet-container{touch-action:manipulation}
       </div>
       <div id="acctIn" class="hidden">
         <p id="acctWho" class="credit"></p>
+        <span class="lbl">Profilbild</span>
+        <div id="avPick" class="avPick"></div>
         <div class="row"><button id="acctLogout" class="ghost" type="button" data-i18n="acctLogout">Abmelden</button></div>
       </div>
       <small id="acctMsg"></small>
@@ -2173,10 +2178,21 @@ function newGame(m) {
 // Local for now (this computer). In the Steam build, submit() and top() call the Steam leaderboards instead.
 // Profile picture: a colour disc. Tap the disc in the top bar to take the next one.
 const AVATARS = ['#38bdf8', '#f97316', '#22c55e', '#a855f7', '#eab308', '#ef4444', '#14b8a6', '#ec4899'];
+// picker in Settings → Konto: 8 colour discs
+function markAvatarChoice() { document.querySelectorAll('#avPick .av-choice').forEach((b, i) => b.classList.toggle('on', i === (Ach.data.avatar || 0))); }
+{
+  const box = $('avPick');
+  AVATARS.forEach((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'av-choice'; b.style.setProperty('--av', c); b.title = 'Profilbild ' + (i + 1);
+    b.onclick = () => { Ach.data.avatar = i; Ach.save(); markAvatarChoice(); hud(); buzz(6); if (typeof acctPush === 'function') acctPush(); };
+    box.appendChild(b);
+  });
+  markAvatarChoice();
+}
 $('avBtn').onclick = () => {
   Ach.data.avatar = ((Ach.data.avatar || 0) + 1) % AVATARS.length; Ach.save();
   if (typeof acctPush === 'function') acctPush();
-  hud(); buzz(6);
+  markAvatarChoice(); hud(); buzz(6);
 };
 const Board = {
   key: 'pinfall_scores',
@@ -2592,7 +2608,7 @@ $('achClose').onclick = () => hide('achv');
 const SB_URL = 'https://bxkfwmnbulfknjhutsjr.supabase.co';
 const SB_KEY = 'sb_publishable__-0TWbMSCmgu7qI8sp5nWA_y-KapSgM';
 let sb = null, sbUser = null;
-try { if (window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { sb = null; }
+try { if (window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'orbis-auth' } }); } catch (e) { sb = null; }
 const acctMsg = m => { $('acctMsg').textContent = m; $('gMsg').textContent = m; };
 function acctShow() {
   const on = !!sbUser;
@@ -2604,15 +2620,16 @@ function acctShow() {
 // the higher XP of this device and the saved one wins, then the saved value is updated
 async function acctSync() {
   if (!sb || !sbUser) return;
-  const { data, error } = await sb.from('profiles').select('xp').eq('id', sbUser.id).maybeSingle();
+  const { data, error } = await sb.from('profiles').select('xp, avatar').eq('id', sbUser.id).maybeSingle();
   if (error) { acctMsg(t('acctErrLoad', { m: error.message })); return; }
   const remote = data ? data.xp : 0;
   if (remote > Ach.data.xp) { Ach.data.xp = remote; Ach.save(); }
+  if (data && typeof data.avatar === 'number') { Ach.data.avatar = data.avatar; Ach.save(); hud(); markAvatarChoice(); }
   await acctPush();
 }
 async function acctPush() {
   if (!sb || !sbUser) return;
-  const { error } = await sb.from('profiles').upsert({ id: sbUser.id, name: settings.playerName || '', xp: Ach.data.xp, updated_at: new Date().toISOString() });
+  const { error } = await sb.from('profiles').upsert({ id: sbUser.id, name: settings.playerName || '', xp: Ach.data.xp, avatar: Ach.data.avatar || 0, updated_at: new Date().toISOString() });
   if (error) acctMsg(t('acctErrSave', { m: error.message }));
 }
 async function acctLoad() {
