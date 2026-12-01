@@ -4658,6 +4658,8 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && isOpen('result')) { e.preventDefault(); $('nextBtn').click(); }
   else if (e.key === 'Enter' && !$('guessBtn').disabled) submitGuess();
 });
+// friends, requests and challenges update by themselves (no need to reload) while the start screen or profile is open
+setInterval(() => { try { if (sb && sbUser && !document.hidden && !mp.active && !mp.ch) { if (isOpen('profile')) renderProfile(); else if (!$('start').classList.contains('hidden')) renderMenuStats(); } } catch (e) {} }, 8000);
 // PC: the start screen also shows the overview (charts) in a third column
 function renderMenuStats() {
   const box = $('menuStats'); if (!box) return;
