@@ -205,6 +205,9 @@ a{color:var(--acc2)}
 .avBig{width:3.2rem;height:3.2rem;margin:0}
 .av-choice{width:2.1rem;height:2.1rem;min-height:0;padding:0;margin:0;border-radius:50%;border:2px solid transparent;background:radial-gradient(circle at 35% 30%,#fff9,var(--av) 62%);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .av-choice.on{border-color:var(--ink);box-shadow:0 0 0 3px rgba(var(--glow),.35)}
+#pulse{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(var(--glow),.3),transparent 70%);transition:opacity .2s}
+#pulse.on{opacity:1;transition:none}
+.pwToggle{display:block;margin:0 0 .4rem auto;padding:.2rem .5rem;min-height:0;font-size:.78rem;background:none;border:0;box-shadow:none;color:var(--muted);text-decoration:underline;cursor:pointer}
 .hudLvl{display:flex;align-items:center;gap:.5rem;font-size:.85rem;white-space:nowrap}
 .hudLvlTrack{display:block;width:4.5rem;height:.3rem;border-radius:.2rem;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
 .hudLvlTrack>i{display:block;height:100%;width:0;background:currentColor;transition:width .4s}
@@ -673,6 +676,7 @@ button,.leaflet-container{touch-action:manipulation}
       <div id="acctOut">
         <input id="acctMail" type="email" data-i18n-ph="phMail" placeholder="E-Mail" autocomplete="email">
         <input id="acctPass" type="password" data-i18n-ph="phPass" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password">
+        <button type="button" class="pwToggle" data-pw="acctPass">Passwort anzeigen</button>
         <div class="row"><button id="acctLogin" class="ghost" type="button" data-i18n="acctLogin">Anmelden</button><button id="acctSignup" class="ghost" type="button" data-i18n="acctSignup">Registrieren</button></div>
       </div>
       <div id="acctIn" class="hidden">
@@ -801,6 +805,7 @@ button,.leaflet-container{touch-action:manipulation}
     <div class="chips flags"><button type="button" data-flag="de"><svg viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#D00"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg> Deutsch</button><button type="button" data-flag="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#ukS)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg> English</button></div>
     <input id="gMail" type="email" data-i18n-ph="phMail" placeholder="E-Mail" autocomplete="email">
     <input id="gPass" type="password" data-i18n-ph="phPass" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password">
+    <button type="button" class="pwToggle" data-pw="gPass">Passwort anzeigen</button>
     <div class="row"><button id="gLogin" type="button" data-i18n="acctLogin">Anmelden</button><button id="gSignup" class="ghost" type="button" data-i18n="acctSignup">Registrieren</button></div>
     <div class="row"><button id="gGuest" class="ghost" type="button" data-i18n="acctGuest">Als Gast spielen</button></div>
     <small id="gMsg"></small>
@@ -1080,6 +1085,7 @@ function tone(freqs, dur, type, vol, gap) {
   if (!settings.sound) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
     const t0 = actx.currentTime;
     freqs.forEach((f, i) => {
       const o = actx.createOscillator(), g = actx.createGain(), t = t0 + i * gap;
@@ -1103,7 +1109,17 @@ document.addEventListener('click', e => { if (e.target.closest('button') && e.ta
 const TIPS = ['tip1', 'tip2', 'tip3', 'tip4', 'tip5', 'tut3b'];
 function showTip() { const el = $('loadTip'); if (el) el.textContent = t(TIPS[Math.floor(Math.random() * TIPS.length)]); }
 // Short vibrations on phones (Android; iPhones ignore it)
-function buzz(pattern) { if (settings.haptics && navigator.vibrate) try { navigator.vibrate(pattern); } catch (e) {} }
+let pulseEl = null, pulseT = 0;
+function buzz(pattern) {
+  if (!settings.haptics) return;
+  if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} return; }
+  // iPhone and desktop browsers cannot vibrate: a short tone and a light pulse of the screen instead
+  const long = (Array.isArray(pattern) ? pattern.reduce((a, b) => a + b, 0) : pattern) > 60;
+  tone(long ? [392, 523] : [880], long ? 0.18 : 0.04, 'sine', 0.05, 0.07);
+  if (!pulseEl) { pulseEl = document.createElement('div'); pulseEl.id = 'pulse'; document.body.appendChild(pulseEl); }
+  pulseEl.classList.add('on'); clearTimeout(pulseT);
+  pulseT = setTimeout(() => pulseEl.classList.remove('on'), long ? 260 : 120);
+}
 // Count a number up smoothly
 function countUp(el, from, to, ms) {
   const t0 = performance.now();
@@ -1221,7 +1237,21 @@ let borderLayers = [], pickLayer = null;
 function borderStyle() { const dark = settings.theme === 'dark', p = mapPalette(); return { color: p ? p.line : (dark ? '#dbe7ff' : '#26324a'), weight: 0.7, opacity: dark ? 0.32 : 0.4, fill: false, interactive: false }; }
 function addBorders() {
   if (!countries || borderLayers.length || typeof L.geoJSON !== 'function') return;
-  const fc = { type: 'FeatureCollection', features: countries.map(c => ({ type: 'Feature', properties: {}, geometry: c.geom })) };
+  // rings that cross the 180° line (Russia's far east, Fiji, Antarctica …) jump from one edge of the map to the other: cut them there
+  const cutAt180 = geom => {
+    const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : [];
+    const out = [];
+    for (const poly of polys) for (const ring of poly) {
+      let run = [];
+      for (const p of ring) {
+        if (run.length && Math.abs(p[0] - run[run.length - 1][0]) > 180) { if (run.length > 1) out.push(run); run = []; }
+        run.push(p);
+      }
+      if (run.length > 1) out.push(run);
+    }
+    return { type: 'MultiLineString', coordinates: out };
+  };
+  const fc = { type: 'FeatureCollection', features: countries.map(c => ({ type: 'Feature', properties: {}, geometry: cutAt180(c.geom) })) };
   for (const m of [gmap, rmap]) {
     try { borderLayers.push(L.geoJSON(fc, { style: borderStyle, renderer: L.canvas({ padding: 0.5 }), interactive: false }).addTo(m)); } catch (e) {}
   }
@@ -2206,6 +2236,10 @@ $('avFile').onchange = e => {
   im.src = url; e.target.value = '';
 };
 $('avUpBtn').onclick = () => $('avFile').click();
+document.querySelectorAll('.pwToggle').forEach(b => b.onclick = () => {
+  const i = $(b.dataset.pw), show = i.type === 'password';
+  i.type = show ? 'text' : 'password'; b.textContent = show ? 'Passwort verbergen' : 'Passwort anzeigen';
+});
 $('avClear').onclick = () => { Ach.data.avatarImg = ''; Ach.save(); markAvatarChoice(); hud(); if (typeof acctPush === 'function') acctPush(); };
 $('avBtn').onclick = () => { openSettings(); setTimeout(() => $('accountSet').scrollIntoView({ block: 'center', behavior: 'smooth' }), 120); };
 const Board = {
