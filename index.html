@@ -953,71 +953,6 @@ a,button,label,select,.mode,.tool,.chips button,.seg button,.leaflet-container{t
 .pCard svg.chTrend,.pCard svg.chHeat,.pCard svg.chHours{max-height:12rem}.pCard>svg{max-height:12rem;width:100%}
 #profile .card{max-width:78rem}
 
-/* name plates */
-.plName{display:inline-flex;align-items:center;gap:.4em;max-width:100%;min-width:0;vertical-align:middle;line-height:1.25}
-.plN{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.plA,.plE{flex:none;display:inline-grid;place-items:center;width:1.25em;height:1.25em}
-.plA svg,.plE svg{width:100%;height:100%;overflow:visible}
-.plPlate{padding:.14em .8em .14em .5em;border-radius:.7em;position:relative;font-weight:800;border:1px solid rgba(255,255,255,.25);text-shadow:none;isolation:isolate}
-@keyframes plShine{to{background-position:-200% 0}}
-@keyframes plGlow{50%{box-shadow:0 0 1.1em var(--pg,rgba(255,200,80,.8))}}
-@keyframes plBlink{0%,45%{color:#000}50%,95%{color:#fff}100%{color:#000}}
-@keyframes plFade{50%{opacity:.45}}
-@keyframes plScan{to{background-position:0 -200%}}
-@keyframes plPulse{50%{filter:brightness(1.35) saturate(1.2)}}
-@keyframes plSwap{50%{background-position:100% 0}}
-.pl-bronze{background:linear-gradient(135deg,#8a5223,#e2a469 50%,#8a5223);color:#2a1300}
-.pl-silver{background:linear-gradient(110deg,#8d99ab,#fff,#8d99ab,#fff);background-size:200% 100%;color:#18202c;animation:plShine 5s linear infinite}
-.pl-gold{background:linear-gradient(110deg,#b8860b,#ffe27a,#b8860b,#ffe27a);background-size:200% 100%;color:#2a1c00;animation:plShine 3.5s linear infinite}
-.pl-nebula{background:radial-gradient(circle at 15% 30%,rgba(255,255,255,.5) 0 1px,transparent 2px),radial-gradient(circle at 70% 70%,rgba(255,255,255,.5) 0 1px,transparent 2px),linear-gradient(110deg,#2b1055,#7b2fbf,#e14fd0,#2b1055);background-size:100% 100%,100% 100%,240% 100%;color:#fff;animation:plShine 5s linear infinite;--pg:rgba(225,79,208,.7)}
-.pl-explorer{background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 6px),linear-gradient(135deg,#0d8f86,#7be3c6);color:#04201f}
-.pl-ember{background:linear-gradient(110deg,#ff3d12,#ffb347,#ff3d12);background-size:200% 100%;color:#2b0900;animation:plShine 2.4s linear infinite,plGlow 1.6s ease-in-out infinite;--pg:rgba(255,110,30,.85)}
-.pl-storm{background:linear-gradient(110deg,#141a54,#3d5bff,#9cf,#3d5bff,#141a54);background-size:260% 100%;color:#fff;animation:plShine 3.2s linear infinite,plGlow 1.2s steps(2) infinite;--pg:rgba(110,160,255,.9)}
-.pl-night{background:radial-gradient(circle at 20% 30%,#27306b,#080b22);color:#e8ecff;border-color:rgba(160,170,255,.5)}
-.pl-royal{background:linear-gradient(135deg,#3a0f6b,#7a2bd1 55%,#3a0f6b);color:#ffe27a;border-color:#ffd24a;box-shadow:0 0 0 1px #ffd24a inset;animation:plGlow 2.6s ease-in-out infinite}
-.pl-legend{background:linear-gradient(#0b0f1a,#0b0f1a) padding-box,linear-gradient(110deg,#ff5f6d,#ffd24a,#5ee6a8,#5bc8ff,#b48cff,#ff5f6d) border-box;background-size:100% 100%,300% 100%;border:2px solid transparent;color:#fff;animation:plShine 4s linear infinite}
-/* memes */
-.pl-doge{background:linear-gradient(135deg,#ffd36a,#f3a63a);color:#7a3d00;font-family:'Comic Sans MS','Comic Neue',cursive;font-weight:900;border-color:#b86a00}
-.pl-stonks{background:linear-gradient(0deg,rgba(61,220,132,.25) 1px,transparent 1px) 0 0/100% 5px,#06210f;color:#3ddc84;border-color:#3ddc84;animation:plGlow 2s ease-in-out infinite;--pg:rgba(61,220,132,.7)}
-.pl-sigma{background:linear-gradient(135deg,#111,#3a3a3a 50%,#111);background-size:200% 100%;color:#e8e8e8;border-color:#777;letter-spacing:.08em;text-transform:uppercase;animation:plShine 6s linear infinite}
-.pl-bigbrain{background:linear-gradient(135deg,#ff6fb5,#a45bff);color:#fff;animation:plPulse 1.4s ease-in-out infinite;--pg:rgba(255,111,181,.8)}
-.pl-thisfine{background:radial-gradient(circle at 20% 110%,#ff2d00,transparent 55%),radial-gradient(circle at 80% 110%,#ff8a00,transparent 55%),#3a1a08;color:#ffe9a8;animation:plPulse 1s ease-in-out infinite;border-color:#ff6a00}
-.pl-grass{background:repeating-linear-gradient(100deg,#2f9e3c 0 4px,#3fbf4d 4px 8px);color:#08300e;border-color:#1c6d26}
-.pl-npc{background:#9aa0a6;color:#2a2e32;font-family:ui-monospace,Consolas,monospace;border:2px solid #5f6368;border-radius:.25em;letter-spacing:.04em}
-.pl-rizz{background:linear-gradient(110deg,#ff6bd6,#ffa6f0,#c86bff,#ff6bd6);background-size:240% 100%;color:#fff;animation:plShine 2.6s linear infinite,plGlow 1.6s ease-in-out infinite;--pg:rgba(255,107,214,.9)}
-.pl-chad{background:linear-gradient(110deg,#0a0a0a 40%,#fff 50%,#0a0a0a 60%);background-size:260% 100%;color:#f5f5f5;border:2px solid #fff;border-radius:.3em;text-transform:uppercase;letter-spacing:.1em;animation:plShine 3s linear infinite}
-/* OSINT */
-.pl-osint{background:#020a04;color:#4dff7a;font-family:ui-monospace,Consolas,monospace;border:1px solid #1d7a38;box-shadow:0 0 .7em rgba(77,255,122,.35) inset}
-.pl-osint .plN::after{content:'_';animation:plFade 1s steps(1) infinite}
-.pl-geoint{background:repeating-radial-gradient(circle at 30% 120%,rgba(255,255,255,.18) 0 1px,transparent 1px 7px),linear-gradient(135deg,#0b6f6a,#2fc6a3);color:#eafffb}
-.pl-recon{background:repeating-linear-gradient(45deg,#3b4a22 0 6px,#4a5a2a 6px 12px);color:#e4efb4;border-color:#8da14b;text-transform:uppercase;letter-spacing:.08em}
-.pl-dork{background:#0e1624;color:#bcd9ff;font-family:ui-monospace,Consolas,monospace;border-color:#35507a}
-.pl-dork .plN::before{content:'inurl:';color:#5d86c2;margin-right:.3em;font-weight:600}
-.pl-satellite{background:radial-gradient(circle at 15% 40%,#fff 0 1px,transparent 2px),radial-gradient(circle at 60% 25%,#fff 0 1px,transparent 2px),radial-gradient(circle at 85% 70%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#02061a,#10256b);color:#dff0ff;border-color:#2f55b3;animation:plPulse 3s ease-in-out infinite}
-.pl-redacted{background:#000;color:#000;border-color:#444;animation:plBlink 5s steps(1) infinite}
-.pl-topsecret{background:#2a0505;color:#ff4d4d;border:2px dashed #ff4d4d;text-transform:uppercase;letter-spacing:.14em;transform:rotate(-2deg)}
-.pl-sigint{background:repeating-linear-gradient(90deg,#04210f 0 6px,#0a3b1d 6px 12px);background-size:24px 100%;color:#7dffb0;border-color:#2fbf6f;animation:plShine 1.6s linear infinite}
-.pl-imint{background:linear-gradient(180deg,transparent 40%,rgba(255,80,80,.55) 50%,transparent 60%) 0 0/100% 300%,repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 6px),#1a0a0a;color:#ffd1d1;border-color:#a33;animation:plScan 2.6s linear infinite}
-.pl-chain{background:linear-gradient(160deg,transparent 47%,#d32f2f 48% 52%,transparent 53%),repeating-radial-gradient(circle at 20% 30%,rgba(0,0,0,.08) 0 2px,transparent 2px 5px),#b98a54;color:#2b1a05;border-color:#7a5628}
-.pl-ghost{background:linear-gradient(135deg,rgba(235,240,255,.35),rgba(150,170,255,.25));color:#f2f5ff;border-color:rgba(255,255,255,.45);animation:plFade 2.6s ease-in-out infinite}
-.pl-gm{background:linear-gradient(#1a1200,#1a1200) padding-box,linear-gradient(110deg,#ffd24a,#fff2a8,#ff9f1a,#ffd24a) border-box;background-size:100% 100%,300% 100%;border:2px solid transparent;color:#ffe27a;animation:plShine 3s linear infinite,plGlow 2.4s ease-in-out infinite;--pg:rgba(255,200,60,.8)}
-.plTag{flex:none;font-size:.62em;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:.15em .55em;border-radius:99px;color:#1b1200;background:linear-gradient(110deg,#ffd24a,#ff9f1a,#ffe27a,#ffd24a);background-size:200% 100%;animation:plShine 3s linear infinite}
-html.calm .plPlate,html.calm .plTag,html.calm .plPlate *{animation:none!important}
-.plPrev{font-size:1.35rem;margin:.1rem 0 .7rem;min-width:0}
-.plCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.5rem;margin:.3rem 0 .7rem}
-.plCard{display:flex!important;flex-direction:column;align-items:flex-start;gap:.35rem;padding:.55rem .65rem!important;border-radius:.8rem!important;text-align:left;min-width:0;font-size:.95rem}
-.plCard .plCap{font-size:.72rem;color:var(--muted)!important;white-space:normal;line-height:1.25}
-.plCard.on{outline:2px solid var(--acc1);outline-offset:1px}
-.plCard.off{opacity:1}
-.plCard.off .plName{filter:grayscale(1) brightness(.55);opacity:.7}
-.plCard.off .plName *{animation:none!important}
-.plChips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.35rem 0}
-.plChip{min-width:2.6rem;height:2.6rem;padding:0 .5rem!important;border-radius:.7rem!important;font-size:1.4rem}
-.plChip .plE{width:1.5rem;height:1.5rem}
-.plChip.on{outline:2px solid var(--acc1);outline-offset:1px}
-.plChip.off{opacity:1}
-.plChip.off .plE{filter:grayscale(1) brightness(.6);opacity:.6}
-.plChip.off .plE *{animation:none!important}
 
 /* start screen on wide PC screens: third column with the overview */
 .menuStats{display:none;min-width:0}
@@ -1031,7 +966,7 @@ html.calm .plPlate,html.calm .plTag,html.calm .plPlate *{animation:none!importan
 :root[data-accent] .menuProf .mpBar{background:rgba(127,127,127,.25)!important}
 :root[data-accent] .menuProf .mpBar i{background:var(--acc1)!important}
 :root[data-accent=crimson] .chips button:not(.on),:root[data-accent=crimson] .seg button:not(.on){background:transparent!important;border:1px solid var(--stroke)!important;box-shadow:none!important}
-.menuStats .frPanel{max-height:16rem;overflow:auto}
+.menuStats .frPanel{max-height:none;overflow:visible}
 .menuStats .chDonut{max-width:6.5rem}
 #regionBoardSeg{flex-wrap:wrap}#regionBoardSeg button{flex:1 1 auto;min-width:0}
 /* start screen on PC/tablet landscape: header, profile banner, regions, big modes, tools — and a side column with friends and stats */
@@ -1106,13 +1041,6 @@ html.calm .plPlate,html.calm .plTag,html.calm .plPlate *{animation:none!importan
 }
 /* inactive chips are outlined, never filled (text stayed unreadable on filled chips in some themes) */
 :root[data-accent] .chips button:not(.on){background:transparent!important;border:1px solid var(--stroke)!important;box-shadow:none!important;color:var(--muted)!important}
-/* the start screen is a page of its own: no game HUD, map or guess box behind it */
-@media (min-width:761px){
-  body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,#flash,#banner){display:none!important}
-  body:has(#start:not(.hidden)) #hud>:not(.sp):not(#acctBtn){display:none!important}
-  body:has(#start:not(.hidden)) #hud{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  #start{-webkit-backdrop-filter:none;backdrop-filter:none;background:radial-gradient(120% 90% at 50% 0%,rgba(var(--glow),.10),transparent 60%),var(--bg)}
-}
 .aic .an-sway{animation:anSway 2.4s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes anSway{50%{transform:rotate(8deg)}0%,100%{transform:rotate(-6deg)}}
 .aic .an-orbit{animation:anOrbit 4s ease-in-out infinite}
@@ -1123,6 +1051,45 @@ html.calm .plPlate,html.calm .plTag,html.calm .plPlate *{animation:none!importan
 @keyframes anFlame2{to{transform:scaleY(1.7);opacity:.6}}
 .aic .an-sweep{animation:anSpinF 2.4s linear infinite;transform-origin:12px 12px;transform-box:view-box}
 #end .saveRow,#blitzEnd .saveRow{display:none}
+/* the start screen is a full page of its own: no card frame, no game HUD/map/guess box, the page itself scrolls */
+body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,#flash,#banner,#hud){display:none!important}
+#start{padding:0;place-items:start stretch;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-backdrop-filter:none;backdrop-filter:none;background:radial-gradient(120% 90% at 50% 0%,rgba(var(--glow),.10),transparent 60%),var(--bg)}
+#start .menuCard{width:100%;max-width:none;max-height:none;min-height:100%;overflow:visible;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;
+  padding:calc(1.6rem + env(safe-area-inset-top)) max(1.4rem,calc((100% - 92rem) / 2),env(safe-area-inset-right)) calc(2.4rem + env(safe-area-inset-bottom)) max(1.4rem,calc((100% - 92rem) / 2),env(safe-area-inset-left))}
+#start .menuCard::before,#start .menuCard::after{display:none}
+.menuSide,.menuMain{display:contents}
+.menuSide .brand{grid-area:brand}#flagSeg{grid-area:flags}#menuProf{grid-area:prof}.menuSide .tagline{grid-area:tag}.menuSide .regionLbl{grid-area:reglbl}#regionSeg{grid-area:region}
+.modes{grid-area:modes}.toolbar{grid-area:nav}.menuSide .keys{grid-area:keys}#startErr{grid-area:err}#diag{grid-area:diag}.menuStats{grid-area:stats}
+@media (max-width:760px){
+  #start .menuCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem .6rem;align-content:start;
+    grid-template-areas:"brand flags" "prof prof" "region region" "modes modes" "nav nav" "keys keys" "err err" "diag diag";
+    padding:calc(.9rem + env(safe-area-inset-top)) calc(.9rem + env(safe-area-inset-right)) calc(1.4rem + env(safe-area-inset-bottom)) calc(.9rem + env(safe-area-inset-left))}
+  .menuSide .tagline,.menuSide .regionLbl,.menuSide .keys{display:none}
+  .menuSide .brand .gameName{font-size:2rem}
+  #flagSeg{justify-self:end;align-self:center;flex-wrap:nowrap;margin:0;gap:.3rem}
+  #flagSeg button{min-height:2.4rem;padding:.3rem .6rem;font-size:.78rem;flex:none}
+  #menuProf{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.8rem;padding:.7rem .9rem;border-radius:1rem;height:auto;min-height:max-content;text-align:left}
+  #menuProf .av{width:3rem;height:3rem}
+  #regionSeg{margin:0 -.9rem;padding:0 .9rem .15rem}
+  .modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+  .modes .mode{min-height:6rem;padding:.8rem .9rem}
+  .modes .mode small{font-size:.78rem}
+  .toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* in-game HUD must stay readable on top of ANY street photo, in every theme */
+#hud .pill,#hud button.ghost{background:rgba(8,12,22,.80)!important;color:#f2f6ff!important;border:1px solid rgba(255,255,255,.28)!important;text-shadow:none!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#hud .pill *,#hud button.ghost small{color:inherit}
+:root[data-theme=light] #hud .pill,:root[data-theme=light] #hud button.ghost{background:rgba(255,255,255,.90)!important;color:#0e1424!important;border-color:rgba(0,0,0,.25)!important}
+#hud button.ghost:disabled{opacity:.7}
+@media (max-width:760px){
+  #start .menuSide .brand{white-space:nowrap;min-width:0}
+  #start .menuSide .brand .gameName{font-size:1.75rem;white-space:nowrap}
+  #flagSeg button{padding:.3rem .55rem;font-size:.72rem;gap:.3rem;white-space:nowrap}
+  #flagSeg button img,#flagSeg button .flag{width:1.1rem}
+  .modes .mode{align-items:flex-start;text-align:left}
+  .modes .mode small{text-align:left}
+}
+@media (max-width:400px){#start .menuSide .brand .gameName{font-size:1.45rem}#flagSeg button{padding:.25rem .4rem;font-size:.66rem}}
 </style>
 </head>
 <body>
@@ -2525,12 +2492,12 @@ function dist(a, b) {
 const scoreFor = d => d < 0.05 ? 5000 : Math.round(5000 * Math.exp(-d / 2000));
 function menuProfile() {
   const el = $('menuProf'); if (!el) return;
-  let on = innerWidth >= 761; try { on = on || !!sbUser; } catch (e) {}   // sbUser is declared further down; on PC the profile banner is always there
+  const on = true;   // the profile banner is always there (guests get a login hint)
   el.classList.toggle('hidden', !on);
   if (!on) return;
   const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
   applyAvatar($('mpAv'), Ach.data.avatarImg);
-  $('mpName').textContent = ''; $('mpName').appendChild(plName(settings.playerName || t('player'), Ach.data.plate, (typeof sbUser !== 'undefined' && sbUser) ? myRole : ''));
+  $('mpName').textContent = ''; $('mpName').appendChild(plName(settings.playerName || t('player')));
   $('mpLvl').textContent = t('lvlLine', { l: L, a: xp - cur, b: nxt - cur });
   $('mpBarFill').style.width = Math.max(0, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
   $('mpStats').textContent = t('profGames') + ': ' + (Ach.data.games || 0) + ' · ' + t('profStreak') + ': ' + Ach.streakNow() + (on && !(typeof sbUser !== 'undefined' && sbUser) ? ' · ' + t('acctLogin') + ' →' : '');
@@ -2563,7 +2530,7 @@ function openProfile() {
 function renderProfile() {
   const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
   applyAvatar($('profAv'), Ach.data.avatarImg);
-  $('profName').textContent = ''; $('profName').appendChild(plName(settings.playerName || t('player'), Ach.data.plate, sbUser ? myRole : ''));
+  $('profName').textContent = ''; $('profName').appendChild(plName(settings.playerName || t('player')));
   $('profSub').textContent = t('lvlLine', { l: L, a: xp - cur, b: nxt - cur });
   document.querySelectorAll('#profSeg [data-prof]').forEach(b => b.classList.toggle('on', b.dataset.prof === profTab));
   $('profAcct').textContent = t(sbUser ? 'profManage' : 'acctLogin');
@@ -2667,7 +2634,6 @@ function statsView(body, opts) {
   if (opts.menu) return menuStatsView(body);
   const dd = Ach.data, st = dd.streak || {}, rc = dd.rec || {}, h = histLoad();
   const grid = elx('div', null, 'statsGrid'), L = elx('div', null, 'statsCol'), R = elx('div', null, 'statsCol');
-  if (!opts.menu) chPanel(body, t('plTitle'), plEditor(), t('plHint'));
   grid.appendChild(L); grid.appendChild(R); body.appendChild(grid);
   statCards(L, [[String(Ach.streakNow()), t('profStreak')], [String(st.best || 0), t('profBestStreak')], [fmtNum(rc.round || 0), t('profBestRound')], [String(rc.bestDay || 0), t('profBestDay')]]);
   const nodata = t('profNoData');
@@ -2764,76 +2730,8 @@ function ranksView(body) {
   body.appendChild(go);
 }
 
-// ---- name plates: a colour and an emoji after the name. Level and achievements unlock them; "GameMaker" comes only from the server (profiles.role)
-// name plates you earn. Every plate has its own look and a small animated custom icon; locked ones stay grey until the achievement (or level) is there.
-// art = icon from ANI, col = icon colour
-const PL_COL = {
-  plain: {},
-  bronze: { lv: 3, art: 'star', col: '#ffe0b5', label: 'Bronze' }, silver: { lv: 5, art: 'star', col: '#ffffff', label: 'Silver' },
-  gold: { lv: 10, art: 'trophy', col: '#fff0a8', label: 'Gold' }, nebula: { lv: 20, art: 'star', col: '#ffd6f6', label: 'Nebula' },
-  explorer: { ach: 'explorer', art: 'compass', col: '#06302c', label: 'Explorer' }, ember: { ach: 'on_a_roll', art: 'flame', col: '#fff3c4', label: 'Ember' },
-  storm: { ach: 'lightning', art: 'bolt', col: '#ffe45c', label: 'Storm' }, night: { ach: 'night_owl', art: 'moon', col: '#e8ecff', label: 'Night' },
-  royal: { ach: 'world_expert', art: 'crown', col: '#ffe27a', label: 'Royal' }, legend: { ach: 'legend', art: 'trophy', col: '#ffd24a', label: 'Legend' },
-  // memes
-  doge: { ach: 'first_game', art: 'paw', col: '#7a3d00', label: 'Doge' }, stonks: { ach: 'on_the_board', art: 'stonks', col: '#3ddc84', label: 'Stonks' },
-  sigma: { ach: 'steady_hand', art: 'moai', col: '#e6e6e6', label: 'Sigma' }, bigbrain: { ach: 'pure_skill', art: 'brain', col: '#fff', label: 'Big Brain' },
-  thisfine: { ach: 'desperate', art: 'flame', col: '#ffe9a8', label: 'This is fine' }, grass: { ach: 'veteran', art: 'sprout', col: '#0d3b12', label: 'Touch grass' },
-  npc: { ach: 'lost', art: 'eye', col: '#3a3f45', label: 'NPC' }, rizz: { ach: 'stylist', art: 'star', col: '#fff', label: 'Rizz' }, chad: { ach: 'unstoppable', art: 'target', col: '#fff', label: 'Gigachad' },
-  // OSINT
-  osint: { ach: 'atlas', art: 'radar', col: '#4dff7a', label: 'OSINT' }, geoint: { ach: 'cartographer', art: 'map', col: '#d8fff6', label: 'GEOINT' },
-  recon: { ach: 'local_hero', art: 'target', col: '#d6e59a', label: 'Recon' }, dork: { ach: 'snap', art: 'eye', col: '#9fd0ff', label: 'Dork' },
-  satellite: { ach: 'world_tour', art: 'sat', col: '#bfe3ff', label: 'Satellite' }, redacted: { ach: 'no_regrets', art: 'eye', col: '#fff', label: 'Redacted' },
-  topsecret: { ach: 'flawless', art: 'eye', col: '#ff4d4d', label: 'Top secret' }, sigint: { ach: 'thunder', art: 'bolt', col: '#7dffb0', label: 'SIGINT' },
-  imint: { ach: 'close_call', art: 'target', col: '#ffb3b3', label: 'IMINT' }, chain: { ach: 'clean_sweep', art: 'pinr', col: '#d32f2f', label: 'Chain of custody' },
-  ghost: { ach: 'antipode', art: 'ghost', col: '#eaf0ff', label: 'Ghost' }
-};
-const PL_EMO = {   // custom animated icons behind the name
-  sprout: ['sprout', '#5ee6a8', {}], compass: ['compass', '#5bc8ff', { ach: 'explorer' }], target: ['target', '#ff6b6b', { ach: 'pinpoint' }], bolt: ['bolt', '#ffe45c', { ach: 'lightning' }],
-  flame: ['flame', '#ff8a3d', { ach: 'on_a_roll' }], crown: ['crown', '#ffd24a', { ach: 'world_expert' }], moon: ['moon', '#b9c4ff', { ach: 'night_owl' }], map: ['map', '#7ddc5a', { ach: 'atlas' }],
-  trophy: ['trophy', '#ffd24a', { ach: 'legend' }], sat: ['sat', '#9fd0ff', { lv: 10 }], rocket: ['rocket', '#ff7ab8', { lv: 20 }], eye: ['eye', '#9cf', { ach: 'statue' }],
-  ghost: ['ghost', '#eaf0ff', { ach: 'antipode' }], brain: ['brain', '#ff8fc2', { ach: 'pure_skill' }], moai: ['moai', '#cfd3dc', { ach: 'steady_hand' }],
-  stonks: ['stonks', '#3ddc84', { ach: 'on_the_board' }], radar: ['radar', '#4dff7a', { ach: 'local_hero' }], paw: ['paw', '#ffb347', { ach: 'first_game' }]
-};
+const plName = (name) => elx('span', name || '', 'plN');   // plain name (name plates were removed)
 let myRole = '';
-const plOk = o => (!o.lv || XP.levelOf(Ach.data.xp) >= o.lv) && (!o.ach || Ach.has(o.ach));
-function plParse(str) { const [c, e] = String(str || '').split('.'); return { c: PL_COL[c] ? c : 'plain', e: PL_EMO[e] ? e : '' }; }
-const plIcon = (ani, col, cls) => { const w = elx('span', null, cls); w.style.color = col; w.innerHTML = svgIcon(ani, true); return w; };
-function plName(name, plate, role) {
-  const gm = role === 'gamemaker', p = plParse(plate), w = elx('span', null, 'plName'), n = elx('span', name || '', 'plN');
-  if (gm) { w.classList.add('plPlate', 'pl-gm'); w.appendChild(plIcon('crown', '#ffd24a', 'plA')); }
-  else if (p.c !== 'plain') { w.classList.add('plPlate', 'pl-' + p.c); const o = PL_COL[p.c]; w.appendChild(plIcon(o.art, o.col, 'plA')); }
-  w.appendChild(n);
-  if (gm) w.appendChild(elx('span', 'GameMaker', 'plTag'));
-  if (p.e) { const [ani, col] = PL_EMO[p.e]; w.appendChild(plIcon(ani, col, 'plE')); }
-  return w;
-}
-function plEditor() {
-  const box = elx('div');
-  const draw = () => {
-    box.textContent = '';
-    const cur = plParse(Ach.data.plate);
-    const prev = elx('div', null, 'plPrev'); prev.appendChild(plName(settings.playerName || t('player'), Ach.data.plate, sbUser ? myRole : '')); box.appendChild(prev);
-    const need = o => o.ach ? t('a_' + o.ach) : t('plLevel', { n: o.lv });
-    const pick = (c, e) => { Ach.data.plate = c + '.' + e; Ach.save(); acctPush(); draw(); renderMenuStats && menuProfile(); };
-    const cards = elx('div', null, 'plCards'), row2 = elx('div', null, 'plChips');
-    Object.entries(PL_COL).forEach(([k, o]) => {
-      const ok = plOk(o), b = elx('button', null, 'ghost plCard' + (cur.c === k ? ' on' : '') + (ok ? '' : ' off')); b.type = 'button';
-      b.appendChild(plName(t('plSample'), k + '.' + cur.e));
-      b.appendChild(elx('small', (o.label || t('plNone')) + (ok ? (cur.c === k ? ' ✓' : '') : ' · 🔒 ' + need(o)), 'plCap'));
-      if (!ok) { b.disabled = true; b.title = t('plLocked', { x: need(o) }); } else b.onclick = () => pick(k, cur.e);
-      cards.appendChild(b);
-    });
-    const none = elx('button', '✕', 'ghost plChip' + (!cur.e ? ' on' : '')); none.type = 'button'; none.onclick = () => pick(cur.c, ''); row2.appendChild(none);
-    Object.entries(PL_EMO).forEach(([k, [ani, col, o]]) => {
-      const ok = plOk(o), b = elx('button', null, 'ghost plChip' + (cur.e === k ? ' on' : '') + (ok ? '' : ' off')); b.type = 'button';
-      b.appendChild(plIcon(ani, col, 'plE'));
-      if (!ok) { b.disabled = true; b.title = t('plLocked', { x: need(o) }); } else b.onclick = () => pick(cur.c, k);
-      row2.appendChild(b);
-    });
-    box.appendChild(cards); box.appendChild(elx('small', t('plEmoji'), 'credit')); box.appendChild(row2);
-  };
-  draw(); return box;
-}
 async function profSel(ids) {   // profiles with plate and role; older databases without those columns still work
   let r = await sb.from('profiles').select('id, name, avatar_img, plate, role').in('id', ids);
   if (r.error) r = await sb.from('profiles').select('id, name, avatar_img').in('id', ids);
@@ -2842,7 +2740,7 @@ async function profSel(ids) {   // profiles with plate and role; older databases
 function personRow(p, buttons) {
   const row = elx('div', null, 'frRow');
   const av = elx('i', null, 'av'); applyAvatar(av, p.avatar_img); row.appendChild(av);
-  { const nm = elx('span', null, 'frName'); nm.appendChild(plName(p.name || t('player'), p.plate, p.role)); row.appendChild(nm); }
+  { const nm = elx('span', null, 'frName'); nm.appendChild(plName(p.name || t('player'))); row.appendChild(nm); }
   buttons.forEach(([label, fn]) => { const b = elx('button', label, 'ghost'); b.type = 'button'; b.onclick = fn; row.appendChild(b); });
   return row;
 }
@@ -3966,7 +3864,7 @@ async function loadGlobal(m, highlight) {
   const key = m + '|' + boardRegion, reg = boardRegion;
   const q = (cols, withRegion) => { let b = sb.from('scores').select(cols).eq('mode', m); if (withRegion && reg !== 'all') b = b.eq('region', reg); return b.order('score', { ascending: m === 'time' }).order('created_at', { ascending: true }).limit(10); };
   const base = 'name, score, created_at, avatar_img, lvl';
-  let r = await q(base + ', plate, region', true), noRegion = false;
+  let r = await q(base + ', region', true), noRegion = false;
   if (r.error && /plate|region/.test(r.error.message)) r = await q(base + ', region', true);
   if (r.error && /plate|region/.test(r.error.message)) { noRegion = true; r = await q(base, false); }
   const { data, error } = r;
@@ -3995,7 +3893,7 @@ async function globalSubmit(m, name, score, auto = false) {
   if (!sb || !settings.shareScores) return;
   const row = { user_id: sbUser ? sbUser.id : null, name, mode: m, score, lvl: XP.levelOf(Ach.data.xp), avatar_img: auto ? '' : (Ach.data.avatarImg || '') };
   const rg = settings.region || 'world';
-  let { error } = await sb.from('scores').insert({ ...row, plate: Ach.data.plate || '', region: rg });
+  let { error } = await sb.from('scores').insert({ ...row, region: rg });
   if (error && /plate|region/.test(error.message)) ({ error } = await sb.from('scores').insert({ ...row, region: rg }));
   if (error && /plate|region/.test(error.message)) ({ error } = await sb.from('scores').insert(row));
   if (error) dbg('leaderboard save: ' + error.message); else Object.keys(globalCache).forEach(k => { if (k.startsWith(m + '|')) delete globalCache[k]; });
@@ -4066,7 +3964,7 @@ function renderBoard(m, highlight, refresh = true) {
       if (k === 1) {   // name, with the player's avatar and level
         td.textContent = '';
         const av = document.createElement('i'); av.className = 'av'; applyAvatar(av, e.img);
-        td.appendChild(av); td.appendChild(online ? plName(v, e.plate === 'gm' ? '' : e.plate, e.plate === 'gm' ? 'gamemaker' : '') : plName(v, Ach.data.plate, sbUser ? myRole : ''));
+        td.appendChild(av); td.appendChild(online ? plName(v) : plName(v));
         if (e.lvl) { const lv = document.createElement('small'); lv.textContent = ' Lv ' + e.lvl; lv.style.color = 'var(--muted)'; td.appendChild(lv); }
       }
       if (k === 1 && e.region && e.region !== 'world') { const sm = document.createElement('small'); sm.textContent = ' · ' + t({ europe: 'rEurope', americas: 'rAmericas', asia: 'rAsia', africa: 'rAfrica' }[e.region] || 'rWorld'); td.appendChild(sm); }
@@ -4560,7 +4458,7 @@ async function acctSync() {
 async function acctPush() {
   if (!sb || !sbUser) return;
   const base = { id: sbUser.id, name: settings.playerName || '', xp: Ach.data.xp, avatar: Ach.data.avatar || 0, avatar_img: Ach.data.avatarImg || '', updated_at: new Date().toISOString() };
-  let { error } = await sb.from('profiles').upsert({ ...base, plate: Ach.data.plate || '' });
+  let { error } = await sb.from('profiles').upsert(base);
   if (error && /plate/.test(error.message)) ({ error } = await sb.from('profiles').upsert(base));
   if (error) acctMsg(t('acctErrSave', { m: error.message }));
 }
