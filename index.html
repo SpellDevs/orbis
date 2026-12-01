@@ -1564,7 +1564,7 @@ function resetGuessMapView() {
   const fit = () => {
     if (!b) { gmap.setView([25, 0], 1, { animate: false, reset: true }); return; }
     gmap.setMaxBounds(null); gmap.setMinZoom(1);
-    gmap.fitBounds(b, { animate: false, padding: [4, 4], reset: true });
+    gmap.fitBounds(b, { animate: false, padding: [28, 28], reset: true });
     gmap.setMinZoom(Math.max(1, Math.floor(gmap.getZoom())));
     gmap.setMaxBounds(b.pad(0.15));
   };
