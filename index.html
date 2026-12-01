@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
+/* Red Ops: in-game buttons (New location, Hint, Back to start, gear) in dark red like the rest of the theme */
+:root[data-accent=crimson] #skipBtn,:root[data-accent=crimson] #hintBtn,:root[data-accent=crimson] #homeBtn,:root[data-accent=crimson] #gearBtn{background:linear-gradient(180deg,#6a0808 0%,#2a0000 100%)!important;border:1px solid rgba(255,40,40,.55)!important;color:#ffe3e3!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 .3rem 0 #120000!important}
+:root[data-accent=crimson] #skipBtn:hover,:root[data-accent=crimson] #hintBtn:hover,:root[data-accent=crimson] #homeBtn:hover,:root[data-accent=crimson] #gearBtn:hover{filter:brightness(1.15)}
 /* Red Ops: mode tiles as raised red 3D blocks, each mode in its own red */
 :root[data-accent=crimson] .mode{background:linear-gradient(165deg,var(--shade,#c81410) 0%,rgba(0,0,0,.4) 130%)!important;border:1px solid rgba(255,70,60,.35)!important;color:#ffe9e6!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -5px 0 rgba(0,0,0,.4),0 .45rem 0 #2a0000,0 .9rem 1.4rem rgba(0,0,0,.55)!important;transform:translateY(0);transition:transform .14s,box-shadow .14s,filter .14s}
 :root[data-accent=crimson] .mode:hover{transform:translateY(-3px);filter:brightness(1.12);box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -5px 0 rgba(0,0,0,.4),0 .7rem 0 #2a0000,0 1.2rem 1.8rem rgba(0,0,0,.6)!important}
