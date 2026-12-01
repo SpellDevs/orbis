@@ -198,13 +198,11 @@ a{color:var(--acc2)}
 .pill b{font-weight:800;font-size:1.05rem;letter-spacing:-.01em;background:linear-gradient(135deg,var(--acc2),var(--acc1));-webkit-background-clip:text;background-clip:text;color:transparent}
 .pill span{color:var(--muted)}.pill strong{color:var(--ink);font-variant-numeric:tabular-nums}
 #hud .sp{flex:1}
-.av{display:inline-block;width:1.5em;height:1.5em;border-radius:50%;vertical-align:middle;margin-right:.45em;background:radial-gradient(circle at 35% 30%,#fff9,var(--av) 62%);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.av{display:inline-block;width:1.5em;height:1.5em;border-radius:50%;vertical-align:middle;margin-right:.45em;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.25);background-size:cover}
 #avBtn{display:flex;align-items:center;padding:.3rem .5rem;min-height:2.4rem}
 #avBtn .av{margin:0;width:1.7em;height:1.7em}
 .avPick{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0 .6rem}
 .avBig{width:3.2rem;height:3.2rem;margin:0}
-.avUp{display:inline-flex;align-items:center;cursor:pointer;position:relative}
-.avUp input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .av-choice{width:2.1rem;height:2.1rem;min-height:0;padding:0;margin:0;border-radius:50%;border:2px solid transparent;background:radial-gradient(circle at 35% 30%,#fff9,var(--av) 62%);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .av-choice.on{border-color:var(--ink);box-shadow:0 0 0 3px rgba(var(--glow),.35)}
 .hudLvl{display:flex;align-items:center;gap:.5rem;font-size:.85rem;white-space:nowrap}
@@ -680,7 +678,7 @@ button,.leaflet-container{touch-action:manipulation}
       <div id="acctIn" class="hidden">
         <p id="acctWho" class="credit"></p>
         <span class="lbl">Profilbild</span>
-        <div class="avPick"><i class="av avBig" id="avPrev"></i><label class="ghost avUp"><input id="avFile" type="file" accept="image/*">Bild hochladen</label><button id="avClear" class="ghost" type="button">Entfernen</button></div>
+        <div class="avPick"><i class="av avBig" id="avPrev"></i><button id="avUpBtn" class="ghost" type="button">Profilbild hochladen</button><input id="avFile" type="file" accept="image/*" hidden><button id="avClear" class="ghost" type="button">Entfernen</button></div>
         <div class="row"><button id="acctLogout" class="ghost" type="button" data-i18n="acctLogout">Abmelden</button></div>
       </div>
       <small id="acctMsg"></small>
@@ -1581,7 +1579,7 @@ function hud() {
   $('hudScore').textContent = fmtNum(total);
   // XP and level stay visible all the time (menu and game)
   const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
-  applyAvatar($('avDot'), Ach.data.avatarImg, Ach.data.avatar);
+  applyAvatar($('avDot'), Ach.data.avatarImg);
   $('hudLvl').textContent = 'Lv ' + L + ' · ' + (xp - cur) + '/' + (nxt - cur) + ' XP';
   $('hudLvlBar').style.width = Math.max(0, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
 }
@@ -2182,11 +2180,14 @@ function newGame(m) {
 // Profile picture: a colour disc. Tap the disc in the top bar to take the next one.
 const AVATARS = ['#38bdf8', '#f97316', '#22c55e', '#a855f7', '#eab308', '#ef4444', '#14b8a6', '#ec4899'];
 // profile picture: your own picture, cut to a small square; without one a coloured disc is shown
-function applyAvatar(el, img, i) {
-  if (img) { el.style.backgroundImage = 'url(' + img + ')'; el.style.backgroundSize = 'cover'; el.style.backgroundColor = 'transparent'; }
-  else { el.style.backgroundImage = ''; el.style.setProperty('--av', AVATARS[(i || 0) % AVATARS.length]); }
+// placeholder: black head-and-shoulders outline on white
+const AV_PLACEHOLDER = 'url("data:image/svg+xml,' + "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' fill='%23ffffff'/><circle cx='12' cy='8.5' r='4' fill='none' stroke='%23000000' stroke-width='1.6'/><path d='M4.5 21c.9-4.1 3.9-6.3 7.5-6.3s6.6 2.2 7.5 6.3' fill='none' stroke='%23000000' stroke-width='1.6' stroke-linecap='round'/></svg>" + '")';
+function applyAvatar(el, img) {
+  el.style.backgroundColor = '#ffffff';
+  el.style.backgroundImage = img ? 'url(' + img + ')' : AV_PLACEHOLDER;
+  el.style.backgroundSize = 'cover';
 }
-function markAvatarChoice() { applyAvatar($('avPrev'), Ach.data.avatarImg, Ach.data.avatar); }
+function markAvatarChoice() { applyAvatar($('avPrev'), Ach.data.avatarImg); }
 $('avFile').onchange = e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   const url = URL.createObjectURL(f), im = new Image();
@@ -2199,6 +2200,7 @@ $('avFile').onchange = e => {
   };
   im.src = url; e.target.value = '';
 };
+$('avUpBtn').onclick = () => $('avFile').click();
 $('avClear').onclick = () => { Ach.data.avatarImg = ''; Ach.save(); markAvatarChoice(); hud(); if (typeof acctPush === 'function') acctPush(); };
 $('avBtn').onclick = () => { openSettings(); setTimeout(() => $('accountSet').scrollIntoView({ block: 'center', behavior: 'smooth' }), 120); };
 const Board = {
@@ -2233,7 +2235,7 @@ function renderBoard(m, highlight) {
       const td = document.createElement('td'); td.textContent = v; if (k >= 2) td.className = 'n';
       if (k === 1) {   // name, with the player's avatar and level
         td.textContent = '';
-        const av = document.createElement('i'); av.className = 'av'; applyAvatar(av, e.img, e.av);
+        const av = document.createElement('i'); av.className = 'av'; applyAvatar(av, e.img);
         td.appendChild(av); td.appendChild(document.createTextNode(v));
         if (e.lvl) { const lv = document.createElement('small'); lv.textContent = ' Lv ' + e.lvl; lv.style.color = 'var(--muted)'; td.appendChild(lv); }
       }
