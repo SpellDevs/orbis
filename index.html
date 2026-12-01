@@ -525,7 +525,7 @@ button.ghost:not(:disabled):hover{box-shadow:0 .5rem 1.4rem rgba(0,20,60,.3),ins
 #hudRound.bump,#hudScore.bump{animation:bump .5s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes bump{40%{transform:scale(1.4);color:var(--acc2)}}
 .mapillary-viewer canvas{transition:opacity .4s}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#bg *,#confetti,.spin{animation:none!important}}
 
 .leaflet-container{background:#a9c6e8;font:.75rem Sora,sans-serif}
 :root[data-theme=dark] .leaflet-container{background:#1b2433}
@@ -762,7 +762,6 @@ html.calm #confetti,html.calm #globe,html.calm #pulse{display:none!important}
 @keyframes emDrive{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
 @keyframes emSpin{to{transform:rotate(360deg)}}
 html.calm .mode .ci,html.calm .ci *{animation:none!important}
-@media (prefers-reduced-motion:reduce){.mode .ci,.ci *{animation:none!important}}
 
 /* webcore light: ghost buttons and tiles were dark green on dark green */
 :root[data-accent=webcore][data-theme=light] button.ghost,:root[data-accent=webcore][data-theme=light] .tool{background:#fff;color:#103a10;border-color:#17a417}
@@ -955,38 +954,70 @@ a,button,label,select,.mode,.tool,.chips button,.seg button,.leaflet-container{t
 #profile .card{max-width:78rem}
 
 /* name plates */
-.plName{display:inline-flex;align-items:center;gap:.35rem;max-width:100%;min-width:0;vertical-align:middle;line-height:1.25}
+.plName{display:inline-flex;align-items:center;gap:.4em;max-width:100%;min-width:0;vertical-align:middle;line-height:1.25}
 .plN{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.plE{flex:none}
-.plPlate{padding:.12em .75em;border-radius:.7em;position:relative;font-weight:800;border:1px solid rgba(255,255,255,.25);text-shadow:none}
-.plPlate::before{flex:none}
+.plA,.plE{flex:none;display:inline-grid;place-items:center;width:1.25em;height:1.25em}
+.plA svg,.plE svg{width:100%;height:100%;overflow:visible}
+.plPlate{padding:.14em .8em .14em .5em;border-radius:.7em;position:relative;font-weight:800;border:1px solid rgba(255,255,255,.25);text-shadow:none;isolation:isolate}
 @keyframes plShine{to{background-position:-200% 0}}
 @keyframes plGlow{50%{box-shadow:0 0 1.1em var(--pg,rgba(255,200,80,.8))}}
-@keyframes plFlick{50%{transform:translateY(-.08em) scale(1.12)}}
-.pl-bronze{background:linear-gradient(135deg,#8a5223,#e2a469 50%,#8a5223);color:#2a1300}.pl-bronze::before{content:'🥉'}
-.pl-silver{background:linear-gradient(135deg,#8d99ab,#f1f5fb 50%,#8d99ab);color:#18202c}.pl-silver::before{content:'🥈'}
-.pl-gold{background:linear-gradient(110deg,#b8860b,#ffe27a,#b8860b,#ffe27a);background-size:200% 100%;color:#2a1c00;animation:plShine 4s linear infinite}.pl-gold::before{content:'🥇'}
-.pl-nebula{background:linear-gradient(110deg,#2b1055,#7b2fbf,#e14fd0,#2b1055);background-size:240% 100%;color:#fff;animation:plShine 5s linear infinite;--pg:rgba(225,79,208,.7)}.pl-nebula::before{content:'✦';animation:plFlick 1.6s ease-in-out infinite}.pl-nebula::after{content:'✦';font-size:.7em;animation:plFlick 1.6s .5s ease-in-out infinite}
-.pl-explorer{background:linear-gradient(135deg,#0d6e6e,#2fc6a3);color:#04201f}.pl-explorer::before{content:'🧭'}
-.pl-ember{background:linear-gradient(110deg,#ff3d12,#ffb347,#ff3d12);background-size:200% 100%;color:#2b0900;animation:plShine 2.4s linear infinite,plGlow 1.6s ease-in-out infinite;--pg:rgba(255,110,30,.85)}.pl-ember::before{content:'🔥';animation:plFlick .9s ease-in-out infinite}
-.pl-storm{background:linear-gradient(110deg,#141a54,#3d5bff,#9cf,#3d5bff,#141a54);background-size:260% 100%;color:#fff;animation:plShine 3.2s linear infinite,plGlow 1.2s steps(2) infinite;--pg:rgba(110,160,255,.9)}.pl-storm::before{content:'⚡';animation:plFlick .6s steps(2) infinite}
-.pl-night{background:radial-gradient(circle at 20% 30%,#27306b,#080b22);color:#e8ecff;border-color:rgba(160,170,255,.5)}.pl-night::before{content:'🌙'}.pl-night::after{content:'✧';font-size:.8em;animation:plFlick 2s ease-in-out infinite}
-.pl-royal{background:linear-gradient(135deg,#3a0f6b,#7a2bd1 55%,#3a0f6b);color:#ffe27a;border-color:#ffd24a;box-shadow:0 0 0 1px #ffd24a inset}.pl-royal::before{content:'👑';animation:plFlick 2.2s ease-in-out infinite}
-.pl-legend{background:linear-gradient(#0b0f1a,#0b0f1a) padding-box,linear-gradient(110deg,#ff5f6d,#ffd24a,#5ee6a8,#5bc8ff,#b48cff,#ff5f6d) border-box;background-size:100% 100%,300% 100%;border:2px solid transparent;color:#fff;animation:plShine 4s linear infinite}.pl-legend::before{content:'🏆'}
+@keyframes plBlink{0%,45%{color:#000}50%,95%{color:#fff}100%{color:#000}}
+@keyframes plFade{50%{opacity:.45}}
+@keyframes plScan{to{background-position:0 -200%}}
+@keyframes plPulse{50%{filter:brightness(1.35) saturate(1.2)}}
+@keyframes plSwap{50%{background-position:100% 0}}
+.pl-bronze{background:linear-gradient(135deg,#8a5223,#e2a469 50%,#8a5223);color:#2a1300}
+.pl-silver{background:linear-gradient(110deg,#8d99ab,#fff,#8d99ab,#fff);background-size:200% 100%;color:#18202c;animation:plShine 5s linear infinite}
+.pl-gold{background:linear-gradient(110deg,#b8860b,#ffe27a,#b8860b,#ffe27a);background-size:200% 100%;color:#2a1c00;animation:plShine 3.5s linear infinite}
+.pl-nebula{background:radial-gradient(circle at 15% 30%,rgba(255,255,255,.5) 0 1px,transparent 2px),radial-gradient(circle at 70% 70%,rgba(255,255,255,.5) 0 1px,transparent 2px),linear-gradient(110deg,#2b1055,#7b2fbf,#e14fd0,#2b1055);background-size:100% 100%,100% 100%,240% 100%;color:#fff;animation:plShine 5s linear infinite;--pg:rgba(225,79,208,.7)}
+.pl-explorer{background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 6px),linear-gradient(135deg,#0d8f86,#7be3c6);color:#04201f}
+.pl-ember{background:linear-gradient(110deg,#ff3d12,#ffb347,#ff3d12);background-size:200% 100%;color:#2b0900;animation:plShine 2.4s linear infinite,plGlow 1.6s ease-in-out infinite;--pg:rgba(255,110,30,.85)}
+.pl-storm{background:linear-gradient(110deg,#141a54,#3d5bff,#9cf,#3d5bff,#141a54);background-size:260% 100%;color:#fff;animation:plShine 3.2s linear infinite,plGlow 1.2s steps(2) infinite;--pg:rgba(110,160,255,.9)}
+.pl-night{background:radial-gradient(circle at 20% 30%,#27306b,#080b22);color:#e8ecff;border-color:rgba(160,170,255,.5)}
+.pl-royal{background:linear-gradient(135deg,#3a0f6b,#7a2bd1 55%,#3a0f6b);color:#ffe27a;border-color:#ffd24a;box-shadow:0 0 0 1px #ffd24a inset;animation:plGlow 2.6s ease-in-out infinite}
+.pl-legend{background:linear-gradient(#0b0f1a,#0b0f1a) padding-box,linear-gradient(110deg,#ff5f6d,#ffd24a,#5ee6a8,#5bc8ff,#b48cff,#ff5f6d) border-box;background-size:100% 100%,300% 100%;border:2px solid transparent;color:#fff;animation:plShine 4s linear infinite}
+/* memes */
+.pl-doge{background:linear-gradient(135deg,#ffd36a,#f3a63a);color:#7a3d00;font-family:'Comic Sans MS','Comic Neue',cursive;font-weight:900;border-color:#b86a00}
+.pl-stonks{background:linear-gradient(0deg,rgba(61,220,132,.25) 1px,transparent 1px) 0 0/100% 5px,#06210f;color:#3ddc84;border-color:#3ddc84;animation:plGlow 2s ease-in-out infinite;--pg:rgba(61,220,132,.7)}
+.pl-sigma{background:linear-gradient(135deg,#111,#3a3a3a 50%,#111);background-size:200% 100%;color:#e8e8e8;border-color:#777;letter-spacing:.08em;text-transform:uppercase;animation:plShine 6s linear infinite}
+.pl-bigbrain{background:linear-gradient(135deg,#ff6fb5,#a45bff);color:#fff;animation:plPulse 1.4s ease-in-out infinite;--pg:rgba(255,111,181,.8)}
+.pl-thisfine{background:radial-gradient(circle at 20% 110%,#ff2d00,transparent 55%),radial-gradient(circle at 80% 110%,#ff8a00,transparent 55%),#3a1a08;color:#ffe9a8;animation:plPulse 1s ease-in-out infinite;border-color:#ff6a00}
+.pl-grass{background:repeating-linear-gradient(100deg,#2f9e3c 0 4px,#3fbf4d 4px 8px);color:#08300e;border-color:#1c6d26}
+.pl-npc{background:#9aa0a6;color:#2a2e32;font-family:ui-monospace,Consolas,monospace;border:2px solid #5f6368;border-radius:.25em;letter-spacing:.04em}
+.pl-rizz{background:linear-gradient(110deg,#ff6bd6,#ffa6f0,#c86bff,#ff6bd6);background-size:240% 100%;color:#fff;animation:plShine 2.6s linear infinite,plGlow 1.6s ease-in-out infinite;--pg:rgba(255,107,214,.9)}
+.pl-chad{background:linear-gradient(110deg,#0a0a0a 40%,#fff 50%,#0a0a0a 60%);background-size:260% 100%;color:#f5f5f5;border:2px solid #fff;border-radius:.3em;text-transform:uppercase;letter-spacing:.1em;animation:plShine 3s linear infinite}
+/* OSINT */
+.pl-osint{background:#020a04;color:#4dff7a;font-family:ui-monospace,Consolas,monospace;border:1px solid #1d7a38;box-shadow:0 0 .7em rgba(77,255,122,.35) inset}
+.pl-osint .plN::after{content:'_';animation:plFade 1s steps(1) infinite}
+.pl-geoint{background:repeating-radial-gradient(circle at 30% 120%,rgba(255,255,255,.18) 0 1px,transparent 1px 7px),linear-gradient(135deg,#0b6f6a,#2fc6a3);color:#eafffb}
+.pl-recon{background:repeating-linear-gradient(45deg,#3b4a22 0 6px,#4a5a2a 6px 12px);color:#e4efb4;border-color:#8da14b;text-transform:uppercase;letter-spacing:.08em}
+.pl-dork{background:#0e1624;color:#bcd9ff;font-family:ui-monospace,Consolas,monospace;border-color:#35507a}
+.pl-dork .plN::before{content:'inurl:';color:#5d86c2;margin-right:.3em;font-weight:600}
+.pl-satellite{background:radial-gradient(circle at 15% 40%,#fff 0 1px,transparent 2px),radial-gradient(circle at 60% 25%,#fff 0 1px,transparent 2px),radial-gradient(circle at 85% 70%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#02061a,#10256b);color:#dff0ff;border-color:#2f55b3;animation:plPulse 3s ease-in-out infinite}
+.pl-redacted{background:#000;color:#000;border-color:#444;animation:plBlink 5s steps(1) infinite}
+.pl-topsecret{background:#2a0505;color:#ff4d4d;border:2px dashed #ff4d4d;text-transform:uppercase;letter-spacing:.14em;transform:rotate(-2deg)}
+.pl-sigint{background:repeating-linear-gradient(90deg,#04210f 0 6px,#0a3b1d 6px 12px);background-size:24px 100%;color:#7dffb0;border-color:#2fbf6f;animation:plShine 1.6s linear infinite}
+.pl-imint{background:linear-gradient(180deg,transparent 40%,rgba(255,80,80,.55) 50%,transparent 60%) 0 0/100% 300%,repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 6px),#1a0a0a;color:#ffd1d1;border-color:#a33;animation:plScan 2.6s linear infinite}
+.pl-chain{background:linear-gradient(160deg,transparent 47%,#d32f2f 48% 52%,transparent 53%),repeating-radial-gradient(circle at 20% 30%,rgba(0,0,0,.08) 0 2px,transparent 2px 5px),#b98a54;color:#2b1a05;border-color:#7a5628}
+.pl-ghost{background:linear-gradient(135deg,rgba(235,240,255,.35),rgba(150,170,255,.25));color:#f2f5ff;border-color:rgba(255,255,255,.45);animation:plFade 2.6s ease-in-out infinite}
 .pl-gm{background:linear-gradient(#1a1200,#1a1200) padding-box,linear-gradient(110deg,#ffd24a,#fff2a8,#ff9f1a,#ffd24a) border-box;background-size:100% 100%,300% 100%;border:2px solid transparent;color:#ffe27a;animation:plShine 3s linear infinite,plGlow 2.4s ease-in-out infinite;--pg:rgba(255,200,60,.8)}
 .plTag{flex:none;font-size:.62em;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:.15em .55em;border-radius:99px;color:#1b1200;background:linear-gradient(110deg,#ffd24a,#ff9f1a,#ffe27a,#ffd24a);background-size:200% 100%;animation:plShine 3s linear infinite}
-@media (prefers-reduced-motion:reduce){.plPlate,.plPlate::before,.plPlate::after,.plTag{animation:none!important}}
-html.calm .plPlate,html.calm .plPlate::before,html.calm .plPlate::after,html.calm .plTag{animation:none!important}
+html.calm .plPlate,html.calm .plTag,html.calm .plPlate *{animation:none!important}
 .plPrev{font-size:1.35rem;margin:.1rem 0 .7rem;min-width:0}
 .plCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.5rem;margin:.3rem 0 .7rem}
 .plCard{display:flex!important;flex-direction:column;align-items:flex-start;gap:.35rem;padding:.55rem .65rem!important;border-radius:.8rem!important;text-align:left;min-width:0;font-size:.95rem}
-.plCard small{font-size:.72rem;color:var(--muted)!important;white-space:normal;line-height:1.2}
+.plCard .plCap{font-size:.72rem;color:var(--muted)!important;white-space:normal;line-height:1.25}
 .plCard.on{outline:2px solid var(--acc1);outline-offset:1px}
-.plCard.off{opacity:.55}
+.plCard.off{opacity:1}
+.plCard.off .plName{filter:grayscale(1) brightness(.55);opacity:.7}
+.plCard.off .plName *{animation:none!important}
 .plChips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.35rem 0}
-.plChip{min-width:2.5rem;height:2.5rem;padding:0 .5rem!important;border-radius:.7rem!important;font-size:1.15rem}
+.plChip{min-width:2.6rem;height:2.6rem;padding:0 .5rem!important;border-radius:.7rem!important;font-size:1.4rem}
+.plChip .plE{width:1.5rem;height:1.5rem}
 .plChip.on{outline:2px solid var(--acc1);outline-offset:1px}
-.plChip.off{opacity:.3}
+.plChip.off{opacity:1}
+.plChip.off .plE{filter:grayscale(1) brightness(.6);opacity:.6}
+.plChip.off .plE *{animation:none!important}
 
 /* start screen on wide PC screens: third column with the overview */
 .menuStats{display:none;min-width:0}
@@ -1066,7 +1097,6 @@ html.calm .plPlate,html.calm .plPlate::before,html.calm .plPlate::after,html.cal
 @keyframes anZap{0%,100%{opacity:1;transform:scale(1)}8%{opacity:.25}16%{opacity:1;transform:scale(1.16)}40%{transform:scale(1)}}
 .aic .an-flick{animation:anFlick .9s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes anFlick{0%,100%{transform:scale(1,1) skewX(0)}33%{transform:scale(.94,1.08) skewX(4deg)}66%{transform:scale(1.04,.95) skewX(-4deg)}}
-@media (prefers-reduced-motion:reduce){.aic *{animation:none!important}.aic .an-draw{stroke-dashoffset:0}}
 /* start screen on iPad portrait: one column, side stats below */
 @media (min-width:761px) and (max-width:999px){
   #start .menuCard{grid-template-columns:minmax(0,1fr) auto;padding:1.3rem 1.3rem;gap:.8rem 1rem;
@@ -1083,6 +1113,16 @@ html.calm .plPlate,html.calm .plPlate::before,html.calm .plPlate::after,html.cal
   body:has(#start:not(.hidden)) #hud{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   #start{-webkit-backdrop-filter:none;backdrop-filter:none;background:radial-gradient(120% 90% at 50% 0%,rgba(var(--glow),.10),transparent 60%),var(--bg)}
 }
+.aic .an-sway{animation:anSway 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes anSway{50%{transform:rotate(8deg)}0%,100%{transform:rotate(-6deg)}}
+.aic .an-orbit{animation:anOrbit 4s ease-in-out infinite}
+@keyframes anOrbit{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+.aic .an-rocket{animation:anShake .35s linear infinite}
+@keyframes anShake{25%{transform:translate(.4px,-.5px)}75%{transform:translate(-.4px,.5px)}}
+.aic .an-flame2{animation:anFlame2 .3s ease-in-out infinite alternate;transform-origin:50% 0}
+@keyframes anFlame2{to{transform:scaleY(1.7);opacity:.6}}
+.aic .an-sweep{animation:anSpinF 2.4s linear infinite;transform-origin:12px 12px;transform-box:view-box}
+#end .saveRow,#blitzEnd .saveRow{display:none}
 </style>
 </head>
 <body>
@@ -1545,7 +1585,7 @@ const I18N = {
     modeStreak: 'Streak', modeStreakDesc: 'Countries in a row · one mistake ends it', modeSpeed: 'Speed', modeSpeedDesc: '5 rounds · 20 seconds each', modeNoMove: 'No Move', modeNoMoveDesc: '5 rounds · no walking, no looking around, no zoom, no walking', region: 'Region', rWorld: 'World', rEurope: 'Europe', rAmericas: 'Americas', rAsia: 'Asia & Oceania', rAfrica: 'Africa', streakOver: 'Streak over!', inARow: 'in a row', noGuess: 'Time’s up – no guess', accent: 'Color theme', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aObsidian: 'Obsidian', aWebcore: 'Webcore', aOps: 'Covert Ops', aCrimson: 'Red Ops',
     a_level_5: 'Rising star', d_level_5: 'Reach level 5', a_level_10: 'Veteran', d_level_10: 'Reach level 10', a_level_20: 'Legend of Orbis', d_level_20: 'Reach level 20', lvlLine: 'Level {l} · {a} / {b} XP', xpGot: '+{n} XP',
     scopeAll: 'All players', scopeLocal: 'This device',
-    profStats: 'Overview', profRanks: 'Rankings', profFriends: 'Friends', profRequests: 'Requests', autoSpeed: 'Auto drive speed', autoSlow: 'Slow', autoNormal: 'Normal', autoFast: 'Fast', autoPauseBtn: 'Pause driving', autoGo: 'Keep driving', mpCopy: 'Copy invite link', mpCopied: 'Link copied!', refresh: 'Refresh', ngTitle: 'Your player name', ngText: 'This name shows up on the leaderboards. You can change it any time in the settings.', ngPh: 'Name', ngGo: "Let's go", ngSkip: 'Stay anonymous', mpChalFriends: 'Challenge friends', mpChalHint: 'You both play the same 5 locations, one after the other, and the scores are compared.', secLook: 'Look & language', secGame: 'Game', secSound: 'Sound & feel', secAccount: 'Account & data', secMore: 'More', nameLbl: 'Player name', nameSave: 'Save name', nameSaved: 'Name saved.', nameTaken: 'This name is already taken.', nameShort: 'Use at least 2 characters.', nameHint: 'Shown on leaderboards, in rooms and to your friends.', aDossier: 'Dossier', profTimeMode: 'Time',profGamesByMode: 'Games by mode', profActivity: 'Activity (12 weeks)', profHours: 'When you play', profTrend: 'Score trend', profHit: 'Country hit rate', profRight: 'Right', profWrong: 'Wrong', profMostPlayed: 'Most played countries', profNoData: 'Play a few more games to unlock this chart.', plSample: 'Name', plEmoji: 'Emoji behind the name', plTitle: 'Name plate', plHint: 'Earn new plates and emojis with level and achievements, then wear them on the leaderboard, in rooms and with your friends.', plLocked: 'Unlock: {x}', plLevel: 'Level {n}', bregAll: 'All regions', mpExit: 'Cancel and back to menu', mpExitAsk: 'Leave the room and go back to the menu?', mpReadyN: 'Waiting for the others ({a}/{b}) …', badVotes: 'New image? {a} of {b} agree', badTooLate: 'Too late, someone already guessed.', mpMode: 'Game mode', mpModeAuto: 'Auto drive', mpAgain: 'Play again together', mpLeave: 'Leave room', chalSend: 'Challenge', chalTitle: 'Challenges', chalFrom: 'Challenge from {n}', chalPlay: 'Play', chalWaitFor: 'Waiting for {n}', chalSentTo: 'Challenge sent to {n}', chalWon: 'You beat {n}: {a} to {b}', chalLost: '{n} wins: {b} to {a}', chalTie: 'Tie with {n}: {a}', chalErr: 'Challenge: {m}', mpTitle: 'Multiplayer', mpIntro: 'Play the same locations at the same time. One player creates a room, the others join with the code.', mpCreate: 'Create room', mpJoin: 'Join', mpCodePh: 'Room code', mpCodeLbl: 'Room code', mpStart: 'Start game', mpYou: 'you', mpHost: 'Host', mpShare: 'Share the code with your friends, then start.', mpWaitHost: 'Waiting for the host to start …', mpHostLeft: 'The host left the room.', mpConnErr: 'Could not connect. Try again.', mpCodeBad: 'Enter the 4-letter code.', mpWaiting: 'Waiting for the other players …', mpStandings: 'Standings', volume: 'Volume', units: 'Distance unit', unitAuto: 'Automatic', calm: 'Reduce motion', calmHint: 'Turns off animations, confetti and the moving background.', noHints: 'Play without hints', noHintsHint: 'Hides the hint button and the H key. For a harder game.', shareScores: 'Post my scores to the online leaderboard', shareScoresHint: 'When off, your games only count on this device.', dataLbl: 'Your data', dataExport: 'Export progress', dataImport: 'Import progress', dataReset: 'Reset progress', dataHint: 'Level, achievements, statistics and settings of this device as a file.', dataImportAsk: 'Replace the progress on this device with the file?', dataImportBad: 'This file is not an Orbis progress file.', dataResetAsk: 'Delete level, achievements and statistics on this device? This cannot be undone.', profManage: 'Account settings', profBoard: 'Open leaderboard', profProgress: 'XP progress', profRecent: 'Recent games', profBests: 'Personal bests', profTop5: 'Top 5', topAll: 'Worldwide', topFriends: 'Friends only', profStreak: 'Day streak', profBestStreak: 'Longest streak', profBestRound: 'Best round', profBestDay: 'Games in a day', profBestC: 'Best countries (avg. distance)', profWorstC: 'Hardest countries', profShelf: 'Achievements', friendNoReq: 'No open requests.', profGames: 'Games played', profAch: 'Achievements', profBest: 'Best', profMyRank: 'Your place', friendName: 'Player name', friendSend: 'Send request', friendAccept: 'Accept', friendDecline: 'Decline', friendRemove: 'Remove', friendIn: 'Requests', friendOut: 'Sent', friendList: 'Friends', friendNone: 'No friends yet.', friendNotFound: 'No player with that name.', friendLogin: 'Log in to add friends.', friendSent: 'Request sent.',
+    profStats: 'Overview', profRanks: 'Rankings', profFriends: 'Friends', profRequests: 'Requests', autoSpeed: 'Auto drive speed', autoSlow: 'Slow', autoNormal: 'Normal', autoFast: 'Fast', autoPauseBtn: 'Pause driving', autoGo: 'Keep driving', mpCopy: 'Copy invite link', mpCopied: 'Link copied!', refresh: 'Refresh', ngTitle: 'Your player name', ngText: 'This name shows up on the leaderboards. You can change it any time in the settings.', ngPh: 'Name', ngGo: "Let's go", ngSkip: 'Stay anonymous', mpChalFriends: 'Challenge friends', mpChalHint: 'You both play the same 5 locations, one after the other, and the scores are compared.', secLook: 'Look & language', secGame: 'Game', secSound: 'Sound & feel', secAccount: 'Account & data', secMore: 'More', nameLbl: 'Player name', nameSave: 'Save name', nameSaved: 'Name saved.', nameTaken: 'This name is already taken.', nameShort: 'Use at least 2 characters.', nameHint: 'Shown on leaderboards, in rooms and to your friends.', aDossier: 'Dossier', profTimeMode: 'Time',profGamesByMode: 'Games by mode', profActivity: 'Activity (12 weeks)', profHours: 'When you play', profTrend: 'Score trend', profHit: 'Country hit rate', profRight: 'Right', profWrong: 'Wrong', profMostPlayed: 'Most played countries', profNoData: 'Play a few more games to unlock this chart.', plSample: 'Name', plNone: 'No plate', plEmoji: 'Icon behind the name', plTitle: 'Name plate', plHint: 'Earn new plates and emojis with level and achievements, then wear them on the leaderboard, in rooms and with your friends.', plLocked: 'Unlock: {x}', plLevel: 'Level {n}', bregAll: 'All regions', mpExit: 'Cancel and back to menu', mpExitAsk: 'Leave the room and go back to the menu?', mpReadyN: 'Waiting for the others ({a}/{b}) …', badVotes: 'New image? {a} of {b} agree', badTooLate: 'Too late, someone already guessed.', mpMode: 'Game mode', mpModeAuto: 'Auto drive', mpAgain: 'Play again together', mpLeave: 'Leave room', chalSend: 'Challenge', chalTitle: 'Challenges', chalFrom: 'Challenge from {n}', chalPlay: 'Play', chalWaitFor: 'Waiting for {n}', chalSentTo: 'Challenge sent to {n}', chalWon: 'You beat {n}: {a} to {b}', chalLost: '{n} wins: {b} to {a}', chalTie: 'Tie with {n}: {a}', chalErr: 'Challenge: {m}', mpTitle: 'Multiplayer', mpIntro: 'Play the same locations at the same time. One player creates a room, the others join with the code.', mpCreate: 'Create room', mpJoin: 'Join', mpCodePh: 'Room code', mpCodeLbl: 'Room code', mpStart: 'Start game', mpYou: 'you', mpHost: 'Host', mpShare: 'Share the code with your friends, then start.', mpWaitHost: 'Waiting for the host to start …', mpHostLeft: 'The host left the room.', mpConnErr: 'Could not connect. Try again.', mpCodeBad: 'Enter the 4-letter code.', mpWaiting: 'Waiting for the other players …', mpStandings: 'Standings', volume: 'Volume', units: 'Distance unit', unitAuto: 'Automatic', calm: 'Reduce motion', calmHint: 'Turns off animations, confetti and the moving background.', noHints: 'Play without hints', noHintsHint: 'Hides the hint button and the H key. For a harder game.', shareScores: 'Post my scores to the online leaderboard', shareScoresHint: 'When off, your games only count on this device.', dataLbl: 'Your data', dataExport: 'Export progress', dataImport: 'Import progress', dataReset: 'Reset progress', dataHint: 'Level, achievements, statistics and settings of this device as a file.', dataImportAsk: 'Replace the progress on this device with the file?', dataImportBad: 'This file is not an Orbis progress file.', dataResetAsk: 'Delete level, achievements and statistics on this device? This cannot be undone.', profManage: 'Account settings', profBoard: 'Open leaderboard', profProgress: 'XP progress', profRecent: 'Recent games', profBests: 'Personal bests', profTop5: 'Top 5', topAll: 'Worldwide', topFriends: 'Friends only', profStreak: 'Day streak', profBestStreak: 'Longest streak', profBestRound: 'Best round', profBestDay: 'Games in a day', profBestC: 'Best countries (avg. distance)', profWorstC: 'Hardest countries', profShelf: 'Achievements', friendNoReq: 'No open requests.', profGames: 'Games played', profAch: 'Achievements', profBest: 'Best', profMyRank: 'Your place', friendName: 'Player name', friendSend: 'Send request', friendAccept: 'Accept', friendDecline: 'Decline', friendRemove: 'Remove', friendIn: 'Requests', friendOut: 'Sent', friendList: 'Friends', friendNone: 'No friends yet.', friendNotFound: 'No player with that name.', friendLogin: 'Log in to add friends.', friendSent: 'Request sent.',
     blockBtn: 'Bad image', blockTip: 'Replace this street picture. It goes on the shared list, so nobody gets it again.',
     share: 'Share', copied: 'Copied!', shareText: 'I scored {p} in Orbis ({m}). Can you beat that?',
     acctBtnLvl: 'Level {l}', gateTitle: 'Welcome to Orbis', gateText: 'Log in so your level stays on all devices. Or play as a guest.', phMail: 'Email', phPass: 'Password (min. 6 characters)', account: 'Account', acctLogin: 'Log in', acctSignup: 'Sign up', acctLogout: 'Log out', acctGuest: 'Play as guest', acctWho: '{e} · Level {l} · {x} XP', acctErrNo: 'Account is not available right now.', acctErrInput: 'Enter email and a password (min. 6 characters).', acctErrConfirm: 'Please confirm the email we sent you first.', acctErrLoad: 'Loading failed: {m}', acctErrSave: 'Saving failed: {m}', pwShow: 'Show password', pwHide: 'Hide password', avatarLbl: 'Profile picture', avatarUp: 'Upload picture', avatarClear: 'Remove',
@@ -1586,7 +1626,7 @@ const I18N = {
     modeStreak: 'Streak', modeStreakDesc: 'Länder am Stück · ein Fehler beendet die Serie', modeSpeed: 'Speed', modeSpeedDesc: '5 Runden · je 20 Sekunden', modeNoMove: 'No Move', modeNoMoveDesc: '5 Runden · umschauen, aber nicht laufen', region: 'Region', rWorld: 'Welt', rEurope: 'Europa', rAmericas: 'Amerika', rAsia: 'Asien & Ozeanien', rAfrica: 'Afrika', streakOver: 'Serie vorbei!', inARow: 'am Stück', noGuess: 'Zeit ist um – kein Tipp', accent: 'Farbthema', aOcean: 'Glassy', aSunset: 'Sunset', aForest: 'Forest', aAurora: 'Aurora', aGraphite: 'Graphite', aObsidian: 'Obsidian', aWebcore: 'Webcore', aOps: 'Covert Ops', aCrimson: 'Red Ops',
     a_level_5: 'Aufsteiger', d_level_5: 'Erreiche Level 5', a_level_10: 'Veteran', d_level_10: 'Erreiche Level 10', a_level_20: 'Legende von Orbis', d_level_20: 'Erreiche Level 20', lvlLine: 'Level {l} · {a} / {b} XP', xpGot: '+{n} XP',
     scopeAll: 'Alle Spieler', scopeLocal: 'Dieses Gerät',
-    profStats: 'Übersicht', profRanks: 'Ranglisten', profFriends: 'Freunde', profRequests: 'Anfragen', autoSpeed: 'Autofahrt-Tempo', autoSlow: 'Langsam', autoNormal: 'Normal', autoFast: 'Schnell', autoPauseBtn: 'Fahrt pausieren', autoGo: 'Weiterfahren', mpCopy: 'Einladungslink kopieren', mpCopied: 'Link kopiert!', refresh: 'Aktualisieren', ngTitle: 'Dein Spielername', ngText: 'Dieser Name erscheint in den Bestenlisten. Du kannst ihn jederzeit in den Einstellungen ändern.', ngPh: 'Name', ngGo: 'Los geht\'s', ngSkip: 'Anonym bleiben', mpChalFriends: 'Freunde herausfordern', mpChalHint: 'Ihr spielt beide dieselben 5 Orte nacheinander, danach werden die Punkte verglichen.', secLook: 'Look & Sprache', secGame: 'Spiel', secSound: 'Ton & Gefühl', secAccount: 'Konto & Daten', secMore: 'Mehr', nameLbl: 'Spielername', nameSave: 'Namen speichern', nameSaved: 'Name gespeichert.', nameTaken: 'Dieser Name ist schon vergeben.', nameShort: 'Mindestens 2 Zeichen.', nameHint: 'Erscheint in Bestenlisten, Räumen und bei deinen Freunden.', aDossier: 'Dossier', profTimeMode: 'Zeit',profGamesByMode: 'Spiele nach Modus', profActivity: 'Aktivität (12 Wochen)', profHours: 'Wann du spielst', profTrend: 'Punkteverlauf', profHit: 'Länder-Trefferquote', profRight: 'Richtig', profWrong: 'Falsch', profMostPlayed: 'Meistgespielte Länder', profNoData: 'Spiel noch ein paar Runden, dann erscheint dieses Diagramm.', plSample: 'Name', plEmoji: 'Emoji hinter dem Namen', plTitle: 'Namensschild', plHint: 'Erarbeite dir neue Schilder und Emojis mit Level und Erfolgen und trag sie in der Bestenliste, in Räumen und bei deinen Freunden.', plLocked: 'Freischalten: {x}', plLevel: 'Level {n}', bregAll: 'Alle Regionen', mpExit: 'Abbrechen und zurück zum Menü', mpExitAsk: 'Den Raum verlassen und zurück zum Menü?', mpReadyN: 'Warte auf die anderen ({a}/{b}) …', badVotes: 'Neues Bild? {a} von {b} sind dafür', badTooLate: 'Zu spät, jemand hat schon geraten.', mpMode: 'Spielmodus', mpModeAuto: 'Autofahrt', mpAgain: 'Nochmal zusammen spielen', mpLeave: 'Raum verlassen', chalSend: 'Herausfordern', chalTitle: 'Challenges', chalFrom: 'Challenge von {n}', chalPlay: 'Spielen', chalWaitFor: 'Wartet auf {n}', chalSentTo: 'Challenge an {n} gesendet', chalWon: 'Du schlägst {n}: {a} zu {b}', chalLost: '{n} gewinnt: {b} zu {a}', chalTie: 'Unentschieden mit {n}: {a}', chalErr: 'Challenge: {m}', mpTitle: 'Multiplayer', mpIntro: 'Spielt dieselben Orte gleichzeitig. Einer erstellt einen Raum, die anderen treten mit dem Code bei.', mpCreate: 'Raum erstellen', mpJoin: 'Beitreten', mpCodePh: 'Raumcode', mpCodeLbl: 'Raumcode', mpStart: 'Spiel starten', mpYou: 'du', mpHost: 'Host', mpShare: 'Gib den Code an deine Freunde weiter, dann starte.', mpWaitHost: 'Warte, bis der Host startet …', mpHostLeft: 'Der Host hat den Raum verlassen.', mpConnErr: 'Verbindung nicht möglich. Versuch es nochmal.', mpCodeBad: 'Gib den 4-stelligen Code ein.', mpWaiting: 'Warte auf die anderen Spieler …', mpStandings: 'Zwischenstand', volume: 'Lautstärke', units: 'Entfernungseinheit', unitAuto: 'Automatisch', calm: 'Weniger Bewegung', calmHint: 'Schaltet Animationen, Konfetti und den bewegten Hintergrund aus.', noHints: 'Ohne Hinweise spielen', noHintsHint: 'Blendet den Hinweis-Knopf und die Taste H aus. Für ein schwereres Spiel.', shareScores: 'Meine Ergebnisse in die Online-Bestenliste eintragen', shareScoresHint: 'Wenn aus, zählen deine Spiele nur auf diesem Gerät.', dataLbl: 'Deine Daten', dataExport: 'Fortschritt exportieren', dataImport: 'Fortschritt importieren', dataReset: 'Fortschritt zurücksetzen', dataHint: 'Level, Erfolge, Statistik und Einstellungen dieses Geräts als Datei.', dataImportAsk: 'Fortschritt auf diesem Gerät durch die Datei ersetzen?', dataImportBad: 'Das ist keine Orbis-Fortschrittsdatei.', dataResetAsk: 'Level, Erfolge und Statistik auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.', profManage: 'Konto-Einstellungen', profBoard: 'Zur Bestenliste', profProgress: 'XP-Verlauf', profRecent: 'Letzte Spiele', profBests: 'Bestwerte', profTop5: 'Top 5', topAll: 'Weltweit', topFriends: 'Nur Freunde', profStreak: 'Tage in Folge', profBestStreak: 'Längste Serie', profBestRound: 'Beste Runde', profBestDay: 'Spiele an einem Tag', profBestC: 'Beste Länder (Ø Entfernung)', profWorstC: 'Schwerste Länder', profShelf: 'Erfolge', friendNoReq: 'Keine offenen Anfragen.', profGames: 'Gespielte Spiele', profAch: 'Erfolge', profBest: 'Bestwert', profMyRank: 'Dein Platz', friendName: 'Spielername', friendSend: 'Anfrage senden', friendAccept: 'Annehmen', friendDecline: 'Ablehnen', friendRemove: 'Entfernen', friendIn: 'Anfragen', friendOut: 'Gesendet', friendList: 'Freunde', friendNone: 'Noch keine Freunde.', friendNotFound: 'Kein Spieler mit diesem Namen.', friendLogin: 'Melde dich an, um Freunde hinzuzufügen.', friendSent: 'Anfrage gesendet.',
+    profStats: 'Übersicht', profRanks: 'Ranglisten', profFriends: 'Freunde', profRequests: 'Anfragen', autoSpeed: 'Autofahrt-Tempo', autoSlow: 'Langsam', autoNormal: 'Normal', autoFast: 'Schnell', autoPauseBtn: 'Fahrt pausieren', autoGo: 'Weiterfahren', mpCopy: 'Einladungslink kopieren', mpCopied: 'Link kopiert!', refresh: 'Aktualisieren', ngTitle: 'Dein Spielername', ngText: 'Dieser Name erscheint in den Bestenlisten. Du kannst ihn jederzeit in den Einstellungen ändern.', ngPh: 'Name', ngGo: 'Los geht\'s', ngSkip: 'Anonym bleiben', mpChalFriends: 'Freunde herausfordern', mpChalHint: 'Ihr spielt beide dieselben 5 Orte nacheinander, danach werden die Punkte verglichen.', secLook: 'Look & Sprache', secGame: 'Spiel', secSound: 'Ton & Gefühl', secAccount: 'Konto & Daten', secMore: 'Mehr', nameLbl: 'Spielername', nameSave: 'Namen speichern', nameSaved: 'Name gespeichert.', nameTaken: 'Dieser Name ist schon vergeben.', nameShort: 'Mindestens 2 Zeichen.', nameHint: 'Erscheint in Bestenlisten, Räumen und bei deinen Freunden.', aDossier: 'Dossier', profTimeMode: 'Zeit',profGamesByMode: 'Spiele nach Modus', profActivity: 'Aktivität (12 Wochen)', profHours: 'Wann du spielst', profTrend: 'Punkteverlauf', profHit: 'Länder-Trefferquote', profRight: 'Richtig', profWrong: 'Falsch', profMostPlayed: 'Meistgespielte Länder', profNoData: 'Spiel noch ein paar Runden, dann erscheint dieses Diagramm.', plSample: 'Name', plNone: 'Kein Schild', plEmoji: 'Icon hinter dem Namen', plTitle: 'Namensschild', plHint: 'Erarbeite dir neue Schilder und Emojis mit Level und Erfolgen und trag sie in der Bestenliste, in Räumen und bei deinen Freunden.', plLocked: 'Freischalten: {x}', plLevel: 'Level {n}', bregAll: 'Alle Regionen', mpExit: 'Abbrechen und zurück zum Menü', mpExitAsk: 'Den Raum verlassen und zurück zum Menü?', mpReadyN: 'Warte auf die anderen ({a}/{b}) …', badVotes: 'Neues Bild? {a} von {b} sind dafür', badTooLate: 'Zu spät, jemand hat schon geraten.', mpMode: 'Spielmodus', mpModeAuto: 'Autofahrt', mpAgain: 'Nochmal zusammen spielen', mpLeave: 'Raum verlassen', chalSend: 'Herausfordern', chalTitle: 'Challenges', chalFrom: 'Challenge von {n}', chalPlay: 'Spielen', chalWaitFor: 'Wartet auf {n}', chalSentTo: 'Challenge an {n} gesendet', chalWon: 'Du schlägst {n}: {a} zu {b}', chalLost: '{n} gewinnt: {b} zu {a}', chalTie: 'Unentschieden mit {n}: {a}', chalErr: 'Challenge: {m}', mpTitle: 'Multiplayer', mpIntro: 'Spielt dieselben Orte gleichzeitig. Einer erstellt einen Raum, die anderen treten mit dem Code bei.', mpCreate: 'Raum erstellen', mpJoin: 'Beitreten', mpCodePh: 'Raumcode', mpCodeLbl: 'Raumcode', mpStart: 'Spiel starten', mpYou: 'du', mpHost: 'Host', mpShare: 'Gib den Code an deine Freunde weiter, dann starte.', mpWaitHost: 'Warte, bis der Host startet …', mpHostLeft: 'Der Host hat den Raum verlassen.', mpConnErr: 'Verbindung nicht möglich. Versuch es nochmal.', mpCodeBad: 'Gib den 4-stelligen Code ein.', mpWaiting: 'Warte auf die anderen Spieler …', mpStandings: 'Zwischenstand', volume: 'Lautstärke', units: 'Entfernungseinheit', unitAuto: 'Automatisch', calm: 'Weniger Bewegung', calmHint: 'Schaltet Animationen, Konfetti und den bewegten Hintergrund aus.', noHints: 'Ohne Hinweise spielen', noHintsHint: 'Blendet den Hinweis-Knopf und die Taste H aus. Für ein schwereres Spiel.', shareScores: 'Meine Ergebnisse in die Online-Bestenliste eintragen', shareScoresHint: 'Wenn aus, zählen deine Spiele nur auf diesem Gerät.', dataLbl: 'Deine Daten', dataExport: 'Fortschritt exportieren', dataImport: 'Fortschritt importieren', dataReset: 'Fortschritt zurücksetzen', dataHint: 'Level, Erfolge, Statistik und Einstellungen dieses Geräts als Datei.', dataImportAsk: 'Fortschritt auf diesem Gerät durch die Datei ersetzen?', dataImportBad: 'Das ist keine Orbis-Fortschrittsdatei.', dataResetAsk: 'Level, Erfolge und Statistik auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.', profManage: 'Konto-Einstellungen', profBoard: 'Zur Bestenliste', profProgress: 'XP-Verlauf', profRecent: 'Letzte Spiele', profBests: 'Bestwerte', profTop5: 'Top 5', topAll: 'Weltweit', topFriends: 'Nur Freunde', profStreak: 'Tage in Folge', profBestStreak: 'Längste Serie', profBestRound: 'Beste Runde', profBestDay: 'Spiele an einem Tag', profBestC: 'Beste Länder (Ø Entfernung)', profWorstC: 'Schwerste Länder', profShelf: 'Erfolge', friendNoReq: 'Keine offenen Anfragen.', profGames: 'Gespielte Spiele', profAch: 'Erfolge', profBest: 'Bestwert', profMyRank: 'Dein Platz', friendName: 'Spielername', friendSend: 'Anfrage senden', friendAccept: 'Annehmen', friendDecline: 'Ablehnen', friendRemove: 'Entfernen', friendIn: 'Anfragen', friendOut: 'Gesendet', friendList: 'Freunde', friendNone: 'Noch keine Freunde.', friendNotFound: 'Kein Spieler mit diesem Namen.', friendLogin: 'Melde dich an, um Freunde hinzuzufügen.', friendSent: 'Anfrage gesendet.',
     blockBtn: 'Schlechtes Bild', blockTip: 'Dieses Straßenbild wird ersetzt. Es kommt auf die gemeinsame Liste, damit es niemand mehr bekommt.',
     share: 'Teilen', copied: 'Kopiert!', shareText: 'Ich habe {p} in Orbis erreicht ({m}). Schaffst du mehr?',
     acctBtnLvl: 'Level {l}', gateTitle: 'Willkommen bei Orbis', gateText: 'Melde dich an, damit dein Level auf allen Geräten bleibt. Oder spiel als Gast.', phMail: 'E-Mail', phPass: 'Passwort (mind. 6 Zeichen)', account: 'Konto', acctLogin: 'Anmelden', acctSignup: 'Registrieren', acctLogout: 'Abmelden', acctGuest: 'Als Gast spielen', acctWho: '{e} · Level {l} · {x} XP', acctErrNo: 'Konto ist gerade nicht erreichbar.', acctErrInput: 'E-Mail und Passwort (mind. 6 Zeichen) eingeben.', acctErrConfirm: 'Bitte bestätige zuerst die E-Mail, die wir dir geschickt haben.', acctErrLoad: 'Laden fehlgeschlagen: {m}', acctErrSave: 'Speichern fehlgeschlagen: {m}', pwShow: 'Passwort anzeigen', pwHide: 'Passwort verbergen', avatarLbl: 'Profilbild', avatarUp: 'Bild hochladen', avatarClear: 'Entfernen',
@@ -2725,46 +2765,69 @@ function ranksView(body) {
 }
 
 // ---- name plates: a colour and an emoji after the name. Level and achievements unlock them; "GameMaker" comes only from the server (profiles.role)
-const PL_COL = {   // name plates you earn: a plate behind the name, some animated, with art on it
+// name plates you earn. Every plate has its own look and a small animated custom icon; locked ones stay grey until the achievement (or level) is there.
+// art = icon from ANI, col = icon colour
+const PL_COL = {
   plain: {},
-  bronze: { lv: 3 }, silver: { lv: 5 }, gold: { lv: 10 }, nebula: { lv: 20 },
-  explorer: { ach: 'explorer' }, ember: { ach: 'on_a_roll' }, storm: { ach: 'lightning' }, night: { ach: 'night_owl' }, royal: { ach: 'world_expert' }, legend: { ach: 'legend' }
+  bronze: { lv: 3, art: 'star', col: '#ffe0b5', label: 'Bronze' }, silver: { lv: 5, art: 'star', col: '#ffffff', label: 'Silver' },
+  gold: { lv: 10, art: 'trophy', col: '#fff0a8', label: 'Gold' }, nebula: { lv: 20, art: 'star', col: '#ffd6f6', label: 'Nebula' },
+  explorer: { ach: 'explorer', art: 'compass', col: '#06302c', label: 'Explorer' }, ember: { ach: 'on_a_roll', art: 'flame', col: '#fff3c4', label: 'Ember' },
+  storm: { ach: 'lightning', art: 'bolt', col: '#ffe45c', label: 'Storm' }, night: { ach: 'night_owl', art: 'moon', col: '#e8ecff', label: 'Night' },
+  royal: { ach: 'world_expert', art: 'crown', col: '#ffe27a', label: 'Royal' }, legend: { ach: 'legend', art: 'trophy', col: '#ffd24a', label: 'Legend' },
+  // memes
+  doge: { ach: 'first_game', art: 'paw', col: '#7a3d00', label: 'Doge' }, stonks: { ach: 'on_the_board', art: 'stonks', col: '#3ddc84', label: 'Stonks' },
+  sigma: { ach: 'steady_hand', art: 'moai', col: '#e6e6e6', label: 'Sigma' }, bigbrain: { ach: 'pure_skill', art: 'brain', col: '#fff', label: 'Big Brain' },
+  thisfine: { ach: 'desperate', art: 'flame', col: '#ffe9a8', label: 'This is fine' }, grass: { ach: 'veteran', art: 'sprout', col: '#0d3b12', label: 'Touch grass' },
+  npc: { ach: 'lost', art: 'eye', col: '#3a3f45', label: 'NPC' }, rizz: { ach: 'stylist', art: 'star', col: '#fff', label: 'Rizz' }, chad: { ach: 'unstoppable', art: 'target', col: '#fff', label: 'Gigachad' },
+  // OSINT
+  osint: { ach: 'atlas', art: 'radar', col: '#4dff7a', label: 'OSINT' }, geoint: { ach: 'cartographer', art: 'map', col: '#d8fff6', label: 'GEOINT' },
+  recon: { ach: 'local_hero', art: 'target', col: '#d6e59a', label: 'Recon' }, dork: { ach: 'snap', art: 'eye', col: '#9fd0ff', label: 'Dork' },
+  satellite: { ach: 'world_tour', art: 'sat', col: '#bfe3ff', label: 'Satellite' }, redacted: { ach: 'no_regrets', art: 'eye', col: '#fff', label: 'Redacted' },
+  topsecret: { ach: 'flawless', art: 'eye', col: '#ff4d4d', label: 'Top secret' }, sigint: { ach: 'thunder', art: 'bolt', col: '#7dffb0', label: 'SIGINT' },
+  imint: { ach: 'close_call', art: 'target', col: '#ffb3b3', label: 'IMINT' }, chain: { ach: 'clean_sweep', art: 'pinr', col: '#d32f2f', label: 'Chain of custody' },
+  ghost: { ach: 'antipode', art: 'ghost', col: '#eaf0ff', label: 'Ghost' }
 };
-const PL_EMO = {
-  sprout: ['🌱', {}], compass: ['🧭', { ach: 'explorer' }], target: ['🎯', { ach: 'pinpoint' }], bolt: ['⚡', { ach: 'lightning' }], flame: ['🔥', { ach: 'on_a_roll' }],
-  crown: ['👑', { ach: 'world_expert' }], moon: ['🌙', { ach: 'night_owl' }], map: ['🗺️', { ach: 'atlas' }], trophy: ['🏆', { ach: 'legend' }], sat: ['🛰️', { lv: 10 }], rocket: ['🚀', { lv: 20 }]
+const PL_EMO = {   // custom animated icons behind the name
+  sprout: ['sprout', '#5ee6a8', {}], compass: ['compass', '#5bc8ff', { ach: 'explorer' }], target: ['target', '#ff6b6b', { ach: 'pinpoint' }], bolt: ['bolt', '#ffe45c', { ach: 'lightning' }],
+  flame: ['flame', '#ff8a3d', { ach: 'on_a_roll' }], crown: ['crown', '#ffd24a', { ach: 'world_expert' }], moon: ['moon', '#b9c4ff', { ach: 'night_owl' }], map: ['map', '#7ddc5a', { ach: 'atlas' }],
+  trophy: ['trophy', '#ffd24a', { ach: 'legend' }], sat: ['sat', '#9fd0ff', { lv: 10 }], rocket: ['rocket', '#ff7ab8', { lv: 20 }], eye: ['eye', '#9cf', { ach: 'statue' }],
+  ghost: ['ghost', '#eaf0ff', { ach: 'antipode' }], brain: ['brain', '#ff8fc2', { ach: 'pure_skill' }], moai: ['moai', '#cfd3dc', { ach: 'steady_hand' }],
+  stonks: ['stonks', '#3ddc84', { ach: 'on_the_board' }], radar: ['radar', '#4dff7a', { ach: 'local_hero' }], paw: ['paw', '#ffb347', { ach: 'first_game' }]
 };
 let myRole = '';
 const plOk = o => (!o.lv || XP.levelOf(Ach.data.xp) >= o.lv) && (!o.ach || Ach.has(o.ach));
 function plParse(str) { const [c, e] = String(str || '').split('.'); return { c: PL_COL[c] ? c : 'plain', e: PL_EMO[e] ? e : '' }; }
+const plIcon = (ani, col, cls) => { const w = elx('span', null, cls); w.style.color = col; w.innerHTML = svgIcon(ani, true); return w; };
 function plName(name, plate, role) {
   const gm = role === 'gamemaker', p = plParse(plate), w = elx('span', null, 'plName'), n = elx('span', name || '', 'plN');
-  if (gm) w.classList.add('plPlate', 'pl-gm'); else if (p.c !== 'plain') w.classList.add('plPlate', 'pl-' + p.c);
+  if (gm) { w.classList.add('plPlate', 'pl-gm'); w.appendChild(plIcon('crown', '#ffd24a', 'plA')); }
+  else if (p.c !== 'plain') { w.classList.add('plPlate', 'pl-' + p.c); const o = PL_COL[p.c]; w.appendChild(plIcon(o.art, o.col, 'plA')); }
   w.appendChild(n);
-  if (gm) w.appendChild(elx('span', '🛠️ GameMaker', 'plTag'));
-  else if (p.e) w.appendChild(elx('span', PL_EMO[p.e][0], 'plE'));
+  if (gm) w.appendChild(elx('span', 'GameMaker', 'plTag'));
+  if (p.e) { const [ani, col] = PL_EMO[p.e]; w.appendChild(plIcon(ani, col, 'plE')); }
   return w;
 }
 function plEditor() {
   const box = elx('div');
   const draw = () => {
     box.textContent = '';
-    const cur = plParse(Ach.data.plate), L = XP.levelOf(Ach.data.xp);
+    const cur = plParse(Ach.data.plate);
     const prev = elx('div', null, 'plPrev'); prev.appendChild(plName(settings.playerName || t('player'), Ach.data.plate, sbUser ? myRole : '')); box.appendChild(prev);
     const need = o => o.ach ? t('a_' + o.ach) : t('plLevel', { n: o.lv });
-    const pick = (c, e) => { Ach.data.plate = c + '.' + e; Ach.save(); acctPush(); draw(); };
+    const pick = (c, e) => { Ach.data.plate = c + '.' + e; Ach.save(); acctPush(); draw(); renderMenuStats && menuProfile(); };
     const cards = elx('div', null, 'plCards'), row2 = elx('div', null, 'plChips');
     Object.entries(PL_COL).forEach(([k, o]) => {
       const ok = plOk(o), b = elx('button', null, 'ghost plCard' + (cur.c === k ? ' on' : '') + (ok ? '' : ' off')); b.type = 'button';
       b.appendChild(plName(t('plSample'), k + '.' + cur.e));
-      b.appendChild(elx('small', ok ? (cur.c === k ? '✓' : '') : '🔒 ' + need(o)));
+      b.appendChild(elx('small', (o.label || t('plNone')) + (ok ? (cur.c === k ? ' ✓' : '') : ' · 🔒 ' + need(o)), 'plCap'));
       if (!ok) { b.disabled = true; b.title = t('plLocked', { x: need(o) }); } else b.onclick = () => pick(k, cur.e);
       cards.appendChild(b);
     });
     const none = elx('button', '✕', 'ghost plChip' + (!cur.e ? ' on' : '')); none.type = 'button'; none.onclick = () => pick(cur.c, ''); row2.appendChild(none);
-    Object.entries(PL_EMO).forEach(([k, [em, o]]) => {
-      const b = elx('button', em, 'ghost plChip' + (cur.e === k ? ' on' : '') + (plOk(o) ? '' : ' off')); b.type = 'button';
-      if (!plOk(o)) { b.disabled = true; b.title = t('plLocked', { x: need(o) }); } else b.onclick = () => pick(cur.c, k);
+    Object.entries(PL_EMO).forEach(([k, [ani, col, o]]) => {
+      const ok = plOk(o), b = elx('button', null, 'ghost plChip' + (cur.e === k ? ' on' : '') + (ok ? '' : ' off')); b.type = 'button';
+      b.appendChild(plIcon(ani, col, 'plE'));
+      if (!ok) { b.disabled = true; b.title = t('plLocked', { x: need(o) }); } else b.onclick = () => pick(cur.c, k);
       row2.appendChild(b);
     });
     box.appendChild(cards); box.appendChild(elx('small', t('plEmoji'), 'credit')); box.appendChild(row2);
@@ -3942,7 +4005,13 @@ const NAME_B = ['Fox', 'Owl', 'Wolf', 'Hawk', 'Otter', 'Lynx', 'Bear', 'Crane', 
 const genName = () => NAME_A[Math.floor(Math.random() * NAME_A.length)] + ' ' + NAME_B[Math.floor(Math.random() * NAME_B.length)] + ' ' + (1 + Math.floor(Math.random() * 99));
 // results of the game that just ended wait here until the player saves them with a name or leaves/starts another game
 let pendingGame = null;
-function queueGame(entries) { flushGame(); pendingGame = { entries }; if (settings.playerName) flushGame(settings.playerName); }
+function queueGame(entries) {
+  // every finished game is saved by itself: on this device and (when allowed) online, with name, picture and name plate
+  const nm = settings.playerName || t('player');
+  entries.forEach(e => { if (e.m !== 'time') Board.submit(e.m, nm, e.score); });
+  Ach.unlock('on_the_board');
+  flushGame(); pendingGame = { entries }; if (settings.playerName) flushGame(settings.playerName);
+}
 function flushGame(name) {
   if (!pendingGame) return;
   const p = pendingGame; pendingGame = null;
@@ -4342,7 +4411,18 @@ const ANI = {
   flame: '<g class="an-flick"><path d="M12 3c1 3.5 5 5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2.5-5 .4 1.5 1 2 2 2.2C11 8.5 11 6 12 3z" fill="currentColor" fill-opacity=".3"/></g>',
   palette: '<path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.4-2-.7-1.3.2-2.5 1.6-2.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="8" cy="11" r="1.1" fill="currentColor" class="an-twk"/><circle cx="11" cy="7.5" r="1.1" fill="currentColor" class="an-twk d2"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor" class="an-twk d3"/>',
   question: '<g class="an-bob"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-1 .5-1.5 1.2-1.5 2.3M12 17.5h.01"/></g>',
-  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" class="an-bob"/><path d="M17 3v2.5M15.8 4.2h2.4" class="an-twk"/><path d="M20 8v2M19 9h2" class="an-twk d2"/>'
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" class="an-bob"/><path d="M17 3v2.5M15.8 4.2h2.4" class="an-twk"/><path d="M20 8v2M19 9h2" class="an-twk d2"/>',
+  sprout: '<path d="M12 21v-9"/><g class="an-sway"><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z" fill="currentColor" fill-opacity=".4"/><path d="M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z" fill="currentColor" fill-opacity=".4"/></g>',
+  map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="currentColor" fill-opacity=".2"/><path d="M9 4v14M15 6v14"/><circle cx="17" cy="11" r="1.6" fill="currentColor" class="an-pulse"/>',
+  sat: '<g class="an-orbit"><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="currentColor" fill-opacity=".4"/><path d="M5.5 12h4M14.5 12h4"/><rect x="2.5" y="10" width="3" height="4"/><rect x="18.5" y="10" width="3" height="4"/></g>',
+  rocket: '<g class="an-rocket"><path d="M12 3c3 2.5 4 6 3 10l-3 2-3-2c-1-4 0-7.5 3-10z" fill="currentColor" fill-opacity=".3"/><circle cx="12" cy="9" r="1.4"/><path d="M9 14l-3 3h3M15 14l3 3h-3"/></g><path d="M12 17.5v3" class="an-flame2"/>',
+  ghost: '<g class="an-bob"><path d="M5 20V11a7 7 0 0 1 14 0v9l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z" fill="currentColor" fill-opacity=".2"/><circle cx="9.5" cy="11" r="1" fill="currentColor"/><circle cx="14.5" cy="11" r="1" fill="currentColor"/></g>',
+  brain: '<g class="an-pulse"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 5 1V5a2 2 0 0 0-2-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-5 1V5a2 2 0 0 1 2-1z" fill="currentColor" fill-opacity=".25"/><path d="M9 9h1.5M13.5 9H15M9 14h1.5M13.5 14H15"/></g>',
+  moai: '<g class="an-bob"><path d="M8 21V10c0-3 1.5-6 4-6s4 3 4 6v11z" fill="currentColor" fill-opacity=".25"/><path d="M9 9.5h6" stroke-width="3"/><path d="M12 10v4M9.5 17h5"/></g>',
+  stonks: '<path d="M3 20h18"/><path d="M4 16l5-5 3 3 7-8" class="an-draw" pathLength="1"/><path d="M15 6h4v4" class="an-twk"/>',
+  radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><g class="an-sweep"><path d="M12 12V3a9 9 0 0 1 7.8 4.5z" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M12 12V3"/></g><circle cx="16" cy="15" r="1" fill="currentColor" class="an-twk"/>',
+  paw: '<g class="an-hop"><ellipse cx="12" cy="16" rx="4.5" ry="3.5" fill="currentColor"/><circle cx="6.5" cy="11" r="1.8" fill="currentColor"/><circle cx="10" cy="7.5" r="1.8" fill="currentColor"/><circle cx="14" cy="7.5" r="1.8" fill="currentColor"/><circle cx="17.5" cy="11" r="1.8" fill="currentColor"/></g>',
+  pinr: '<g class="an-hop"><path d="M12 19s-6.5-5.7-6.5-10a6.5 6.5 0 0 1 13 0c0 4.3-6.5 10-6.5 10z" fill="currentColor" fill-opacity=".3"/><circle cx="12" cy="9" r="2.3" fill="currentColor"/></g>'
 };
 const svgIcon = (name, anim) => '<svg viewBox="0 0 24 24" ' + SV + (anim && ANI[name] ? ' class="aic"' : '') + '>' + ((anim && ANI[name]) || ICON[name] || ICON.star) + '</svg>';
 const hueOf = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
