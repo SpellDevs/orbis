@@ -1074,6 +1074,15 @@ html.calm .plPlate,html.calm .plPlate::before,html.calm .plPlate::after,html.cal
   .modes{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .modes .mode{min-height:8rem}
 }
+/* inactive chips are outlined, never filled (text stayed unreadable on filled chips in some themes) */
+:root[data-accent] .chips button:not(.on){background:transparent!important;border:1px solid var(--stroke)!important;box-shadow:none!important;color:var(--muted)!important}
+/* the start screen is a page of its own: no game HUD, map or guess box behind it */
+@media (min-width:761px){
+  body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,#flash,#banner){display:none!important}
+  body:has(#start:not(.hidden)) #hud>:not(.sp):not(#acctBtn){display:none!important}
+  body:has(#start:not(.hidden)) #hud{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  #start{-webkit-backdrop-filter:none;backdrop-filter:none;background:radial-gradient(120% 90% at 50% 0%,rgba(var(--glow),.10),transparent 60%),var(--bg)}
+}
 </style>
 </head>
 <body>
@@ -2484,7 +2493,7 @@ function menuProfile() {
   $('mpName').textContent = ''; $('mpName').appendChild(plName(settings.playerName || t('player'), Ach.data.plate, (typeof sbUser !== 'undefined' && sbUser) ? myRole : ''));
   $('mpLvl').textContent = t('lvlLine', { l: L, a: xp - cur, b: nxt - cur });
   $('mpBarFill').style.width = Math.max(0, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
-  $('mpStats').textContent = t('profGames') + ': ' + (Ach.data.games || 0) + ' · ' + t('profStreak') + ': ' + Ach.streakNow();
+  $('mpStats').textContent = t('profGames') + ': ' + (Ach.data.games || 0) + ' · ' + t('profStreak') + ': ' + Ach.streakNow() + (on && !(typeof sbUser !== 'undefined' && sbUser) ? ' · ' + t('acctLogin') + ' →' : '');
 }
 function hud() {
   const b = isCountryMode();
