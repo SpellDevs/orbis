@@ -553,7 +553,7 @@ button,.leaflet-container{touch-action:manipulation}
     <details class="dbg" id="dbgBox">
       <summary>Debug log (Karte)</summary>
       <pre id="dbgLog" style="max-height:16rem;overflow:auto;font-size:.72rem;white-space:pre-wrap;text-align:left;background:rgba(0,0,0,.25);padding:.5rem;border-radius:.5rem">(leer)</pre>
-      <div class="row"><button id="dbgCopy" class="ghost" type="button">Kopieren</button><button id="dbgClear" class="ghost" type="button">Leeren</button></div>
+      <div class="row"><button id="dbgCopy" class="ghost" type="button">Kopieren</button><button id="dbgClear" class="ghost" type="button">Leeren</button><button id="dbgVotes" class="ghost" type="button">Bewertungen kopieren</button></div>
     </details>
     <div class="row"><button id="setClose" data-i18n="done">Done</button></div>
   </div>
@@ -576,6 +576,7 @@ button,.leaflet-container{touch-action:manipulation}
     <p id="resCountry"></p>
     <p id="resHints" class="hidden"></p>
     <p class="credit" id="resCredit"></p>
+    <div class="row vote"><button id="voteDown" class="ghost" type="button" title="Schlechter Ort – nie wieder">👎</button><button id="voteUp" class="ghost" type="button" title="Guter Ort">👍</button></div>
     <div class="row"><button id="nextBtn">Next round</button></div>
     <small class="hint" id="nextHint" data-i18n="contHint">or press Space</small>
   </div>
@@ -588,6 +589,7 @@ button,.leaflet-container{touch-action:manipulation}
     <div class="bar"><i id="endBar"></i></div>
     <table><thead><tr><th data-i18n="round">Round</th><th class="n" data-i18n="distance">Distance</th><th class="n" data-i18n="points">Points</th></tr></thead><tbody id="endRows"></tbody></table>
     <div class="saveRow"><input id="nameIn2" type="text" maxlength="20" autocomplete="off"><button id="endSave" data-i18n="save">Save score</button></div>
+    <p class="credit" id="endTime"></p>
     <div class="row"><button id="againBtn" data-i18n="again">Play again</button><button id="endBoard" class="ghost" data-i18n="leaderboard">Leaderboard</button><button id="endMenu" class="ghost" data-i18n="menu">Menu</button><button id="endGear" class="ghost" data-i18n="settings">Settings</button></div>
     <p class="credit" data-i18n="credits">Images: Mapillary contributors, CC BY-SA 4.0 · Map: Esri, © OpenStreetMap contributors</p>
   </div>
@@ -613,6 +615,7 @@ button,.leaflet-container{touch-action:manipulation}
       <button data-board="streak" data-i18n="modeStreak">Streak</button>
       <button data-board="speed" data-i18n="modeSpeed">Speed</button>
       <button data-board="nomove" data-i18n="modeNoMove">No Move</button>
+      <button data-board="time">Time</button>
     </div>
     <table><thead><tr><th>#</th><th data-i18n="player">Player</th><th class="n" data-i18n="score">Score</th><th class="n" data-i18n="date">Date</th></tr></thead><tbody id="boardRows"></tbody></table>
     <p class="credit" data-i18n="boardHint">Saved on this computer. The Steam version will use global Steam leaderboards.</p>
@@ -685,7 +688,21 @@ const hide = id => {
 };
 const isOpen = id => { const c = $(id).classList; return !c.contains('hidden') && !c.contains('closing'); };   // a closing overlay counts as closed
 
-let roundStartAt = 0, skippedThisGame = false, hintsUsedGame = false;
+let roundStartAt = 0, skippedThisGame = false, hintsUsedGame = false, gameStartAt = 0;
+// 👍 / 👎 per location (saved on this computer). 👎 locations are never used again.
+const Votes = {
+  load() { try { return JSON.parse(localStorage.getItem('orbis_votes') || '{}'); } catch (e) { return {}; } },
+  get(id) { return (this.load()[id] || {}).v || 0; },
+  set(spot, v) {
+    const d = this.load();
+    d[spot.id] = { v, lat: +spot.lat.toFixed(5), lng: +spot.lng.toFixed(5), country: spot.country || '', region: regionOf(spot.lat, spot.lng), t: new Date().toISOString() };
+    try { localStorage.setItem('orbis_votes', JSON.stringify(d)); } catch (e) {}
+  }
+};
+// the last spots, so the next round is never close to one of them (25 km)
+const recentSpots = [];
+const kmBetween = (a, b) => { const R = 6371, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r; const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const isFresh = x => !recentSpots.some(r => kmBetween(r, x) < 25) && Votes.get(x.id) !== -1;
 const hintState = { used: {}, cost: 0, circle: null };   // hints of the current round
 let mode = 'classic';                                  // classic, speed, nomove (5 rounds) · blitz, streak (countries)
 const isCountryMode = () => mode === 'blitz' || mode === 'streak';
@@ -1235,7 +1252,22 @@ function setGuessLabel() {
   gmap.on('zoomend', zs); zs();
   L.DomEvent.disableClickPropagation($('zoomSide'));
 }
+function setVoteUI() {
+  const v = cur ? Votes.get(cur.id) : 0;
+  $('voteUp').classList.toggle('on', v === 1); $('voteDown').classList.toggle('on', v === -1);
+}
+function vote(v) {
+  if (!cur) return;
+  const now = Votes.get(cur.id) === v ? 0 : v;          // tap again to undo
+  if (now === 0) { const d = Votes.load(); delete d[cur.id]; try { localStorage.setItem('orbis_votes', JSON.stringify(d)); } catch (e) {} }
+  else Votes.set(Object.assign({ country: cur.country || '' }, cur), now);
+  dbg('vote ' + (now === 1 ? '👍' : now === -1 ? '👎 (never again)' : 'removed') + ' ' + cur.id + ' ' + cur.lat.toFixed(3) + ',' + cur.lng.toFixed(3));
+  setVoteUI(); sfx.click();
+}
+$('voteUp').onclick = () => vote(1);
+$('voteDown').onclick = () => vote(-1);
 $('dbgCopy').onclick = () => { try { navigator.clipboard.writeText(dbgLines.join('\n')); } catch (e) {} };
+$('dbgVotes').onclick = () => { try { navigator.clipboard.writeText(JSON.stringify(Votes.load(), null, 1)); dbg('votes copied'); } catch (e) {} };
 $('dbgClear').onclick = () => { dbgLines.length = 0; $('dbgLog').textContent = '(leer)'; };
 let mapRaf = 0;
 const gro = new ResizeObserver(() => {
@@ -1336,7 +1368,7 @@ function addToPool(items) {
   const picks = items.sort(() => Math.random() - 0.5).slice(0, 4);
   for (const x of picks) {
     const id = String(x.id);
-    if (have.has(id)) continue;
+    if (have.has(id) || Votes.get(id) === -1) continue;
     const g = (x.computed_geometry || x.geometry).coordinates;
     pool.push({ id, lat: g[1], lng: g[0], pano: !!x.is_pano, user: (x.creator && x.creator.username) || '', captured: x.captured_at || 0 });
     have.add(id);
@@ -1346,7 +1378,7 @@ function addToPool(items) {
 }
 function takeFromPool() {
   const idx = [];
-  pool.forEach((x, i) => { if ((!settings.pano || x.pano) && inRegion(x.lat, x.lng)) idx.push(i); });
+  pool.forEach((x, i) => { if ((!settings.pano || x.pano) && inRegion(x.lat, x.lng) && isFresh(x)) idx.push(i); });
   if (!idx.length) return null;
   const i = idx[Math.floor(Math.random() * idx.length)];
   const spot = pool.splice(i, 1)[0];     // remove it so it doesn't repeat
@@ -1417,8 +1449,8 @@ async function findSpot() {
   let tokenErr = false;
   for (let bIdx = 0; bIdx < batches; bIdx++) {
     const allowPhoto = settings.pano && bIdx >= 2;
-    // loading slowly? from the 2nd search round or after 4 s, panoramas from 3000 px are fine too
-    const minPano = bIdx >= 1 || performance.now() - t0 > 4000 ? 3000 : 4000;
+    // sharp first: 4500 px panoramas; only when loading is slow, 4000 px is accepted
+    const minPano = bIdx >= 1 || performance.now() - t0 > 4000 ? 4000 : 4500;
     if (isOpen('loading')) $('loadInfo').textContent = (settings.pano && !allowPhoto ? t('searchingPano') + ' ' : '') + t('attempt', { n: (bIdx + 1) * BATCH });
     const jobs = [];
     for (let k = 0; k < BATCH; k++) jobs.push(searchOnce(bIdx * BATCH + k, allowPhoto, minPano).catch(e => { if (e.message === 'TOKEN') tokenErr = true; return null; }));
@@ -1607,7 +1639,7 @@ async function nextRound(retry = 0) {
   try { spot = await takeSpot(); if (!spot) spot = await findSpot(); }
   catch (e) { backToStart(t('errToken')); $('diag').textContent = lastErr; return; }
   if (!spot) { backToStart(t('errNoImage')); $('diag').textContent = t('lastAnswer') + ': ' + (lastErr || t('emptyResults')); return; }
-  cur = spot;
+  cur = spot; recentSpots.push({ lat: spot.lat, lng: spot.lng }); if (recentSpots.length > 25) recentSpots.shift();
 
   try {
     await loadViewer(spot);
@@ -1765,6 +1797,7 @@ function submitGuess(forced) {
   c.appendChild(document.createTextNode(' · CC BY-SA 4.0'));
 
   $('nextBtn').textContent = t(round < ROUNDS ? 'next' : 'seeResults');
+  setVoteUI();
   hud(); show('result');
   setTimeout(() => {
     rmap.invalidateSize();
@@ -1786,6 +1819,10 @@ function showEnd() {
   if (results.length === ROUNDS && !skippedThisGame) Ach.unlock('no_regrets');
   if (results.length === ROUNDS && !hintsUsedGame && total >= 20000) Ach.unlock('pure_skill');
   if (settings.region !== 'world' && total >= 20000) Ach.unlock('local_hero');
+  const secs = Math.round((performance.now() - gameStartAt) / 1000);
+  const fullGame = results.length === ROUNDS && results.every(r => r.d !== null);
+  $('endTime').textContent = fullGame ? 'Time ' + fmtTime(secs) : '';
+  if (fullGame) { Board.submit('time', settings.playerName || t('player'), secs); }
   $('endTotal').textContent = '0';
   countUp($('endTotal'), 0, total, 1400);
   fillBar($('endBar'), total / (ROUNDS * 50));
@@ -1808,7 +1845,7 @@ function showEnd() {
 function newGame(m) {
   stopBlitzClock(); stopRoundClock(); mode = ['speed', 'nomove'].includes(m) ? m : 'classic'; $('timer').classList.add('hidden');
   $('skipBtn').classList.remove('hidden');
-  total = 0; round = 0; results = []; skippedThisGame = false; hintsUsedGame = false;
+  total = 0; round = 0; results = []; skippedThisGame = false; hintsUsedGame = false; gameStartAt = performance.now();
   hide('end'); hide('start'); hide('blitzEnd'); hide('board');
   $('endSave').disabled = false; $('endSave').textContent = t('save');
   nextRound();
@@ -1823,7 +1860,8 @@ const Board = {
   best(m) { const l = this.top(m); return l.length ? l[0].score : 0; },
   submit(m, name, score) {
     const d = this.load(), entry = { name, score, date: Date.now(), region: settings.region };
-    const l = (d[m] || []).concat([entry]).sort((a, b) => b.score - a.score || a.date - b.date).slice(0, 10);
+    const asc = m === 'time';                                  // times: the fastest first
+    const l = (d[m] || []).concat([entry]).sort((a, b) => asc ? (a.score - b.score || a.date - b.date) : (b.score - a.score || a.date - b.date)).slice(0, 10);
     d[m] = l;
     try { localStorage.setItem(this.key, JSON.stringify(d)); } catch (e) {}
     return l.indexOf(entry);
@@ -1843,7 +1881,7 @@ function renderBoard(m, highlight) {
   list.forEach((e, i) => {
     const tr = document.createElement('tr');
     if (i === highlight) tr.className = 'me';
-    [String(i + 1), e.name, fmtNum(e.score), new Date(e.date).toLocaleDateString(lang)].forEach((v, k) => {
+    [String(i + 1), e.name, m === 'time' ? fmtTime(e.score) : fmtNum(e.score), new Date(e.date).toLocaleDateString(lang)].forEach((v, k) => {
       const td = document.createElement('td'); td.textContent = v; if (k >= 2) td.className = 'n';
       if (k === 1 && e.region && e.region !== 'world') { const sm = document.createElement('small'); sm.textContent = ' · ' + t({ europe: 'rEurope', americas: 'rAmericas', asia: 'rAsia', africa: 'rAfrica' }[e.region] || 'rWorld'); td.appendChild(sm); }
       tr.appendChild(td);
@@ -1851,6 +1889,7 @@ function renderBoard(m, highlight) {
     body.appendChild(tr);
   });
 }
+function fmtTime(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
 function openBoard(m, highlight) { renderBoard(m, highlight); show('board'); }
 document.querySelectorAll('[data-board]').forEach(b => b.onclick = () => renderBoard(b.dataset.board));
 $('boardClose').onclick = () => hide('board');
@@ -2249,8 +2288,20 @@ document.addEventListener('keydown', e => {
 const typing = e => ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName);
 const playing = () => viewer && round && !busy && !['start', 'loading', 'result', 'end', 'settings', 'blitzEnd', 'board', 'achv', 'tutorial'].some(isOpen);
 const goHome = () => { if (playing() && cur) viewer.moveTo(cur.id).catch(() => {}); };
+// Walk the street with W A S D or the arrow keys (like GeoGuessr): one step per press, in the direction you name
+const STEP_KEYS = { w: 'StepForward', arrowup: 'StepForward', s: 'StepBackward', arrowdown: 'StepBackward', a: 'StepLeft', arrowleft: 'StepLeft', d: 'StepRight', arrowright: 'StepRight' };
+let stepBusy = false;
 document.addEventListener('keydown', e => {
   if (typing(e) || e.ctrlKey || e.metaKey || e.altKey || !playing()) return;
+  const sk = STEP_KEYS[e.key.toLowerCase()];
+  if (sk) {
+    e.preventDefault();
+    if (mode === 'nomove' || stepBusy || !viewer) return;
+    stepBusy = true;
+    const dir = (mapillary.NavigationDirection && mapillary.NavigationDirection[sk]) || sk;
+    Promise.resolve(viewer.moveDir(dir)).catch(() => {}).finally(() => { stepBusy = false; });
+    return;
+  }
   const k = e.key.toLowerCase();
   if (k === 'r' && mode !== 'nomove') goHome();
   else if (k === 'm') $('guessBox').classList.toggle('big');
