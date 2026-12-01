@@ -972,11 +972,6 @@ a,button,label,select,.mode,.tool,.chips button,.seg button,.leaflet-container{t
 
 /* start screen on wide PC screens: third column with the overview */
 .menuStats{display:none;min-width:0}
-@media (min-width:1600px){
-  #start .menuCard{width:min(84rem,calc(100% - 2rem));grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.6fr)}
-  .menuStats{display:block}
-  .menuStats .statsGrid,.menuStats .statsWide{display:block}
-}
 
 /* readable text on chips and the profile button in every theme (the ops/obsidian primary-button colour is dark) */
 :root[data-accent] .chips button:not(.on){color:var(--muted)!important}
@@ -990,6 +985,77 @@ a,button,label,select,.mode,.tool,.chips button,.seg button,.leaflet-container{t
 .menuStats .frPanel{max-height:16rem;overflow:auto}
 .menuStats .chDonut{max-width:6.5rem}
 #regionBoardSeg{flex-wrap:wrap}#regionBoardSeg button{flex:1 1 auto;min-width:0}
+/* start screen on PC/tablet landscape: header, profile banner, regions, big modes, tools — and a side column with friends and stats */
+@media (min-width:761px){
+  #start .menuCard{width:min(80rem,calc(100% - 2rem));padding:1.8rem 2rem;gap:.9rem 2rem;align-items:start;
+    grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);
+    grid-template-areas:"brand flags" "prof stats" "tag stats" "reglbl stats" "region stats" "modes stats" "nav stats" "keys stats" "err stats" "diag stats";
+    grid-template-rows:repeat(10,max-content);align-content:start}
+  .menuSide,.menuMain{display:contents}
+  .menuSide .brand{grid-area:brand}
+  #flagSeg{grid-area:flags;justify-self:end;align-self:center;margin:0}
+  #menuProf{grid-area:prof;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;text-align:left;padding:.8rem 1.2rem;gap:1.2rem;border-radius:1.2rem;height:auto;min-height:max-content;overflow:visible}
+  #menuProf.hidden{display:none}
+  #menuProf .av{width:4rem;height:4rem}
+  #menuProf .mpTxt{gap:.3rem}
+  #menuProf .mpTxt b{font-size:1.5rem}
+  #menuProf .mpBar{height:.5rem}
+  .menuSide .tagline{grid-area:tag;font-size:1.05rem}
+  .menuSide .regionLbl{grid-area:reglbl;margin:.3rem 0 -.4rem}
+  #regionSeg{grid-area:region}
+  .modes{grid-area:modes;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin-top:0}
+  .modes .mode{min-height:8rem;padding:.9rem 1rem}
+  .modes .mode:last-child:nth-child(odd){grid-column:auto}
+  .toolbar{grid-area:nav}
+  .menuSide .keys{grid-area:keys;justify-self:start}
+  #startErr{grid-area:err}
+  #diag{grid-area:diag}
+  .menuStats{display:block;grid-area:stats}
+  .menuStats .statsGrid,.menuStats .statsWide{display:block}
+}
+
+/* animated achievement icons */
+.aic *{transform-box:fill-box;transform-origin:center}
+.aic .an-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:anDraw 2.6s ease-in-out infinite}
+@keyframes anDraw{0%{stroke-dashoffset:1}35%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
+.aic .an-pop{animation:anPulse 2.6s ease-in-out infinite}
+.aic .an-pulse{animation:anPulse 1.8s ease-in-out infinite}
+@keyframes anPulse{50%{transform:scale(1.14)}}
+.aic .an-twk{animation:anTwk 1.6s ease-in-out infinite}.aic .d2{animation-delay:.5s}.aic .d3{animation-delay:1s}
+@keyframes anTwk{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+.aic .an-needle{animation:anNeedle 3.2s ease-in-out infinite}
+@keyframes anNeedle{0%{transform:rotate(-40deg)}30%{transform:rotate(25deg)}55%{transform:rotate(-10deg)}80%{transform:rotate(60deg)}100%{transform:rotate(-40deg)}}
+.aic .an-wave{animation:anWave 1.4s ease-in-out infinite;transform-origin:left center}
+@keyframes anWave{50%{transform:skewY(-9deg) scaleX(.93)}}
+.aic .an-ring{animation:anRing 2s ease-out infinite;opacity:.9}
+@keyframes anRing{0%{transform:scale(.75);opacity:0}30%{opacity:1}100%{transform:scale(1.05);opacity:.35}}
+.aic .an-bob{animation:anBob 2.2s ease-in-out infinite}
+@keyframes anBob{50%{transform:translateY(-1.3px) rotate(-3deg)}}
+.aic .an-hop{animation:anHop 1.3s cubic-bezier(.3,.7,.4,1) infinite}
+@keyframes anHop{0%,100%{transform:translateY(0)}45%{transform:translateY(-3.2px)}}
+.aic .an-shadow{animation:anShadow 1.3s cubic-bezier(.3,.7,.4,1) infinite;opacity:.35}
+@keyframes anShadow{45%{transform:scale(.6);opacity:.15}}
+.aic .an-spin{animation:anSpin 3s linear infinite}
+@keyframes anSpin{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+.aic .an-blink{animation:anBlink 3.6s ease-in-out infinite}
+@keyframes anBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.aic .an-look{animation:anLook 3.6s ease-in-out infinite}
+@keyframes anLook{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.4px)}60%{transform:translateX(2.4px)}}
+.aic .an-hand1{animation:anSpinF 6s linear infinite;transform-origin:12px 12px;transform-box:view-box}
+.aic .an-hand2{animation:anSpinF 1.5s linear infinite;transform-origin:12px 12px;transform-box:view-box}
+@keyframes anSpinF{to{transform:rotate(360deg)}}
+.aic .an-zap{animation:anZap 1.5s steps(1) infinite}
+@keyframes anZap{0%,100%{opacity:1;transform:scale(1)}8%{opacity:.25}16%{opacity:1;transform:scale(1.16)}40%{transform:scale(1)}}
+.aic .an-flick{animation:anFlick .9s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes anFlick{0%,100%{transform:scale(1,1) skewX(0)}33%{transform:scale(.94,1.08) skewX(4deg)}66%{transform:scale(1.04,.95) skewX(-4deg)}}
+@media (prefers-reduced-motion:reduce){.aic *{animation:none!important}.aic .an-draw{stroke-dashoffset:0}}
+/* start screen on iPad portrait: one column, side stats below */
+@media (min-width:761px) and (max-width:999px){
+  #start .menuCard{grid-template-columns:minmax(0,1fr) auto;padding:1.3rem 1.3rem;gap:.8rem 1rem;
+    grid-template-areas:"brand flags" "prof prof" "tag tag" "reglbl reglbl" "region region" "modes modes" "nav nav" "stats stats" "keys keys" "err err" "diag diag"}
+  .modes{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .modes .mode{min-height:8rem}
+}
 </style>
 </head>
 <body>
@@ -2392,12 +2458,12 @@ function dist(a, b) {
 const scoreFor = d => d < 0.05 ? 5000 : Math.round(5000 * Math.exp(-d / 2000));
 function menuProfile() {
   const el = $('menuProf'); if (!el) return;
-  let on = false; try { on = !!sbUser; } catch (e) {}   // sbUser is declared further down
+  let on = innerWidth >= 761; try { on = on || !!sbUser; } catch (e) {}   // sbUser is declared further down; on PC the profile banner is always there
   el.classList.toggle('hidden', !on);
   if (!on) return;
   const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
   applyAvatar($('mpAv'), Ach.data.avatarImg);
-  $('mpName').textContent = settings.playerName || t('player');
+  $('mpName').textContent = ''; $('mpName').appendChild(plName(settings.playerName || t('player'), Ach.data.plate, (typeof sbUser !== 'undefined' && sbUser) ? myRole : ''));
   $('mpLvl').textContent = t('lvlLine', { l: L, a: xp - cur, b: nxt - cur });
   $('mpBarFill').style.width = Math.max(0, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
   $('mpStats').textContent = t('profGames') + ': ' + (Ach.data.games || 0) + ' · ' + t('profStreak') + ': ' + Ach.streakNow();
@@ -2572,7 +2638,7 @@ function statsView(body, opts) {
   const shelf = elx('div', null, 'shelf');
   ACH_DEFS.slice().sort((x, y) => Ach.has(y.id) - Ach.has(x.id)).forEach(a => {
     const got = Ach.has(a.id), b = elx('div', null, 'badge' + (got ? '' : ' off'));
-    b.innerHTML = svgIcon(got ? a.icon : 'lock'); b.title = (a.secret && !got) ? '?' : t('a_' + a.id); shelf.appendChild(b);
+    if (got) gotBadge(b, a); else b.innerHTML = svgIcon('lock'); b.title = (a.secret && !got) ? '?' : t('a_' + a.id); shelf.appendChild(b);
   });
   ap.appendChild(shelf);
   const bp = chPanel(wide, t('profBests'), null);
@@ -4233,7 +4299,28 @@ const ACH_DEFS = [
   ['atlas', 'flag'], ['cartographer', 'compass'], ['veteran', 'trophy'], ['all_rounder', 'star'], ['on_the_board', 'trophy'],
   ['stylist', 'palette'], ['pure_skill', 'star'], ['level_5', 'trophy'], ['level_10', 'crown'], ['level_20', 'star'], ['desperate', 'question', 1], ['antipode', 'globe', 1], ['lost', 'compass', 1], ['night_owl', 'moon', 1]
 ].map(([id, icon, secret]) => ({ id, icon, secret: !!secret }));
-const svgIcon = name => '<svg viewBox="0 0 24 24" ' + SV + '>' + (ICON[name] || ICON.star) + '</svg>';
+// custom animated achievement icons (one per icon type; the badge colour comes from the achievement id)
+const ANI = {
+  check: '<circle cx="12" cy="12" r="9" class="an-pop"/><path d="M7.5 12.5l3 3 6-6.5" class="an-draw" pathLength="1"/>',
+  star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" class="an-pulse"/><path d="M19 3v3M17.5 4.5h3" class="an-twk"/><path d="M4.5 16v2.5M3.2 17.2h2.6" class="an-twk d2"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><g class="an-needle"><path d="M15.5 8.5L13.2 13.2 8.5 15.5 10.8 10.8z" fill="currentColor"/></g>',
+  flag: '<path d="M6 21V4"/><g class="an-wave"><path d="M6 5c3-2 5 2 8 0s4-1 4-1v8s-1-1-4 1-5-2-8 0z" fill="currentColor" fill-opacity=".25"/></g>',
+  target: '<circle cx="12" cy="12" r="9" class="an-ring"/><circle cx="12" cy="12" r="5" class="an-ring d2"/><circle cx="12" cy="12" r="1.6" fill="currentColor" class="an-pulse"/>',
+  crown: '<g class="an-bob"><path d="M4 18l-1-10 5 4 4-7 4 7 5-4-1 10z" fill="currentColor" fill-opacity=".25"/></g><circle cx="12" cy="5" r="1" fill="currentColor" class="an-twk"/><circle cx="4" cy="6.5" r=".8" fill="currentColor" class="an-twk d2"/><circle cx="20" cy="6.5" r=".8" fill="currentColor" class="an-twk d3"/>',
+  pin: '<ellipse cx="12" cy="21" rx="4" ry="1.2" class="an-shadow" fill="currentColor" stroke="none"/><g class="an-hop"><path d="M12 19s-6.5-5.7-6.5-10a6.5 6.5 0 0 1 13 0c0 4.3-6.5 10-6.5 10z"/><circle cx="12" cy="9" r="2.3"/></g>',
+  globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9" class="an-spin"/><path d="M3 12h18"/>',
+  trophy: '<g class="an-bob"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 21h7M10 18h4" /></g><path d="M20 15v2.5M18.8 16.2h2.4" class="an-twk"/>',
+  eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" class="an-blink"/><circle cx="12" cy="12" r="2.8" fill="currentColor" class="an-look"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 12V6.5" class="an-hand1"/><path d="M12 12h4.5" class="an-hand2"/>',
+  bolt: '<path d="M13 2L4.5 13.5H11L10 22l9-12h-6.5z" fill="currentColor" fill-opacity=".3" class="an-zap"/>',
+  flame: '<g class="an-flick"><path d="M12 3c1 3.5 5 5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2.5-5 .4 1.5 1 2 2 2.2C11 8.5 11 6 12 3z" fill="currentColor" fill-opacity=".3"/></g>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.4-2-.7-1.3.2-2.5 1.6-2.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="8" cy="11" r="1.1" fill="currentColor" class="an-twk"/><circle cx="11" cy="7.5" r="1.1" fill="currentColor" class="an-twk d2"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor" class="an-twk d3"/>',
+  question: '<g class="an-bob"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-1 .5-1.5 1.2-1.5 2.3M12 17.5h.01"/></g>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" class="an-bob"/><path d="M17 3v2.5M15.8 4.2h2.4" class="an-twk"/><path d="M20 8v2M19 9h2" class="an-twk d2"/>'
+};
+const svgIcon = (name, anim) => '<svg viewBox="0 0 24 24" ' + SV + (anim && ANI[name] ? ' class="aic"' : '') + '>' + ((anim && ANI[name]) || ICON[name] || ICON.star) + '</svg>';
+const hueOf = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const gotBadge = (el, a) => { el.innerHTML = svgIcon(a.icon, true); const h = hueOf(a.id); el.style.setProperty('background', 'linear-gradient(135deg,hsl(' + h + ' 72% 50%),hsl(' + ((h + 45) % 360) + ' 78% 42%))', 'important'); el.style.color = '#fff'; };
 const Ach = {
   key: 'pinfall_ach',
   data: { unlocked: {}, games: 0, countries: [], regions: [], modes: [], countryRegions: [], xp: 0, avatar: 0, cstats: {}, streak: { cur: 0, best: 0, last: '' }, rec: { round: 0, dayGames: 0, dayDate: '', bestDay: 0 } },
@@ -4307,7 +4394,7 @@ function nextAchToast() {
   if (!id) { achBusy = false; el.classList.add('hidden'); return; }
   achBusy = true;
   const def = ACH_DEFS.find(a => a.id === id);
-  $('achToastIcon').innerHTML = svgIcon(def.icon);
+  gotBadge($('achToastIcon'), def);
   $('achToastName').textContent = t('a_' + id);
   $('achToastDesc').textContent = t('d_' + id);
   el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
@@ -4327,7 +4414,7 @@ function renderAch() {
     const card = document.createElement('div'), badge = document.createElement('div'), txt = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
     const got = Ach.has(a.id), hiddenOne = a.secret && !got;
     card.className = 'ach' + (got ? '' : ' locked');
-    badge.className = 'badge'; badge.innerHTML = svgIcon(got ? a.icon : hiddenOne ? 'question' : 'lock');
+    badge.className = 'badge'; if (got) gotBadge(badge, a); else badge.innerHTML = svgIcon(hiddenOne ? 'question' : 'lock');
     b.textContent = hiddenOne ? t('secretAch') : t('a_' + a.id); sp.textContent = hiddenOne ? t('secretHint') : t('d_' + a.id);
     txt.append(b, sp); card.append(badge, txt); grid.appendChild(card);
   });
@@ -4512,14 +4599,14 @@ document.addEventListener('keydown', e => {
 function renderMenuStats() {
   const box = $('menuStats'); if (!box) return;
   box.textContent = '';
-  if (innerWidth < 1600) return;
+  if (innerWidth < 761) return;
   try {
     if (sb && sbUser) { const p = chPanel(box, t('profFriends') + ' · ' + t('profRequests'), null); p.classList.add('frPanel'); friendsView(p); }
     statsView(box, { menu: true });
   } catch (e) { dbg('menu stats: ' + e.message); }
 }
 new MutationObserver(() => { if (!$('start').classList.contains('hidden')) renderMenuStats(); }).observe($('start'), { attributes: true, attributeFilter: ['class'] });
-let msT = 0; window.addEventListener('resize', () => { clearTimeout(msT); msT = setTimeout(() => { if (!$('start').classList.contains('hidden')) renderMenuStats(); }, 250); });
+let msT = 0; window.addEventListener('resize', () => { clearTimeout(msT); msT = setTimeout(() => { menuProfile(); if (!$('start').classList.contains('hidden')) renderMenuStats(); }, 250); });
 hud();
 renderMenuStats();
 prefetch();   // start looking for the first location while the start screen is open
