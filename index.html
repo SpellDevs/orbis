@@ -1935,16 +1935,26 @@ function stopAutoDrive() { clearInterval(autoT); clearTimeout(autoEnd); autoT = 
 function startAutoDrive() {
   stopAutoDrive();
   if (!viewer) return;
-  const dir = (mapillary.NavigationDirection && mapillary.NavigationDirection.StepForward) || 'StepForward';
-  const step = () => {
-    if (busy || guess !== null) return;
-    if (typeof viewer.moveDir !== 'function') { dbg('auto drive: viewer.moveDir is missing'); return; }
-    Promise.resolve(viewer.moveDir(dir)).then(() => dbg('auto drive: step forward'), e => dbg('auto drive step failed: ' + (e && e.message || e)));
+  const N = (window.mapillary && mapillary.NavigationDirection) || {};
+  const F = N.StepForward || 'StepForward', B = N.StepBackward || 'StepBackward', L = N.StepLeft || 'StepLeft', R = N.StepRight || 'StepRight';
+  let stepping = false, failsInRow = 0;
+  // forward first; at a corner or a dead end it takes a side street instead, so the car keeps going
+  const order = () => failsInRow === 0 ? [F] : (Math.random() < 0.5 ? [L, R, F, B] : [R, L, F, B]);
+  const step = async () => {
+    if (busy || guess !== null || stepping || typeof viewer.moveDir !== 'function') return;
+    stepping = true;
+    try {
+      for (const d of order()) {
+        try { await viewer.moveDir(d); failsInRow = 0; return; } catch (e) { /* no street that way, try the next */ }
+      }
+      failsInRow++;
+      dbg('auto drive: no way on from here');
+    } finally { stepping = false; }
   };
-  autoT = setInterval(step, 2000);
-  autoEnd = setTimeout(stopAutoDrive, 30000);
-  dbg('auto drive on (dir ' + dir + ')');
-  setTimeout(step, 600);     // first step right away, so it does not wait for the first tick
+  autoT = setInterval(step, 2200);
+  autoEnd = setTimeout(stopAutoDrive, 90000);   // a round ends by your guess; this is only a limit
+  dbg('auto drive on');
+  setTimeout(step, 600);
 }
 function setMovement(on) {
   if (!viewer) return;
