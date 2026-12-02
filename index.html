@@ -978,6 +978,9 @@ a,button,label,select,.mode,.tool,.chips button,.seg button,.leaflet-container{t
   #flagSeg{grid-area:flags;justify-self:end;align-self:center;margin:0}
   #menuProf{grid-area:prof;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;text-align:left;padding:.8rem 1.2rem;gap:1.2rem;border-radius:1.2rem;height:auto;min-height:max-content;overflow:visible}
   #menuProf.hidden{display:none}
+.mpPill{display:inline-flex;align-self:flex-start;align-items:center;margin-top:.35rem;padding:.3rem .9rem;border-radius:99px;background:var(--acc1);color:#021a09;font-weight:800;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 0 .9rem rgba(var(--glow),.35)}
+.mpPill.hidden{display:none}
+#menuProf:hover .mpPill{background:var(--acc2)}
   #menuProf .av{width:4rem;height:4rem}
   #menuProf .mpTxt{gap:.3rem}
   #menuProf .mpTxt b{font-size:1.5rem}
@@ -1185,7 +1188,7 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
   <div class="card glass menuCard">
     <aside class="menuSide">
       <div class="brand"><span class="logo" aria-hidden="true">◉</span><h1 class="gameName">Geo Agent</h1></div>
-      <button type="button" id="menuProf" class="menuProf hidden"><i class="av" id="mpAv"></i><span class="mpTxt"><b id="mpName"></b><small id="mpLvl"></small><span class="mpBar"><i id="mpBarFill"></i></span><small id="mpStats"></small></span></button>
+      <button type="button" id="menuProf" class="menuProf hidden"><i class="av" id="mpAv"></i><span class="mpTxt"><b id="mpName"></b><small id="mpLvl"></small><span class="mpBar"><i id="mpBarFill"></i></span><small id="mpStats"></small><span id="mpLoginPill" class="mpPill hidden"></span></span></button>
       <p class="tagline" data-i18n="intro">Drop into a random street. Find where you are.</p>
       <p class="keys" data-i18n="controls">Drag to look around · scroll to zoom · R back to start · M map · H hint · Space guess</p>
       <span class="lbl regionLbl" data-i18n="region">Region</span>
@@ -2567,7 +2570,10 @@ function menuProfile() {
   $('mpName').textContent = ''; $('mpName').appendChild(plName(settings.playerName || t('player')));
   $('mpLvl').textContent = t('lvlLine', { l: L, a: xp - cur, b: nxt - cur });
   $('mpBarFill').style.width = Math.max(0, Math.min(100, (xp - cur) / (nxt - cur) * 100)) + '%';
-  $('mpStats').textContent = t('profGames') + ': ' + (Ach.data.games || 0) + ' · ' + t('profStreak') + ': ' + Ach.streakNow() + (on && !(typeof sbUser !== 'undefined' && sbUser) ? ' · ' + t('acctLogin') + ' →' : '');
+  $('mpStats').textContent = t('profGames') + ': ' + (Ach.data.games || 0) + ' · ' + t('profStreak') + ': ' + Ach.streakNow();
+  // guests: a clear login pill in the banner (the banner opens the profile with the login form)
+  const pill = $('mpLoginPill'); const guest = !(typeof sbUser !== 'undefined' && sbUser);
+  pill.textContent = t('acctLogin') + ' →'; pill.classList.toggle('hidden', !guest);
 }
 function hud() {
   const b = isCountryMode();
