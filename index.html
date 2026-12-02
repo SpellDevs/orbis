@@ -2306,6 +2306,7 @@ function renderGlobes(t) {
 }
 function startGlobes() { if (!globeRaf) { globeLast = 0; globeRaf = requestAnimationFrame(renderGlobes); } }
 function applySettings() {
+  try { menuProfile(); } catch (e) {}
   document.documentElement.style.fontSize = (16 * settings.scale / 100) + 'px';
   document.documentElement.dataset.theme = settings.theme;
   document.documentElement.dataset.accent = settings.accent;
@@ -2577,7 +2578,7 @@ const scoreFor = d => d < 0.05 ? 5000 : Math.round(5000 * Math.exp(-d / 2000));
 function menuProfile() {
   const el = $('menuProf'); if (!el) return;
   const on = true;   // the profile banner is always there (guests get a login hint)
-  if (sbUser && !settings.playerName && Ach.data.name) settings.playerName = Ach.data.name;
+  if (sbUser && !settings.playerName && Ach.data.name) { settings.playerName = Ach.data.name; saveSettings(); }
   el.classList.toggle('hidden', !on);
   if (!on) return;
   const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
@@ -4060,6 +4061,7 @@ window.addEventListener('pagehide', () => flushGame());
     if (name) { settings.playerName = name.trim().slice(0, 20); applySettings(); }
     try { localStorage.setItem('orbis_name_asked', '1'); } catch (e) {}
     asked = true; hide('nameGate');
+    if (name && sb && sbUser) acctPush();   // logged in: the name goes to the account
   };
   $('ngGo').onclick = () => { const v = $('ngIn').value.trim(); if (!v) { $('ngIn').focus(); return; } done(v); };
   $('ngSkip').onclick = () => done('');
@@ -4602,7 +4604,9 @@ async function acctSync() {
   if (!sb || !sbUser) return;
   let { data, error } = await sb.from('profiles').select('name, xp, avatar, avatar_img, plate, role').eq('id', sbUser.id).maybeSingle();
   if (error && /plate|role/.test(error.message)) ({ data, error } = await sb.from('profiles').select('name, xp, avatar, avatar_img').eq('id', sbUser.id).maybeSingle());
+  if (data && data.name) { Ach.data.name = data.name; Ach.save(); }
   if (data && data.name && !settings.playerName) { settings.playerName = data.name; saveSettings(); applySettings(); }   // logged in: the account name is the player name on every device
+  if (!settings.playerName && !(data && data.name) && $('start') && !$('start').classList.contains('hidden')) show('nameGate');   // no name anywhere yet: ask once
   if (error) { acctMsg(t('acctErrLoad', { m: error.message })); return; }
   const remote = data ? data.xp : 0;
   if (remote > Ach.data.xp) { Ach.data.xp = remote; Ach.save(); }
@@ -4613,7 +4617,8 @@ async function acctSync() {
 }
 async function acctPush() {
   if (!sb || !sbUser) return;
-  const base = { id: sbUser.id, name: settings.playerName || '', xp: Ach.data.xp, avatar: Ach.data.avatar || 0, avatar_img: Ach.data.avatarImg || '', updated_at: new Date().toISOString() };
+  const base = { id: sbUser.id, xp: Ach.data.xp, avatar: Ach.data.avatar || 0, avatar_img: Ach.data.avatarImg || '', updated_at: new Date().toISOString() };
+  if (settings.playerName) base.name = settings.playerName;   // an empty name never overwrites the account name
   let { error } = await sb.from('profiles').upsert(base);
   if (error && /plate/.test(error.message)) ({ error } = await sb.from('profiles').upsert(base));
   if (error) acctMsg(t('acctErrSave', { m: error.message }));
