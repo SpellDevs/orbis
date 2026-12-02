@@ -1,4 +1,4 @@
-# Orbis
+# Geo Agent
 
 A small free location-guessing game: street-level Mapillary images, OpenFreeMap maps. Single HTML file, no server needed.
 
