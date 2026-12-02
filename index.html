@@ -1116,6 +1116,9 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
 :root[data-accent=obsidian]:not([data-theme=light]) button.ghost:active,:root[data-accent=obsidian]:not([data-theme=light]) .tool:active{transform:translateY(.28rem)!important;box-shadow:0 .04rem 0 #0b0c12,0 .15rem .35rem rgba(0,0,0,.5)!important}
 :root[data-accent=obsidian][data-theme=light] button.ghost,:root[data-accent=obsidian][data-theme=light] .tool{box-shadow:0 .32rem 0 #aab1c9,0 .7rem 1rem rgba(150,158,190,.45),inset 0 2px 0 #fff!important;transition:transform .08s ease,box-shadow .08s ease}
 :root[data-accent=obsidian][data-theme=light] button.ghost:active,:root[data-accent=obsidian][data-theme=light] .tool:active{transform:translateY(.28rem)!important;box-shadow:0 .04rem 0 #aab1c9,0 .15rem .35rem rgba(150,158,190,.4)!important}
+/* start screen look button: sits in the flag row, shows the current look's name */
+.lookBtn{min-height:2.4rem;padding:.3rem .8rem;border-radius:2rem;font-size:.8rem;white-space:nowrap;background:var(--field);color:var(--ink);border:1px solid var(--stroke);flex:none}
+.lookBtn:hover{border-color:var(--acc2)}
 </style>
 </head>
 <body>
@@ -1176,7 +1179,7 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
         <button data-region-btn="asia" data-i18n="rAsia">Asia & Oceania</button>
         <button data-region-btn="africa" data-i18n="rAfrica">Africa</button>
       </div>
-      <div class="chips flags" id="flagSeg"><button type="button" data-flag="de"><svg viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#D00"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg> Deutsch</button><button type="button" data-flag="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#ukS)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg> English</button></div>
+      <div class="chips flags" id="flagSeg"><button type="button" data-flag="de"><svg viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#D00"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg> Deutsch</button><button type="button" data-flag="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#ukS)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg> English</button><button type="button" id="lookBtn" class="lookBtn" title="Look">🎨 <span id="lookName">Covert Ops</span></button></div>
       <div class="err" id="startErr"></div>
       <pre id="diag" class="credit"></pre>
     </aside>
@@ -1758,7 +1761,7 @@ document.querySelectorAll('[data-flag]').forEach(b => b.onclick = () => { settin
 
 // ---------- Settings ----------
 const smallScreen = Math.min(innerWidth, innerHeight) < 560;
-const settings = { scale: smallScreen ? 110 : 150, theme: 'dark', pano: true, sound: true, lang: 'auto', sens: 1, invertY: false, playerName: '', accent: 'ocean', region: 'world', haptics: true, mapSize: 'm', mapLock: false, nmpz: false, autoSpeed: 'normal', units: 'auto', volume: 80, calm: false, noHints: false, shareScores: true, v: 4 };
+const settings = { scale: smallScreen ? 110 : 150, theme: 'dark', pano: true, sound: true, lang: 'auto', sens: 1, invertY: false, playerName: '', accent: 'ops', region: 'world', haptics: true, mapSize: 'm', mapLock: false, nmpz: false, autoSpeed: 'normal', units: 'auto', volume: 80, calm: false, noHints: false, shareScores: true, v: 4 };
 try {
   const saved = JSON.parse(localStorage.getItem('pinfall_settings') || localStorage.getItem('irgendwo_settings') || '{}');   // old name from the prototype is taken over
   if (!saved.v || saved.v < 2) delete saved.scale;          // old saves get the new, larger default size
@@ -2258,6 +2261,7 @@ function applySettings() {
   document.documentElement.dataset.accent = settings.accent;
   grain = null; if (typeof startGlobes === 'function') startGlobes();
   document.querySelectorAll('[data-accent-btn]').forEach(b => b.classList.toggle('on', b.dataset.accentBtn === settings.accent));
+  if (typeof lookLabel === 'function') lookLabel();
   document.querySelectorAll('[data-region-btn]').forEach(b => b.classList.toggle('on', b.dataset.regionBtn === settings.region));
   $('scaleIn').value = settings.scale;
   $('scaleVal').textContent = settings.scale + ' %';
@@ -2284,6 +2288,10 @@ function applySettings() {
 $('scaleIn').oninput = e => { settings.scale = +e.target.value; applySettings(); };
 document.querySelectorAll('[data-scale]').forEach(b => b.onclick = () => { settings.scale = +b.dataset.scale; applySettings(); });
 document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => { settings.theme = b.dataset.themeBtn; applySettings(); });
+// start screen: one button cycles through the looks (the name shown is the look's name in the current language)
+const LOOKS = ['ops','ocean','sunset','forest','aurora','graphite','obsidian','webcore','crimson','dossier'];
+function lookLabel() { const b = document.querySelector('[data-accent-btn="' + settings.accent + '"] span'); const n = $('lookName'); if (n) n.textContent = b ? b.textContent : settings.accent; }
+$('lookBtn').onclick = e => { e.stopPropagation(); const k = LOOKS.indexOf(settings.accent); settings.accent = LOOKS[(k + 1) % LOOKS.length]; saveSettings(); applySettings(); lookLabel(); sfx.click(); };
 document.querySelectorAll('[data-accent-btn]').forEach(b => b.onclick = () => { settings.accent = b.dataset.accentBtn; applySettings(); if (settings.accent !== 'ocean') Ach.unlock('stylist'); });
 document.querySelectorAll('[data-region-btn]').forEach(b => b.onclick = () => { if (settings.region !== b.dataset.regionBtn) { settings.region = b.dataset.regionBtn; pending = null; applySettings(); resetGuessMapView(); prefetch(); } });
 $('panoIn').onchange = e => { settings.pano = e.target.checked; pending = null; applySettings(); };
@@ -2519,6 +2527,7 @@ const scoreFor = d => d < 0.05 ? 5000 : Math.round(5000 * Math.exp(-d / 2000));
 function menuProfile() {
   const el = $('menuProf'); if (!el) return;
   const on = true;   // the profile banner is always there (guests get a login hint)
+  if (sbUser && !settings.playerName && Ach.data.name) settings.playerName = Ach.data.name;
   el.classList.toggle('hidden', !on);
   if (!on) return;
   const xp = Ach.data.xp, L = XP.levelOf(xp), cur = XP.need(L), nxt = XP.need(L + 1);
@@ -4520,8 +4529,9 @@ function acctShow() {
 // the higher XP of this device and the saved one wins, then the saved value is updated
 async function acctSync() {
   if (!sb || !sbUser) return;
-  let { data, error } = await sb.from('profiles').select('xp, avatar, avatar_img, plate, role').eq('id', sbUser.id).maybeSingle();
-  if (error && /plate|role/.test(error.message)) ({ data, error } = await sb.from('profiles').select('xp, avatar, avatar_img').eq('id', sbUser.id).maybeSingle());
+  let { data, error } = await sb.from('profiles').select('name, xp, avatar, avatar_img, plate, role').eq('id', sbUser.id).maybeSingle();
+  if (error && /plate|role/.test(error.message)) ({ data, error } = await sb.from('profiles').select('name, xp, avatar, avatar_img').eq('id', sbUser.id).maybeSingle());
+  if (data && data.name && !settings.playerName) { settings.playerName = data.name; saveSettings(); applySettings(); }   // logged in: the account name is the player name on every device
   if (error) { acctMsg(t('acctErrLoad', { m: error.message })); return; }
   const remote = data ? data.xp : 0;
   if (remote > Ach.data.xp) { Ach.data.xp = remote; Ach.save(); }
