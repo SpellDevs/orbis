@@ -1110,6 +1110,8 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
   #start #regionSeg button{min-height:2.6rem;padding:.35rem .4rem;font-size:.78rem;white-space:normal;line-height:1.15;justify-content:center;text-align:center}
   #start .modes .mode{min-height:6.4rem}
 }
+/* small screens and landscape phones: the country search only lives in the big (open) map, never over the guess button */
+@media (max-width:760px),(max-height:500px){ #guessBox:not(.big) #cSearch,#guessBox:not(.big) #guessInfo{display:none!important} }
 </style>
 </head>
 <body>
