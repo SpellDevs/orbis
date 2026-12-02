@@ -1119,6 +1119,7 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
 /* start screen look button: sits in the flag row, shows the current look's name */
 .lookBtn{min-height:2.4rem;padding:.3rem .8rem;border-radius:2rem;font-size:.8rem;white-space:nowrap;background:var(--field);color:var(--ink);border:1px solid var(--stroke);flex:none}
 .lookBtn:hover{border-color:var(--acc2)}
+@media (max-width:400px){#lookName{display:none}.lookBtn{padding:.3rem .6rem}}
 </style>
 </head>
 <body>
@@ -3110,7 +3111,8 @@ async function chalList(box) {
   const { data, error } = await sb.from('challenges').select('*').or('creator.eq.' + sbUser.id + ',opponent.eq.' + sbUser.id).order('created_at', { ascending: false }).limit(20);
   if (error) { box.appendChild(elx('p', error.message, 'credit')); return; }
   const me = sbUser.id;
-  const stale = r => (r.status || 'ready') === 'pending' && Date.now() - Date.parse(r.created_at) > 60000;   // not accepted within 60 s: the request disappears
+  // a request not accepted within 60 s disappears; an accepted challenge that nobody plays within 3 min disappears too
+  const stale = r => { const age = Date.now() - Date.parse(r.created_at); const st = r.status || 'ready'; return (st === 'pending' && age > 60000) || (st === 'accepted' && r.opponent_score == null && age > 180000); };
   const rows = (data || []).filter(r => !stale(r));
   (data || []).filter(r => stale(r) && r.creator === me).forEach(r => sb.from('challenges').delete().eq('id', r.id).then(() => {}));
   const st = r => r.status || 'ready';
