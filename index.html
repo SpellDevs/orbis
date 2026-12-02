@@ -1103,6 +1103,12 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
 #achBig small{display:inline-block;margin-top:.7rem;padding:.2rem .7rem;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--field);color:var(--muted)}
 #achBig:not(.locked) small{color:var(--acc2)}
 @keyframes achBigIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+/* phone start: all regions visible at once (no sideways scrolling), bigger touch targets */
+@media (max-width:760px){
+  #start #regionSeg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:0;padding:0;overflow:visible}
+  #start #regionSeg button{min-height:2.6rem;padding:.35rem .4rem;font-size:.78rem;white-space:normal;line-height:1.15;justify-content:center;text-align:center}
+  #start .modes .mode{min-height:6.4rem}
+}
 </style>
 </head>
 <body>
