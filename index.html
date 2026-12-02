@@ -1109,6 +1109,13 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
 }
 /* small screens and landscape phones: the country search only lives in the big (open) map, never over the guess button */
 @media (max-width:760px),(max-height:500px){ #guessBox:not(.big) #cSearch,#guessBox:not(.big) #guessInfo{display:none!important} }
+/* Obsidian buttons: real 3D key look — lit top edge, solid lower edge that presses down on click */
+:root[data-accent=obsidian] button:not(.ghost):not(.mode):not(.hintOpt):not(.menuProf):not(:disabled){box-shadow:0 .32rem 0 #3f2fa0,0 .75rem 1.1rem rgba(var(--glow),.35),inset 0 2px 0 rgba(255,255,255,.38),inset 0 -2px 0 rgba(0,0,0,.18)!important;border:0;transition:transform .08s ease,box-shadow .08s ease,filter .15s}
+:root[data-accent=obsidian] button:not(.ghost):not(.mode):not(.hintOpt):not(.menuProf):not(:disabled):active{transform:translateY(.28rem)!important;box-shadow:0 .04rem 0 #3f2fa0,0 .2rem .5rem rgba(var(--glow),.3),inset 0 2px 0 rgba(255,255,255,.2)!important}
+:root[data-accent=obsidian]:not([data-theme=light]) button.ghost,:root[data-accent=obsidian]:not([data-theme=light]) .tool{box-shadow:0 .32rem 0 #0b0c12,0 .7rem 1rem rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.4)!important;transition:transform .08s ease,box-shadow .08s ease}
+:root[data-accent=obsidian]:not([data-theme=light]) button.ghost:active,:root[data-accent=obsidian]:not([data-theme=light]) .tool:active{transform:translateY(.28rem)!important;box-shadow:0 .04rem 0 #0b0c12,0 .15rem .35rem rgba(0,0,0,.5)!important}
+:root[data-accent=obsidian][data-theme=light] button.ghost,:root[data-accent=obsidian][data-theme=light] .tool{box-shadow:0 .32rem 0 #aab1c9,0 .7rem 1rem rgba(150,158,190,.45),inset 0 2px 0 #fff!important;transition:transform .08s ease,box-shadow .08s ease}
+:root[data-accent=obsidian][data-theme=light] button.ghost:active,:root[data-accent=obsidian][data-theme=light] .tool:active{transform:translateY(.28rem)!important;box-shadow:0 .04rem 0 #aab1c9,0 .15rem .35rem rgba(150,158,190,.4)!important}
 </style>
 </head>
 <body>
