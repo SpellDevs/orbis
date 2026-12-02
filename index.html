@@ -1595,7 +1595,7 @@ let mode = 'classic';                                  // classic, speed, nomove
 const isCountryMode = () => mode === 'blitz' || mode === 'streak';
 const rc = { left: 0, last: 0, raf: 0, lastBeep: null };   // per-round clock (Speed mode)
 const blitz = { left: 0, last: 0, raf: 0, score: 0, log: [], lastBeep: null };
-let token = TOKEN, viewer = null, round = 0, total = 0, cur = null, guess = null, guessMarker = null, results = [], busy = false, lastErr = '';
+let token = TOKEN, viewer = null, curIsPano = true, round = 0, total = 0, cur = null, guess = null, guessMarker = null, results = [], busy = false, lastErr = '';
 
 // ---------- Languages ----------
 // Auto-detects the system language. In the Steam build, replace detectLang() with the Steam client
