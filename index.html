@@ -1060,12 +1060,12 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
 .modes{grid-area:modes}.toolbar{grid-area:nav}.menuSide .keys{grid-area:keys}#startErr{grid-area:err}#diag{grid-area:diag}.menuStats{grid-area:stats}
 @media (max-width:760px){
   #start .menuCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem .6rem;align-content:start;
-    grid-template-areas:"brand flags" "prof prof" "region region" "modes modes" "nav nav" "keys keys" "err err" "diag diag";
+    grid-template-areas:"brand brand" "flags flags" "prof prof" "region region" "modes modes" "nav nav" "keys keys" "err err" "diag diag";
     padding:calc(.9rem + env(safe-area-inset-top)) calc(.9rem + env(safe-area-inset-right)) calc(1.4rem + env(safe-area-inset-bottom)) calc(.9rem + env(safe-area-inset-left))}
   .menuSide .tagline,.menuSide .regionLbl,.menuSide .keys{display:none}
   .menuSide .brand .gameName{font-size:2rem}
-  #flagSeg{justify-self:end;align-self:center;flex-wrap:nowrap;margin:0;gap:.3rem}
-  #flagSeg button{min-height:2.4rem;padding:.3rem .6rem;font-size:.78rem;flex:none}
+  #flagSeg{justify-self:start;align-self:center;flex-wrap:nowrap;margin:0;gap:.4rem}
+  #flagSeg button{min-height:2.4rem;padding:.3rem .7rem;font-size:.78rem;flex:none}
   #menuProf{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.8rem;padding:.7rem .9rem;border-radius:1rem;height:auto;min-height:max-content;text-align:left}
   #menuProf .av{width:3rem;height:3rem}
   #regionSeg{margin:0 -.9rem;padding:0 .9rem .15rem}
@@ -1130,6 +1130,7 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
   #start .menuStats{gap:.6rem!important}
   #start .regionLbl{margin:0!important}
   #start #regionSeg{margin:0!important}
+  #start #regionSeg button{white-space:nowrap;font-size:.76rem;padding:.45rem .5rem;letter-spacing:.04em;flex:1 1 auto;text-align:center}   /* all five regions on one line */
   #start .menuSide .brand{margin:0!important}
   #start #menuProf{margin:0!important}
   #start .menuSide .keys,#start #startErr{margin:0!important}
