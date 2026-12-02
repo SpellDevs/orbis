@@ -560,6 +560,7 @@ button,.leaflet-container{touch-action:manipulation}
   .mode{min-height:4.4rem;padding:.8rem 1rem}
 }
 @media(max-width:420px){.pill b{display:none}#homeBtn{display:none}}
+#hudTitle{cursor:pointer}
 /* Phone menu: title, modes, tools, then region and language; every target is at least ~44px */
 @media(max-width:760px){
   .menuCard{display:flex;flex-direction:column;padding:.9rem;gap:.8rem;max-height:calc(100dvh - 1rem)}
@@ -1149,7 +1150,7 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
 <canvas id="confetti"></canvas>
 
 <header id="hud">
-  <div class="pill glass"><b class="gameName">Geo Agent</b><span><span id="hudRoundLbl">Round</span> <strong id="hudRound">–</strong></span><span id="hudPtsWrap"><span data-i18n="points">Points</span> <strong id="hudScore">0</strong></span></div>
+  <div class="pill glass"><b class="gameName" id="hudTitle" title="Menü">Geo Agent</b><span><span id="hudRoundLbl">Round</span> <strong id="hudRound">–</strong></span><span id="hudPtsWrap"><span data-i18n="points">Points</span> <strong id="hudScore">0</strong></span></div>
   <button id="avBtn" class="pill glass" type="button" title="Profil"><i class="av" id="avDot"></i></button>
   <div class="pill glass hudLvl"><span id="hudLvl">Lv 1</span><i class="hudLvlTrack"><i id="hudLvlBar"></i></i></div>
   <div id="timer" class="pill glass hidden">1:00</div>
@@ -1618,7 +1619,7 @@ const I18N = {
     yourGuess: 'Your guess', hereItWas: 'It was here',
     photo: 'Photo', unknown: 'unknown', viewOnMapillary: 'view on Mapillary',
     credits: 'Images: Mapillary contributors, CC BY-SA 4.0 · Map: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors',
-    controls: 'Drag to look around · scroll to zoom · R back to start · M map · H hint · Space guess', backStart: 'Back to menu',
+    controls: 'Drag to look around · scroll to zoom · R back to start · M map · H hint · Space guess', backStart: 'Back to menu', quitAsk: 'Leave this game and go back to the menu? This game will not be saved.',
     sens: 'Mouse sensitivity', invertY: 'Invert vertical look', 
     
     water: 'Open water', yourCountry: 'Your guess', actualCountry: 'Actual', rightCountry: 'Right country!', 
@@ -1659,7 +1660,7 @@ const I18N = {
     yourGuess: 'Dein Tipp', hereItWas: 'Hier war es',
     photo: 'Foto', unknown: 'unbekannt', viewOnMapillary: 'auf Mapillary ansehen',
     credits: 'Bilder: Mapillary-Mitwirkende, CC BY-SA 4.0 · Karte: OpenFreeMap, © OpenMapTiles, © OpenStreetMap-Mitwirkende',
-    controls: 'Ziehen zum Umschauen · Mausrad zum Zoomen · R zurück zum Start · M Karte · H Hinweis · Leertaste raten', backStart: 'Zurück zum Menü',
+    controls: 'Ziehen zum Umschauen · Mausrad zum Zoomen · R zurück zum Start · M Karte · H Hinweis · Leertaste raten', backStart: 'Zurück zum Menü', quitAsk: 'Spiel abbrechen und zurück ins Menü? Dieses Spiel wird nicht gespeichert.',
     sens: 'Mausempfindlichkeit', invertY: 'Vertikale Mausachse umkehren', 
     
     water: 'Offenes Wasser', yourCountry: 'Dein Tipp', actualCountry: 'Richtig', rightCountry: 'Richtiges Land!', 
@@ -1700,7 +1701,7 @@ const I18N = {
     yourGuess: 'Votre estimation', hereItWas: 'C’était ici',
     photo: 'Photo', unknown: 'inconnu', viewOnMapillary: 'voir sur Mapillary',
     credits: 'Images : contributeurs Mapillary, CC BY-SA 4.0 · Carte : OpenFreeMap, © OpenMapTiles, © contributeurs OpenStreetMap',
-    controls: 'Glisser pour regarder · molette pour zoomer · R retour au départ · M carte · H indice · Espace deviner', backStart: 'Retour au menu',
+    controls: 'Glisser pour regarder · molette pour zoomer · R retour au départ · M carte · H indice · Espace deviner', backStart: 'Retour au menu', quitAsk: 'Quitter la partie et revenir au menu ? Cette partie ne sera pas sauvegardée.',
     sens: 'Sensibilité de la souris', invertY: 'Inverser l’axe vertical', 
     
     water: 'En pleine mer', yourCountry: 'Votre choix', actualCountry: 'Réponse', rightCountry: 'Bon pays !', 
@@ -1738,7 +1739,7 @@ const I18N = {
     yourGuess: 'Tu respuesta', hereItWas: 'Era aquí',
     photo: 'Foto', unknown: 'desconocido', viewOnMapillary: 'ver en Mapillary',
     credits: 'Imágenes: colaboradores de Mapillary, CC BY-SA 4.0 · Mapa: OpenFreeMap, © OpenMapTiles, © colaboradores de OpenStreetMap',
-    controls: 'Arrastra para mirar · rueda para zoom · R volver al inicio · M mapa · H pista · Espacio adivinar', backStart: 'Volver al menú',
+    controls: 'Arrastra para mirar · rueda para zoom · R volver al inicio · M mapa · H pista · Espacio adivinar', backStart: 'Volver al menú', quitAsk: '¿Abandonar esta partida y volver al menú? Esta partida no se guardará.',
     sens: 'Sensibilidad del ratón', invertY: 'Invertir eje vertical', 
     
     water: 'Mar abierto', yourCountry: 'Tu respuesta', actualCountry: 'Correcto', rightCountry: '¡País correcto!', 
@@ -2832,6 +2833,13 @@ function personRow(p, buttons) {
   return row;
 }
 function friendsRefresh() { if (isOpen('profile')) renderProfile(); renderMenuStats(); }
+// profile timer: only the friends and requests tabs are live; they are redrawn without touching a field the player is typing in
+function profRefresh() {
+  if (profTab === 'stats' || profTab === 'ranks') return;
+  const body = $('profBody'); const ae = document.activeElement;
+  if (ae && body.contains(ae) && ae.tagName === 'INPUT') return;
+  body.textContent = ''; friendsView(body, profTab);
+}
 let frGen = 0, frDraft = '', frMsg = '';   // generation (drops answers of older renders), typed name and last message
 async function friendsView(body, part) {
   // part: 'friends' = add field + friend list, 'requests' = incoming and sent requests
@@ -4731,7 +4739,15 @@ document.addEventListener('keydown', e => {
   else if (k === 'h') { if (hintsAllowed()) toggleHints(); }
   else if (e.key === ' ' && !$('guessBtn').disabled) { e.preventDefault(); document.activeElement?.blur?.(); submitGuess(); }
 }, true);
-$('homeBtn').onclick = () => backToStart();   // back to the menu; R still moves to the start point of the street
+$('homeBtn').onclick = () => backToStart();
+// the title in the game HUD also goes back to the menu, after asking (a finished game needs no question)
+$('hudTitle').onclick = () => {
+  if ($('start').classList.contains('hidden') === false) return;   // already in the menu
+  if (isOpen('end') || isOpen('blitzEnd')) { backToStart(); return; }
+  if (!confirm(t('quitAsk'))) return;
+  if (mp.active) mpLeave();
+  backToStart();
+};   // back to the menu; R still moves to the start point of the street
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {   // Esc = back button of the window that is open on top
@@ -4748,7 +4764,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter' && !$('guessBtn').disabled) submitGuess();
 });
 // friends, requests and challenges update by themselves (no need to reload) while the start screen or profile is open
-setInterval(() => { try { if (sb && sbUser && !document.hidden && !mp.active && !mp.ch) { if (isOpen('profile')) renderProfile(); else if (!$('start').classList.contains('hidden')) renderMenuStats(true); } } catch (e) {} }, 5000);
+setInterval(() => { try { if (sb && sbUser && !document.hidden && !mp.active && !mp.ch) { if (isOpen('profile')) profRefresh(); else if (!$('start').classList.contains('hidden')) renderMenuStats(true); } } catch (e) {} }, 5000);
 // PC: the start screen also shows the overview (charts) in a third column
 function renderMenuStats(friendsOnly) {
   const box = $('menuStats'); if (!box) return;
