@@ -1120,6 +1120,20 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
 .lookBtn{min-height:2.4rem;padding:.3rem .8rem;border-radius:2rem;font-size:.8rem;white-space:nowrap;background:var(--field);color:var(--ink);border:1px solid var(--stroke);flex:none}
 .lookBtn:hover{border-color:var(--acc2)}
 @media (max-width:400px){#lookName{display:none}.lookBtn{padding:.3rem .6rem}}
+/* PC start screen: tighter spacing between everything */
+@media (min-width:761px){
+  #start .menuCard{gap:.5rem 1.4rem!important;padding-top:1.1rem!important;padding-bottom:1.4rem!important}
+  #start .menuSide .tagline{margin:0!important;line-height:1.45!important}
+  #start .modes{gap:.6rem!important}
+  #start .modes .mode{padding:.8rem .9rem!important}
+  #start .toolbar{margin:0!important}
+  #start .menuStats{gap:.6rem!important}
+  #start .regionLbl{margin:0!important}
+  #start #regionSeg{margin:0!important}
+  #start .menuSide .brand{margin:0!important}
+  #start #menuProf{margin:0!important}
+  #start .menuSide .keys,#start #startErr{margin:0!important}
+}
 </style>
 </head>
 <body>
