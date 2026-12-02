@@ -1575,6 +1575,20 @@ const Votes = {
 const recentSpots = [];
 const kmBetween = (a, b) => { const R = 6371, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r; const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const isFresh = x => !recentSpots.some(r => kmBetween(r, x) < 25) && Votes.get(x.id) !== -1;
+// every location you have already been shown (kept across games), so you do not get the same pin again
+const SEEN_KEY = 'orbis_seen';
+let seenList = (() => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').map(String); } catch (e) { return []; } })();
+let seenSet = new Set(seenList);
+function markSeen(id) {
+  id = String(id); if (seenSet.has(id)) return;
+  seenSet.add(id); seenList.push(id);
+  if (seenList.length > 3000) { seenList.splice(0, seenList.length - 3000); seenSet = new Set(seenList); }
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(seenList)); } catch (e) {}
+}
+// multiplayer: the host also avoids spots that any player of the room has already seen
+const roomSeen = new Set();
+let roomHost = false;   // set when a room is joined (kept here so this code can run before the multiplayer state exists)
+const seenAgain = x => seenSet.has(String(x.id)) || (roomHost && roomSeen.has(String(x.id)));
 const hintState = { used: {}, cost: 0, circle: null };   // hints of the current round
 let mode = 'classic';                                  // classic, speed, nomove (5 rounds) · blitz, streak (countries)
 const isCountryMode = () => mode === 'blitz' || mode === 'streak';
@@ -2879,18 +2893,21 @@ function mpLeave() {
 function mpConnect(code, host) {
   if (!sb) { mpMsg(t('acctErrNo')); return; }
   mpLeave();
-  mp.code = code; mp.isHost = host; mp.name = settings.playerName || genName(); mp.res = {}; mp.spots = {};
+  mp.code = code; mp.isHost = host; mp.name = settings.playerName || genName(); mp.res = {}; mp.spots = {}; roomSeen.clear(); roomHost = host; mp.seenCount = 0;
   const ch = sb.channel('orbis-' + code, { config: { broadcast: { self: true }, presence: { key: mp.id } } });
   mp.ch = ch;
   ch.on('presence', { event: 'sync' }, () => {
     const st = ch.presenceState(); mp.players = {};
     Object.keys(st).forEach(k => { const m = st[k][st[k].length - 1]; mp.players[k] = { name: m.name, host: !!m.host, lvl: m.lvl }; });
     mpRenderLobby();
+    const cnt = Object.keys(mp.players).length;
+    if (cnt !== mp.seenCount) { mp.seenCount = cnt; ch.send({ type: 'broadcast', event: 'seen', payload: { ids: seenList.slice(-500) } }); }
     if (mp.active) { mpCheckLoaded(); mpCheckAll(); if (mp.isHost) mpCheckGo(round); }   // someone left: nobody waits for them
     if (mp.isHost) ch.send({ type: 'broadcast', event: 'mode', payload: { mode: mp.mode } });   // late joiners see the chosen mode
     if (mp.auto && mp.isHost && !mp.active && !mp.starting && Object.keys(mp.players).length >= 2) { const row = mp.auto; mp.auto = null; mpMsg(''); setTimeout(() => { mpHostStart(); sb.from('challenges').update({ status: 'played' }).eq('id', row.id).then(() => {}); }, 1200); }   // friend challenge: starts when both pressed Play now
     if (mp.active && !Object.values(mp.players).some(p => p.host)) { mpMsg(t('mpHostLeft')); backToStart(t('mpHostLeft')); }
   });
+  ch.on('broadcast', { event: 'seen' }, ({ payload }) => { ((payload && payload.ids) || []).forEach(id => roomSeen.add(String(id))); });
   ch.on('broadcast', { event: 'start' }, ({ payload }) => { if (mp.starting || (mp.active && !mp.over)) return; mp.mode = (payload && payload.mode) || 'classic'; mpBegin(); });
   ch.on('broadcast', { event: 'bad', }, ({ payload }) => {
     if (payload.round !== round || !cur || String(payload.spotId) !== String(cur.id)) return;
@@ -3069,7 +3086,7 @@ async function mpSpot() {
   const n = round;
   if (mp.isHost) {
     if (n > 1) await mpWaitAll(n - 1);
-    const spot = (await takeSpot()) || (await findSpot());
+    let spot = await takeSpot(); if (!spot || seenAgain(spot)) spot = (await findSpot()) || spot;
     if (spot) mp.ch.send({ type: 'broadcast', event: 'spot', payload: { round: n, spot: { id: spot.id, lat: spot.lat, lng: spot.lng, captured: spot.captured, user: spot.user } } });
     return spot;
   }
@@ -3363,7 +3380,9 @@ let likedAdded = false;
 function takeFromPool() {
   if (!likedAdded) { likedAdded = true; try { addLikedSpots(); } catch (e) {} }
   const idx = [];
-  pool.forEach((x, i) => { if ((!settings.pano || x.pano) && inRegion(x.lat, x.lng) && isFresh(x) && !Blocked.has(x.id)) idx.push(i); });
+  const base = (x, i) => (!settings.pano || x.pano) && inRegion(x.lat, x.lng) && !Blocked.has(x.id);
+  pool.forEach((x, i) => { if (base(x, i) && isFresh(x) && !seenAgain(x)) idx.push(i); });
+  if (!idx.length) pool.forEach((x, i) => { if (base(x, i) && isFresh(x)) idx.push(i); });   // last resort: a repeat is better than no location
   if (!idx.length) return null;
   const i = idx[Math.floor(Math.random() * idx.length)];
   const spot = pool.splice(i, 1)[0];     // remove it so it doesn't repeat
@@ -3627,7 +3646,7 @@ async function nextRound(retry = 0) {
   catch (e) { backToStart(t('errToken')); $('diag').textContent = lastErr; return; }
   if (!spot) { backToStart(t('errNoImage')); $('diag').textContent = t('lastAnswer') + ': ' + (lastErr || t('emptyResults')); return; }
   if (chal.mode === 'create') chal.spots[round - 1] = { id: spot.id, lat: spot.lat, lng: spot.lng, captured: spot.captured, user: spot.user };
-  cur = spot; recentSpots.push({ lat: spot.lat, lng: spot.lng }); if (recentSpots.length > 25) recentSpots.shift();
+  cur = spot; markSeen(spot.id); recentSpots.push({ lat: spot.lat, lng: spot.lng }); if (recentSpots.length > 25) recentSpots.shift();
 
   try {
     await loadViewer(spot);
