@@ -873,12 +873,12 @@ a,button,label,select,.mode,.tool,.chips button,.seg button,.leaflet-container{t
 @media (max-height:760px){#settings .setHead{position:static;padding-top:calc(.8rem + env(safe-area-inset-top))}#settings .setNav{top:0}#settings .setFoot{position:static}}
 @media (max-height:520px){#settings .setNav{position:static}}
 
-/* Dossier: glowing ice-blue CRT file screen, thin frames, uppercase monospace, scanlines */
+/* Dossier: glowing ice-blue file screen, thin frames, uppercase monospace (no scanlines) */
 :root[data-accent=dossier]{--acc1:#4aa8ff;--acc2:#bfe6ff;--glow:74,168,255;--g1:#02060d;--g2:#041a33;--lg1:#d6e9ff;--lg2:#bcd6f5;--b1:#4aa8ff;--b2:#bfe6ff;--b3:#2f6fd0;--ok:#7dffd0;--bad:#ff7a8a;--f-body:'Share Tech Mono','Courier New',monospace;--f-head:'VT323','Share Tech Mono',monospace;--f-num:'VT323','Share Tech Mono',monospace}
 :root[data-accent=dossier]:not([data-theme=light]){--bg:#02060d;--ink:#c4e8ff;--muted:#6aa5d8;--glass:rgba(2,12,26,.9);--glass-strong:rgba(2,10,22,.96);--stroke:rgba(90,175,255,.85);--field:rgba(3,16,34,.95);--hi:rgba(74,168,255,.09);--shadow:0 0 1.2rem rgba(74,168,255,.25)}
 :root[data-accent=dossier][data-theme=light]{--bg:#e8f2ff;--ink:#082a55;--muted:#3a68a2;--glass:rgba(255,255,255,.8);--glass-strong:rgba(247,251,255,.96);--stroke:#1f5fb8;--field:#d9eaff;--hi:rgba(31,95,184,.07);--acc1:#1f5fb8;--acc2:#0a3d8a;--shadow:0 0 .8rem rgba(31,95,184,.18)}
-:root[data-accent=dossier] #bg{background:repeating-linear-gradient(0deg,rgba(130,200,255,.045) 0 1px,transparent 1px 3px),radial-gradient(70% 60% at 50% 35%,rgba(40,110,200,.18),transparent 75%),var(--bg)!important}
-:root[data-accent=dossier][data-theme=light] #bg{background:repeating-linear-gradient(0deg,rgba(31,95,184,.05) 0 1px,transparent 1px 3px),var(--bg)!important}
+:root[data-accent=dossier] #bg{background:radial-gradient(70% 60% at 50% 35%,rgba(40,110,200,.18),transparent 75%),var(--bg)!important}
+:root[data-accent=dossier][data-theme=light] #bg{background:var(--bg)!important}
 :root[data-accent=dossier] #bg i,:root[data-accent=dossier] #globe{opacity:.5}
 :root[data-accent=dossier] .glass,:root[data-accent=dossier] .card{-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--stroke);border-radius:0;box-shadow:var(--shadow),inset 0 0 2.2rem rgba(74,168,255,.06);background-color:var(--glass-strong)}
 :root[data-accent=dossier] .card{position:relative;padding-top:2.6rem}
@@ -1108,7 +1108,8 @@ body:has(#start:not(.hidden)) :is(#guessBox,#zoomSide,#hints,#guessRow,#mapWrap,
   #start .modes .mode{min-height:6.4rem}
 }
 /* small screens and landscape phones: the country search only lives in the big (open) map, never over the guess button */
-@media (max-width:760px),(max-height:500px){ #guessBox:not(.big) #cSearch,#guessBox:not(.big) #guessInfo{display:none!important} }
+@media (max-width:1100px),(pointer:coarse),(max-height:500px){ #guessBox:not(.big) #cSearch{display:none!important} }
+@media (max-width:760px),(max-height:500px){ #guessBox:not(.big) #guessInfo{display:none!important} }
 /* Obsidian buttons: real 3D key look — lit top edge, solid lower edge that presses down on click */
 :root[data-accent=obsidian] button:not(.ghost):not(.mode):not(.hintOpt):not(.menuProf):not(:disabled){box-shadow:0 .32rem 0 #3f2fa0,0 .75rem 1.1rem rgba(var(--glow),.35),inset 0 2px 0 rgba(255,255,255,.38),inset 0 -2px 0 rgba(0,0,0,.18)!important;border:0;transition:transform .08s ease,box-shadow .08s ease,filter .15s}
 :root[data-accent=obsidian] button:not(.ghost):not(.mode):not(.hintOpt):not(.menuProf):not(:disabled):active{transform:translateY(.28rem)!important;box-shadow:0 .04rem 0 #3f2fa0,0 .2rem .5rem rgba(var(--glow),.3),inset 0 2px 0 rgba(255,255,255,.2)!important}
@@ -2811,31 +2812,35 @@ function personRow(p, buttons) {
   return row;
 }
 function friendsRefresh() { if (isOpen('profile')) renderProfile(); renderMenuStats(); }
+let frGen = 0, frDraft = '', frMsg = '';   // generation (drops answers of older renders), typed name and last message
 async function friendsView(body, part) {
   // part: 'friends' = add field + friend list, 'requests' = incoming and sent requests
   if (!sb || !sbUser) { body.appendChild(elx('p', t('friendLogin'), 'credit')); return; }
+  const my = ++frGen;
   const me = sbUser.id;
   const box = elx('div'); body.appendChild(box);
   const showFriends = part !== 'requests', showReq = part !== 'friends';
   // add
   const add = elx('div', null, 'frAdd');
   const inp = elx('input'); inp.type = 'text'; inp.maxLength = 20; inp.placeholder = t('friendName'); inp.autocomplete = 'off';
+  inp.value = frDraft; inp.oninput = () => { frDraft = inp.value; frMsg = ''; };
   const go = elx('button', t('friendSend'), 'ghost'); go.type = 'button';
-  const msg = elx('small', ''); msg.style.color = 'var(--muted)';
+  const msg = elx('small', frMsg); msg.style.color = 'var(--muted)';
   go.onclick = async () => {
     const name = inp.value.trim(); if (!name) return;
     const { data: found } = await sb.from('profiles').select('id, name').ilike('name', name).neq('id', me).limit(1);
-    if (!found || !found.length) { msg.textContent = t('friendNotFound'); return; }
+    if (!found || !found.length) { frMsg = t('friendNotFound'); msg.textContent = frMsg; return; }
     const { error } = await sb.from('friendships').insert({ requester: me, addressee: found[0].id, status: 'pending' });
-    msg.textContent = error ? error.message : t('friendSent'); inp.value = ''; if (!error) friendsRefresh();
+    frMsg = error ? error.message : t('friendSent'); msg.textContent = frMsg; if (!error) { frDraft = ''; inp.value = ''; friendsRefresh(); }
   };
   if (showFriends) { add.appendChild(inp); add.appendChild(go); box.appendChild(add); box.appendChild(msg); }
   // lists
   const { data: rel, error } = await sb.from('friendships').select('id, requester, addressee, status').or('requester.eq.' + me + ',addressee.eq.' + me);
+  if (my !== frGen) return;
   if (error) { box.appendChild(elx('p', error.message, 'credit')); return; }
   const ids = [...new Set((rel || []).map(r => r.requester === me ? r.addressee : r.requester))];
   const people = {};
-  if (ids.length) { const ps = await profSel(ids); ps.forEach(p => people[p.id] = p); }
+  if (ids.length) { const ps = await profSel(ids); if (my !== frGen) return; ps.forEach(p => people[p.id] = p); }
   const who = r => people[r.requester === me ? r.addressee : r.requester] || { name: '' };
   const incoming = (rel || []).filter(r => r.status === 'pending' && r.addressee === me);
   const outgoing = (rel || []).filter(r => r.status === 'pending' && r.requester === me);
@@ -2843,6 +2848,7 @@ async function friendsView(body, part) {
   const section = (title, list, fn) => { if (!list.length) return; box.appendChild(elx('h3', title)); list.forEach(r => box.appendChild(fn(r))); };
   if (showReq) {
     await chalList(box);
+    if (my !== frGen) return;
     if (!incoming.length && !outgoing.length) box.appendChild(elx('p', t('friendNoReq'), 'credit'));
     section(t('friendIn'), incoming, r => personRow(who(r), [[t('friendAccept'), async () => { await sb.from('friendships').update({ status: 'accepted' }).eq('id', r.id); friendsRefresh(); }], [t('friendDecline'), async () => { await sb.from('friendships').delete().eq('id', r.id); friendsRefresh(); }]]));
     section(t('friendOut'), outgoing, r => personRow(who(r), [[t('friendRemove'), async () => { await sb.from('friendships').delete().eq('id', r.id); friendsRefresh(); }]]));
@@ -4717,10 +4723,21 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter' && !$('guessBtn').disabled) submitGuess();
 });
 // friends, requests and challenges update by themselves (no need to reload) while the start screen or profile is open
-setInterval(() => { try { if (sb && sbUser && !document.hidden && !mp.active && !mp.ch) { if (isOpen('profile')) renderProfile(); else if (!$('start').classList.contains('hidden')) renderMenuStats(); } } catch (e) {} }, 5000);
+setInterval(() => { try { if (sb && sbUser && !document.hidden && !mp.active && !mp.ch) { if (isOpen('profile')) renderProfile(); else if (!$('start').classList.contains('hidden')) renderMenuStats(true); } } catch (e) {} }, 5000);
 // PC: the start screen also shows the overview (charts) in a third column
-function renderMenuStats() {
+function renderMenuStats(friendsOnly) {
   const box = $('menuStats'); if (!box) return;
+  if (friendsOnly) {
+    // timer refresh: redraw only the friends panel, and not while the player is typing in it
+    const fp = box.querySelector('.frPanel');
+    if (fp && innerWidth >= 761) {
+      const ae = document.activeElement;
+      if (ae && fp.contains(ae) && ae.tagName === 'INPUT') return;
+      while (fp.childNodes.length > 1) fp.removeChild(fp.lastChild);   // keep the title
+      try { friendsView(fp); } catch (e) { dbg('menu friends: ' + e.message); }
+      return;
+    }
+  }
   box.textContent = '';
   if (innerWidth < 761) return;
   try {
